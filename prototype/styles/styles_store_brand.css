@@ -229,6 +229,8 @@
 .brand-logo-simples { width: 62px; height: 62px; border-radius: 16px; background: #FFFFFF; font-size: 32px; box-shadow: 0 2px 0 rgba(20, 33, 26, 0.12); }
 .brand-cover-simples .brand-wordmark { font: 800 34px/1.05 var(--font-display); color: #14211A; }
 .brand-cover-simples .brand-tagline { font-size: 13.5px; color: #2A3A31; margin-top: 2px; }
+/* Dona Lurdes 12/12: the trade name above the shop name inherited the light ink of the dark theme on this light cover. */
+.brand-cover-simples .brand-kicker { color: #2A3A31; }
 .brand-cover-simples .brand-status { background: #FFFFFF; color: #14211A; }
 
 /* Status colours that read on every white or cream tag; on duty is always red. */
@@ -340,3 +342,6 @@
 .store-hero-has-photos > .brand-cover { order: -2; }
 .store-hero-has-photos > .brand-cover ~ .store-hero-media .store-hero-back,
 .store-hero-has-photos > .brand-cover ~ .store-hero-media .door-sign { display: none; }
+/* Dona Lurdes 12/12: every shop accent is a dark colour, so the chosen tab is always white text. Before, it used
+   --on-awning, which is near-black in the dark theme (navy on navy in Sushi Hana, dark on wine in Dona Cida). */
+.store-brand:not(.store-brand-simples) .menu-section-tab[aria-current="true"] { color: #FFFFFF; }

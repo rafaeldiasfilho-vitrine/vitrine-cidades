@@ -32,9 +32,9 @@ var DEMO_FOOD_BUSINESSES = [
     },
     menuSections: [
       { sectionName: "Lanches", products: [
-        { productSlug: "x-salada", ownerTags: { allergens: ["gluten", "leite", "ovo"] }, productPhoto: { src: "assets/products/x-salada.jpg", credit: "Anne Molina (CC BY-SA 4.0)" }, adStyle: { badge: "mais-pedido", caption: "Feito na chapa" }, inShowcase: true, productName: "X-salada", productDescription: "Pão, hambúrguer, queijo, alface e tomate", priceCents: 1800, productEmoji: "🍔",
+        { productSlug: "x-salada", ownerTags: { allergens: ["gluten", "leite", "ovo"] }, productPhoto: { src: "assets/products/x-salada-simples.jpg", credit: "Luca Nebuloni (CC BY 2.0)" }, adStyle: { badge: "mais-pedido", caption: "Feito na chapa" }, inShowcase: true, productName: "X-salada", productDescription: "Pão, hambúrguer, queijo, alface e tomate", priceCents: 1800, productEmoji: "🍔",
           addons: [{ addonName: "Bacon", priceCents: 300 }, { addonName: "Ovo", priceCents: 200 }, { addonName: "Dobro de queijo", priceCents: 400 }] },
-        { productSlug: "x-tudo", productPhoto: { src: "assets/products/x-tudo.jpg", credit: "Luca Nebuloni (CC BY 2.0)" }, inShowcase: true, productName: "X-tudo", productDescription: "Completo: bacon, ovo, presunto e milho", priceCents: 2500, productEmoji: "🍔",
+        { productSlug: "x-tudo", ownerTags: { allergens: ["gluten", "leite", "ovo"] }, productPhoto: { src: "assets/products/x-tudo-completo.jpg", credit: "Anne Molina (CC BY-SA 4.0)" }, inShowcase: true, productName: "X-tudo", productDescription: "Completo: bacon, ovo, presunto e milho", priceCents: 2500, productEmoji: "🍔",
           addons: [{ addonName: "Dobro de carne", priceCents: 600 }] },
         { productSlug: "cachorro-quente", productPhoto: { src: "assets/products/cachorro-quente.jpg", credit: "TheBusyBrain (CC BY 2.0)" }, inShowcase: true, productName: "Cachorro-quente", productDescription: "Duas salsichas, molho da casa e batata palha", priceCents: 1500, productEmoji: "🌭" }
       ] },

@@ -364,6 +364,8 @@
   display: flex; align-items: center; gap: var(--space-2); min-height: 52px; padding: 0 var(--space-4); border-radius: var(--radius-control);
   background: var(--awning); color: var(--on-awning); font-weight: 700; font-size: 16px; text-decoration: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .22); }
 .cart-bar[hidden] { display: none; }
+.cart-bar-tucked { transform: translateY(calc(100% + var(--space-3))); opacity: 0; pointer-events: none; visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) { .cart-bar { transition: transform 200ms ease-out, opacity 200ms ease-out, visibility 200ms; } }
 .cart-bar-label { flex: 1; }
 .cart-bar:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 body.has-cart-bar #screen-root { padding-bottom: 72px; }
@@ -391,3 +393,6 @@ body.has-cart-bar #screen-root { padding-bottom: 72px; }
 .home-merchant-button { display: block; width: 100%; text-align: center; }
 .home-merchant-more { margin: var(--space-3) 0 0; font-size: var(--text-small); color: var(--ink-soft); line-height: 1.8; }
 .home-merchant-more a { color: var(--ink); font-weight: 600; }
+
+/* Dona Lurdes 12/12: "Ponto de referência" sat glued to the address field above it. */
+.field-label-spaced { margin-top: var(--space-4); }

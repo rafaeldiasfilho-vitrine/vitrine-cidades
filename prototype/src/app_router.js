@@ -169,14 +169,31 @@ function refreshCartBar() {
   barElement.hidden = !barView.isVisible;
   document.body.classList.toggle("has-cart-bar", barView.isVisible);
   if (!barView.isVisible) { return; }
+  tuckCartBarOverStoreCover(barElement, routeName);
   barElement.querySelector(".cart-bar-label").textContent = barView.labelText;
   barElement.querySelector(".cart-bar-total").textContent = formatPriceCentsAsBRL(barView.totalCents);
 }
 
+/* Dona Lurdes 12/12: opening a shop with a full bag, the bar covered the cover's price and photos. On a shop page the bar
+   waits until the person scrolls past the top (or adds something); the bag tab badge still shows the count. */
+var CART_BAR_STORE_TOP_PX = 160;
+function tuckCartBarOverStoreCover(barElement, routeName) {
+  var shouldTuck = routeName === "loja" && window.scrollY < CART_BAR_STORE_TOP_PX && !barElement.classList.contains("cart-bar-pop");
+  barElement.classList.toggle("cart-bar-tucked", shouldTuck);
+}
+window.addEventListener("scroll", function () {
+  var barElement = document.getElementById("cart-bar");
+  var screenRootElement = document.getElementById("screen-root");
+  if (!barElement || barElement.hidden || !screenRootElement) { return; }
+  tuckCartBarOverStoreCover(barElement, screenRootElement.getAttribute("data-route-name"));
+}, { passive: true });
+
 /* Right after "Adicionar" the bar nudges once, so the eye finds it (no motion when the person asked for less). */
 function popCartBar() {
   var barElement = document.getElementById("cart-bar");
-  if (!barElement || barElement.hidden || readPrefersReducedMotion()) { return; }
+  if (!barElement || barElement.hidden) { return; }
+  barElement.classList.remove("cart-bar-tucked");
+  if (readPrefersReducedMotion()) { barElement.classList.add("cart-bar-pop"); return; }
   barElement.classList.remove("cart-bar-pop");
   void barElement.offsetWidth;
   barElement.classList.add("cart-bar-pop");
@@ -267,6 +284,8 @@ function renderCurrentRoute(routeChangeEvent) {
   var routeParam = parsedRoute.routeParam;
   var routeExtra = parsedRoute.routeExtra || "";
   hideToastMessage();
+  var cartBarElement = document.getElementById("cart-bar");
+  if (cartBarElement) { cartBarElement.classList.remove("cart-bar-pop"); } /* a new screen starts with the bar tucked again on a shop's top */
   runRouteCleanups();
   screenRootElement.setAttribute("data-route-name", routeName || "inicio"); /* the computer layout sizes each screen by it */
   try {

@@ -119,3 +119,29 @@ test("12/12 (Rafael): the owner's picks are called 'Destaques da casa', never 'M
   assert.doesNotMatch(files, /Mais pedidos|mais pedidos, vídeo/);
   assert.match(read("src/store_effect_logic.js"), /effectLabel: "Destaques da casa"/);
 });
+
+test("bugs 12/12 (Dona Lurdes, 2nd round): tab text, trade name, burger photos, 'Lembrar' box, bar over the cover", () => {
+  const brandCss = read("styles/styles_store_brand.css");
+  assert.match(brandCss, /\.store-brand:not\(\.store-brand-simples\) \.menu-section-tab\[aria-current="true"\] \{ color: #FFFFFF; \}/, "chosen tab readable on every dark accent, in both themes");
+  ["#C8281E", "#1F2A44", "#8C2447", "#0E6B57", "#13432F", "#2B4A96", "#5E3480"].forEach((accent) => {
+    const toLinear = (channel) => { const c = parseInt(channel, 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const luminance = 0.2126 * toLinear(accent.slice(1, 3)) + 0.7152 * toLinear(accent.slice(3, 5)) + 0.0722 * toLinear(accent.slice(5, 7));
+    assert.ok(1.05 / (luminance + 0.05) >= 4.5, accent + " with white text is AA");
+  });
+  assert.match(brandCss, /\.brand-cover-simples \.brand-kicker \{ color: #2A3A31; \}/);
+  const food = read("data/demo_food_businesses_data.js");
+  assert.match(food, /productSlug: "x-salada"[^\n]*assets\/products\/x-salada-simples\.jpg", credit: "Luca Nebuloni/);
+  assert.match(food, /productSlug: "x-tudo"[^\n]*assets\/products\/x-tudo-completo\.jpg", credit: "Anne Molina/);
+  ["x-salada-simples.jpg", "x-tudo-completo.jpg"].forEach((file) => assert.ok(fs.existsSync(path.join(__dirname, "..", "assets", "products", file)), file));
+  assert.match(read("styles/styles_trust_daily.css"), /\.remember-data \{ margin: var\(--space-4\) var\(--space-4\) 0;/);
+  const router = read("src/app_router.js");
+  assert.match(router, /routeName === "loja" && window\.scrollY < CART_BAR_STORE_TOP_PX/);
+  assert.match(router, /barElement\.classList\.remove\("cart-bar-tucked"\)/, "adding something always shows the bar");
+  assert.match(read("styles/styles_screens.css"), /\.cart-bar-tucked \{[^}]*visibility: hidden;/);
+});
+
+test("bugs 12/12 (Dona Lurdes, 3rd round): X-tudo shows its allergens, 'Ponto de referência' has room above it", () => {
+  assert.match(read("data/demo_food_businesses_data.js"), /productSlug: "x-tudo", ownerTags: \{ allergens: \["gluten", "leite", "ovo"\] \}/);
+  assert.match(read("src/screen_cart_checkout.js"), /class="field-label field-label-spaced" for="checkout-reference-input"/);
+  assert.match(read("styles/styles_screens.css"), /\.field-label-spaced \{ margin-top: var\(--space-4\); \}/);
+});
