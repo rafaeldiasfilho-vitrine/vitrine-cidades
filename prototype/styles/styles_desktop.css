@@ -217,7 +217,7 @@
   .checkout-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--space-6); align-items: start; }
   .checkout-main { display: block; min-width: 0; }
   .checkout-main .section-heading { margin-left: 0 !important; }
-  .checkout-main .business-list, .checkout-main .field-group, .checkout-main .segmented-control, .checkout-main .privacy-notice-text { margin-left: 0; margin-right: 0; }
+  .checkout-main .business-list, .checkout-main .field-group, .checkout-main .segmented-control, .checkout-main .privacy-notice-text, .checkout-main .remember-data { margin-left: 0; margin-right: 0; }
   .checkout-main .field-group { max-width: 560px; }
   .checkout-side { display: block; position: sticky; top: calc(var(--nav-height) + var(--space-5)); }
   .checkout-side .totals-box { margin: var(--space-4) 0 0; border-radius: 0; }

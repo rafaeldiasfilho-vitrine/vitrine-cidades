@@ -175,7 +175,7 @@ function buildCustomerFieldsHtml(cartEntries) {
     '<div class="field-group" id="address-field-group"' + (anyStoreUsesDelivery(cartEntries) ? "" : ' style="display:none"') + '><label class="field-label" for="checkout-address-input">Endereço de entrega</label>' +
     '<input id="checkout-address-input" class="field-input" placeholder="Rua e número" autocomplete="street-address" enterkeyhint="next" aria-describedby="error-delivery-address" value="' + escapeHtmlText(CHECKOUT_DRAFT.deliveryAddressLine) + '">' +
     '<div class="field-error-text" id="error-delivery-address" role="alert"></div>' +
-    '<label class="field-label" for="checkout-reference-input">Ponto de referência <span class="muted-text">(sem CEP, para o entregador achar)</span></label>' +
+    '<label class="field-label field-label-spaced" for="checkout-reference-input">Ponto de referência <span class="muted-text">(sem CEP, para o entregador achar)</span></label>' +
     '<input id="checkout-reference-input" class="field-input" placeholder="Ex.: perto da praça, casa de muro verde" autocomplete="off" enterkeyhint="next" maxlength="120" value="' + escapeHtmlText(CHECKOUT_DRAFT.deliveryReferenceText) + '"></div>' +
     /* 12/12, sacola enxuta: one line says where the data goes; the full LGPD notice opens with "Saiba mais". */
     '<details class="privacy-notice-text"><summary>Seus dados vão só para a loja, para este pedido. <span class="privacy-more">Saiba mais</span></summary>' +
