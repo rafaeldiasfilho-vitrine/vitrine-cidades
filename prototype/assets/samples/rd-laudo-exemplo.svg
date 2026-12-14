@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 1123" width="794" height="1123" role="img" aria-labelledby="t d">
+  <title id="t">Exemplo de laudo técnico (exemplo ilustrativo)</title>
+  <desc id="d">Folha de exemplo com dados inventados, sem valor legal. Marca d'água: RD Engenharia – exemplo.</desc>
+  <rect width="794" height="1123" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="794" height="150" fill="#0C2E1C"/>
+  <rect x="0" y="150" width="794" height="8" fill="#9BE15D"/>
+  <text x="48" y="64" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#9BE15D" letter-spacing="3">ENGENHARIA CIVIL</text>
+  <text x="48" y="104" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="800" fill="#FFFFFF">LAUDO</text>
+  <text x="48" y="132" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#E7F1E3">Laudo técnico de vistoria e perícia</text>
+  <rect x="560" y="40" width="190" height="70" rx="8" fill="none" stroke="#9BE15D" stroke-width="2"/>
+  <text x="655" y="68" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">DOCUMENTO DE EXEMPLO</text>
+  <text x="655" y="90" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#E7F1E3" text-anchor="middle">sem valor legal</text>
+
+  <text x="48" y="212" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#18692F" letter-spacing="2">IDENTIFICAÇÃO</text>
+  <rect x="48" y="224" width="698" height="128" rx="8" fill="#F6F6F4" stroke="#E2E2DE"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#151515">
+    <text x="68" y="246"><tspan font-weight="700">Solicitante:</tspan> Pessoa Exemplo (nome inventado)</text>
+    <text x="68" y="272"><tspan font-weight="700">Imóvel:</tspan> Rua Exemplo, 000 – Cidade Exemplo/SP</text>
+    <text x="68" y="298"><tspan font-weight="700">Objetivo:</tspan> avaliar fissuras na parede (exemplo)</text>
+    <text x="68" y="324"><tspan font-weight="700">Vistoria:</tspan> 00/00/0000 (exemplo)</text>
+  </g>
+
+  <text x="48" y="396" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#18692F" letter-spacing="2">CONSTATAÇÕES (EXEMPLO)</text>
+  <rect x="48" y="408" width="698" height="36" fill="#18692F"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF"><text x="64" y="432">Item</text><text x="260" y="432">Situação</text><text x="470" y="432">Observação</text></g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#151515">
+    <rect x="48" y="444" width="698" height="40" fill="#F6F6F4"/>
+    <text x="64" y="470">Fissura na parede</text>
+    <text x="260" y="470">Estabilizada</text>
+    <text x="470" y="470">Sem avanço (exemplo)</text>
+    <text x="64" y="510">Umidade no teto</text>
+    <text x="260" y="510">Pontual</text>
+    <text x="470" y="510">Revisar calha (exemplo)</text>
+    <rect x="48" y="524" width="698" height="40" fill="#F6F6F4"/>
+    <text x="64" y="550">Estrutura aparente</text>
+    <text x="260" y="550">Sem danos</text>
+    <text x="470" y="550">Sem indício (exemplo)</text>
+  </g>
+  <rect x="48" y="444" width="698" height="120" fill="none" stroke="#E2E2DE"/>
+
+  <text x="48" y="608" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#18692F" letter-spacing="2">CONCLUSÃO (EXEMPLO)</text>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#151515">
+    <text x="48" y="642">• Texto de exemplo: a conclusão real depende da vistoria.</text>
+    <text x="48" y="670">• Fotos e medições ficam anexadas ao laudo.</text>
+    <text x="48" y="698">• Recomendações separadas por prioridade.</text>
+  </g>
+
+  <line x1="48" y1="1012" x2="360" y2="1012" stroke="#151515"/>
+  <text x="48" y="1034" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#55585B">Responsável técnico (exemplo, sem assinatura)</text>
+  <text x="48" y="1054" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#55585B">Registro profissional: 000000/SP (fictício)</text>
+  <text x="746" y="1054" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#55585B" text-anchor="end">Todos os dados desta folha foram inventados.</text>
+
+  <g transform="rotate(-32 397 580)" font-family="Arial, Helvetica, sans-serif" font-weight="800" text-anchor="middle" fill="#B3261E" opacity="0.16">
+    <text x="397" y="560" font-size="82">EXEMPLO</text>
+    <text x="397" y="650" font-size="46">RD Engenharia – exemplo</text>
+  </g>
+</svg>

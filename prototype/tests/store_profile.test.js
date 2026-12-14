@@ -96,7 +96,7 @@ test("a tela da RD liga tudo: folha por serviço, assistente, aviso, estrelas e 
 
 test("documento de exemplo: só aparece se disser que é exemplo, com imagem em assets/samples e legenda; o arquivo da RD é inventado e marcado", () => {
   const samples = P.listProfileSampleDocuments(RD);
-  assert.equal(samples.length, 1);
+  assert.equal(samples.length, 11);
   assert.equal(samples[0].serviceSlug, "pgr");
   assert.match(samples[0].caption, /Exemplo ilustrativo/);
   const valid = { title: "T", caption: "C", src: "assets/samples/a.svg", isExample: true };
@@ -120,6 +120,34 @@ test("documento de exemplo: só aparece se disser que é exemplo, com imagem em 
   });
 });
 
+test("documentos de exemplo: cada serviço da RD tem o seu, com capa e folha marcadas como inventadas e sem dado real", () => {
+  const serviceSlugs = RD.serviceSections.flatMap((section) => section.services).map((service) => service.serviceSlug).sort();
+  const sampleSlugs = P.listProfileSampleDocuments(RD).map((sample) => sample.serviceSlug).sort();
+  assert.deepEqual(sampleSlugs, serviceSlugs, "um exemplo por serviço, sem repetir");
+  P.listProfileSampleDocuments(RD).forEach((sample) => {
+    assert.match(sample.caption, /inventad/);
+    assert.match(sample.title, /^Exemplo de /);
+    assert.ok(sample.coverSrc, "capa de " + sample.serviceSlug);
+    [sample.src, sample.coverSrc].forEach((file) => {
+      const svg = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+      assert.match(svg, /<title/, file);
+      assert.match(svg, /EXEMPLO/, file);
+      assert.match(svg, /RD Engenharia – exemplo/, "marca d'água em " + file);
+      assert.match(svg, /sem valor legal/i, file);
+      assert.match(svg, /inventad/, file);
+      assert.ok(!/https?:\/\//.test(svg.replace("http://www.w3.org/2000/svg", "")), "sem link externo em " + file);
+      assert.ok(!/<script|<image|href=/i.test(svg), "sem script nem imagem externa em " + file);
+      ["5071022821", "27.839.324", "Rafael", "Rua José Alves", "CREA", "ART "].forEach((realData) => assert.ok(!svg.includes(realData), "dado real em " + file + ": " + realData));
+    });
+  });
+});
+
+test("gerador dos exemplos: a folha cabe na página e a lista da loja mostra todos os exemplos", () => {
+  const generator = require("../tools/generate_rd_sample_documents.js");
+  generator.SAMPLE_DOCUMENTS.forEach((document) => assert.doesNotThrow(() => generator.buildPageSvg(document), document.slug));
+  assert.equal(generator.buildSampleDocumentEntries().length, 10);
+});
+
 /* Bug do revisor de telas (PR 55): a Mecânica do Toninho, que não tem perfil, quebrava com
    "Cannot read properties of null (reading 'reminderDocuments')" porque o bloco do aviso de vencimento era montado para toda loja de orçamento. */
 test("regressão: loja de orçamento sem perfil (oficina) monta a página sem erro e sem os blocos da RD", () => {
@@ -135,4 +163,6 @@ test("regressão: loja de orçamento sem perfil (oficina) monta a página sem er
   assert.match(sandbox.buildStoreProfileBottomHtml(RD), /Aviso de vencimento/);
   assert.match(sandbox.buildStoreProfileTopHtml(RD), /Como funciona/);
   assert.match(sandbox.buildStoreSampleDocumentsHtml(RD), /Como é o documento/);
+  assert.match(sandbox.buildStoreSampleDocumentsHtml(RD), /<p class="profile-sample-title">Regularização e habite-se<\/p>/, "rótulo do cartão sem 'Exemplo de' e com inicial maiúscula");
+  assert.equal((sandbox.buildStoreSampleDocumentsHtml(RD).match(/data-sample-index/g) || []).length, 11);
 });

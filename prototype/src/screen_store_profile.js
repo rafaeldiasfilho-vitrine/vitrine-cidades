@@ -33,11 +33,19 @@ function buildStoreProfileTopHtml(business) {
 function buildStoreSampleDocumentsHtml(business) {
   var samples = listProfileSampleDocuments(business);
   if (!samples.length) { return ""; }
-  return '<section class="menu-section profile-samples"><h2 class="section-heading">Como é o documento</h2><ul class="profile-sample-list">' + samples.map(function (sample, sampleIndex) {
+  return '<section class="menu-section profile-samples"><h2 class="section-heading">Como é o documento</h2>' +
+    '<p class="muted-text profile-samples-note">Exemplos ilustrativos: empresas, nomes e números inventados. Nenhum tem valor legal. Toque para ampliar.</p>' +
+    '<ul class="profile-sample-list">' + samples.map(function (sample, sampleIndex) {
     return '<li class="profile-sample"><button type="button" class="profile-sample-button" data-sample-index="' + sampleIndex + '" aria-label="Ampliar: ' + escapeHtmlText(sample.title) + '">' +
       '<img src="' + escapeHtmlText(sample.coverSrc || sample.src) + '" alt="" width="794" height="1123" loading="lazy"><span class="profile-sample-tag">Exemplo</span></button>' +
-      '<div class="profile-sample-text"><p class="profile-sample-title">' + escapeHtmlText(sample.title) + '</p><p class="muted-text">' + escapeHtmlText(sample.caption) + "</p></div></li>";
+      '<p class="profile-sample-title">' + escapeHtmlText(describeSampleCardLabel(sample.title)) + "</p></li>";
   }).join("") + "</ul></section>";
+}
+
+/* Card label: the title without the leading "Exemplo de ", first letter upper-case ("regularização e habite-se" -> "Regularização e habite-se"). */
+function describeSampleCardLabel(title) {
+  var label = String(title).replace(/^Exemplo de /, "");
+  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 function openSampleDocumentSheet(sample, opener) {

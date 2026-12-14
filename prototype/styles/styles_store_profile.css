@@ -26,11 +26,11 @@
 .profile-map .ghost-button { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .review-stars { display: block; color: #C98A00; letter-spacing: 2px; margin-bottom: var(--space-1); }
 .review-stars-empty { color: #D9D6CE; }
-.profile-sample-list { list-style: none; margin: 0; padding: 0 var(--space-4); display: grid; gap: var(--space-3); }
-.profile-sample { display: flex; gap: var(--space-3); align-items: flex-start; }
-.profile-sample-button { position: relative; display: block; flex: none; width: 112px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-control); background: #FFFFFF; cursor: pointer; overflow: hidden; }
+.profile-samples-note { margin: 0 var(--space-4) var(--space-2); }
+.profile-sample-list { list-style: none; margin: 0; padding: 0 var(--space-4) var(--space-2); display: flex; gap: var(--space-3); overflow-x: auto; scroll-snap-type: x proximity; }
+.profile-sample { flex: none; width: 112px; scroll-snap-align: start; }
+.profile-sample-button { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-control); background: #FFFFFF; cursor: pointer; overflow: hidden; }
 .profile-sample-button img { display: block; width: 100%; height: auto; }
-.profile-sample-text { min-width: 0; }
-.profile-sample-tag { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 999px; background: #B3261E; color: #FFFFFF; font-size: 0.75rem; font-weight: 800; }
-.profile-sample-title { margin: 0; font-weight: 700; }
+.profile-sample-title { margin: var(--space-1) 0 0; font-size: 0.8125rem; line-height: 1.25; }
+.profile-sample-tag { position: absolute; left: 4px; bottom: 4px; padding: 1px 6px; border-radius: 999px; background: #B3261E; color: #FFFFFF; font-size: 0.625rem; font-weight: 800; }
 .profile-sample-large { display: block; width: 100%; height: auto; border: 1px solid var(--line); }

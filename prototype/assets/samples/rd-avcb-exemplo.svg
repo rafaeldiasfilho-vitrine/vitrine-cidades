@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 1123" width="794" height="1123" role="img" aria-labelledby="t d">
+  <title id="t">Exemplo de AVCB / CLCB (exemplo ilustrativo)</title>
+  <desc id="d">Folha de exemplo com dados inventados, sem valor legal. Marca d'água: RD Engenharia – exemplo.</desc>
+  <rect width="794" height="1123" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="794" height="150" fill="#0C2E1C"/>
+  <rect x="0" y="150" width="794" height="8" fill="#9BE15D"/>
+  <text x="48" y="64" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#9BE15D" letter-spacing="3">CORPO DE BOMBEIROS</text>
+  <text x="48" y="104" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="800" fill="#FFFFFF">AVCB</text>
+  <text x="48" y="132" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#E7F1E3">Auto de Vistoria do Corpo de Bombeiros</text>
+  <rect x="560" y="40" width="190" height="70" rx="8" fill="none" stroke="#9BE15D" stroke-width="2"/>
+  <text x="655" y="68" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">DOCUMENTO DE EXEMPLO</text>
+  <text x="655" y="90" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#E7F1E3" text-anchor="middle">sem valor legal</text>
+
+  <text x="48" y="212" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#18692F" letter-spacing="2">IDENTIFICAÇÃO DO IMÓVEL</text>
+  <rect x="48" y="224" width="698" height="154" rx="8" fill="#F6F6F4" stroke="#E2E2DE"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#151515">
+    <text x="68" y="246"><tspan font-weight="700">Empresa:</tspan> Empresa Exemplo Ltda. (nome inventado)</text>
+    <text x="68" y="272"><tspan font-weight="700">CNPJ:</tspan> 00.000.000/0000-00 (fictício)</text>
+    <text x="68" y="298"><tspan font-weight="700">Local:</tspan> Rua Exemplo, 000 – Cidade Exemplo/SP</text>
+    <text x="68" y="324"><tspan font-weight="700">Uso:</tspan> comércio (exemplo)</text>
+    <text x="68" y="350"><tspan font-weight="700">Área e pavimentos:</tspan> 180 m², 1 pavimento (exemplo)</text>
+  </g>
+
+  <text x="48" y="422" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#18692F" letter-spacing="2">MEDIDAS DE SEGURANÇA (EXEMPLO)</text>
+  <rect x="48" y="434" width="698" height="36" fill="#18692F"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF"><text x="64" y="458">Medida</text><text x="260" y="458">Situação</text><text x="470" y="458">Observação</text></g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#151515">
+    <rect x="48" y="470" width="698" height="40" fill="#F6F6F4"/>
+    <text x="64" y="496">Extintores</text>
+    <text x="260" y="496">Instalados</text>
+    <text x="470" y="496">2 unidades (exemplo)</text>
+    <text x="64" y="536">Saída de emergência</text>
+    <text x="260" y="536">Livre</text>
+    <text x="470" y="536">Sinalizada (exemplo)</text>
+    <rect x="48" y="550" width="698" height="40" fill="#F6F6F4"/>
+    <text x="64" y="576">Iluminação de emergência</text>
+    <text x="260" y="576">Instalada</text>
+    <text x="470" y="576">Teste feito (exemplo)</text>
+  </g>
+  <rect x="48" y="470" width="698" height="120" fill="none" stroke="#E2E2DE"/>
+
+  <text x="48" y="634" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#18692F" letter-spacing="2">ANTES DA VISTORIA (EXEMPLO)</text>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#151515">
+    <text x="48" y="668">☐ Conferir validade dos extintores</text>
+    <text x="48" y="696">☐ Desobstruir saídas e corredores</text>
+    <text x="48" y="724">☐ Reunir documentos do imóvel</text>
+  </g>
+
+  <line x1="48" y1="1012" x2="360" y2="1012" stroke="#151515"/>
+  <text x="48" y="1034" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#55585B">Responsável técnico (exemplo, sem assinatura)</text>
+  <text x="48" y="1054" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#55585B">Registro profissional: 000000/SP (fictício)</text>
+  <text x="746" y="1054" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#55585B" text-anchor="end">Todos os dados desta folha foram inventados.</text>
+
+  <g transform="rotate(-32 397 580)" font-family="Arial, Helvetica, sans-serif" font-weight="800" text-anchor="middle" fill="#B3261E" opacity="0.16">
+    <text x="397" y="560" font-size="82">EXEMPLO</text>
+    <text x="397" y="650" font-size="46">RD Engenharia – exemplo</text>
+  </g>
+</svg>
