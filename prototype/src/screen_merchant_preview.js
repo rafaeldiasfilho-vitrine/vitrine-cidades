@@ -94,6 +94,8 @@ function renderMerchantPreviewScreen(screenRootElement) {
     buildPreviewFormHtml() +
     '<h2 class="section-heading" id="preview-heading">Assim os clientes veem</h2>' +
     '<div class="merchant-preview-frame" id="merchant-preview-frame"></div>' +
+    '<div class="field-group" style="margin-top:16px"><a class="primary-button" href="#/cadastrar-loja" style="margin:0;text-align:center">Quero cadastrar minha loja</a>' +
+    '<p class="muted-text" style="margin-top:8px">Já enviou? <a class="signup-inline-link" href="#/meu-cadastro">Ver o andamento do cadastro</a>.</p></div>' +
     '<div class="demo-footer-note">Prévia de demonstração: nada é salvo nem publicado.</div>';
   screenRootElement.querySelectorAll("input, select").forEach(function (fieldElement) {
     fieldElement.addEventListener("input", function () { refreshMerchantPreview(screenRootElement, false); });

@@ -1,0 +1,31 @@
+/* Cadastrar minha loja (#/cadastrar-loja), andamento (#/meu-cadastro) and the manager's queue of new-shop requests. */
+.signup-fieldset { border: 0; padding: 0; min-width: 0; }
+.signup-days-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.signup-day-option { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--card); font-size: var(--text-body); }
+.signup-day-option input { width: 20px; height: 20px; accent-color: var(--awning); }
+.signup-terms { align-items: flex-start; border-bottom: 0; font-size: var(--text-meta); }
+.signup-terms input { flex: none; margin-top: 2px; }
+.signup-status { margin: 0 var(--space-4) var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-left-width: 6px; border-radius: var(--radius-card); background: var(--card); }
+.signup-status .screen-title { margin: 0 0 var(--space-2); }
+.signup-status-pending { border-left-color: var(--ink-soft); }
+.signup-status-approved { border-left-color: var(--open-green); }
+.signup-status-rejected { border-left-color: var(--duty-red); }
+.signup-summary { margin-bottom: var(--space-4); }
+.signup-steps { margin: 0; padding-left: 20px; display: grid; gap: var(--space-3); }
+.signup-steps li { display: grid; gap: 4px; }
+.signup-step-link { justify-self: start; margin: 4px 0 0; min-height: 44px; display: inline-flex; align-items: center; }
+@media (min-width: 960px) {
+  #screen-root[data-route-name="cadastrar-loja"] > form, #screen-root[data-route-name="meu-cadastro"] > .signup-status,
+  #screen-root[data-route-name="meu-cadastro"] > .owner-card, #screen-root[data-route-name="meu-cadastro"] > h2 { max-width: 640px; }
+  #screen-root[data-route-name="cadastrar-loja"] .field-group, #screen-root[data-route-name="meu-cadastro"] .signup-status { margin-left: 0; margin-right: 0; }
+}
+.signup-inline-link { display: inline-block; min-height: 44px; line-height: 44px; text-decoration: underline; }
+.signup-link-button { display: flex; align-items: center; justify-content: center; margin: 0; text-align: center; text-decoration: none; }
+.field-group .primary-button, .field-group .ghost-button.signup-link-button { width: 100%; box-sizing: border-box; }
+.signup-resend-note { margin: 0 var(--space-4) var(--space-4); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--card); font-size: var(--text-meta); }
+.signup-fieldset legend { padding: 0; }
+.manager-card .field-select { width: 100%; }
+@media (min-width: 960px) {
+  #screen-root[data-route-name="cadastrar-loja"] .signup-resend-note, #screen-root[data-route-name="meu-cadastro"] .field-group { margin-left: 0; margin-right: 0; max-width: 640px; }
+  #screen-root[data-route-name="meu-cadastro"] .signup-summary { margin-left: 0; max-width: 640px; }
+}
