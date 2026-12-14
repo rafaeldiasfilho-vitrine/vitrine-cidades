@@ -311,6 +311,8 @@ function renderRouteScreen(screenRootElement, routeName, routeParam, routeExtra)
   else if (routeName === "farmacias") { renderPharmacyDutyScreen(screenRootElement); markActiveNavigationTab("pharmacy"); }
   else if (routeName === "carrinho") { renderCartScreen(screenRootElement); markActiveNavigationTab("cart"); }
   else if (routeName === "seu-comercio") { renderMerchantPreviewScreen(screenRootElement); markActiveNavigationTab(""); }
+  else if (routeName === "cadastrar-loja") { renderStoreSignupScreen(screenRootElement); markActiveNavigationTab(""); }
+  else if (routeName === "meu-cadastro") { renderStoreSignupStatusScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "divulgar") { renderMerchantHandoutScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "planos" && !arePlanScreensArchived()) { renderPlansScreen(screenRootElement, routeParam); markActiveNavigationTab(""); }
   else if (routeName === "o-que-voce-paga") { renderWhatYouPayScreen(screenRootElement); markActiveNavigationTab(""); }

@@ -114,9 +114,10 @@ function renderCityManagerScreen(screenRootElement) {
     buildManagerTilesHtml(overview) +
     buildQueueSectionHtml("Relatos de informação incorreta", "error", overview.errorItems, "Nenhum aviso de erro recebido. Quando um morador tocar em “Informar erro”, ele aparece aqui.") +
     buildQueueSectionHtml("Sugestões de estabelecimentos", "suggestion", overview.suggestionItems, "Nenhuma sugestão recebida. Quando um morador usar “Sugira um estabelecimento”, ela aparece aqui.") +
-    buildClaimQueueHtml(profileClaims) + buildManagerCategoriesHtml(overview) + buildManagerSearchMissesHtml(overview) + buildManagerProfilesHtml(getAllDemoBusinesses(), profileClaims) +
+    buildSignupQueueHtml(loadStoreSignups()) + buildClaimQueueHtml(profileClaims) + buildManagerCategoriesHtml(overview) + buildManagerSearchMissesHtml(overview) + buildManagerProfilesHtml(getAllDemoBusinesses(), profileClaims) +
     buildManagerLogHtml(decisions) +
     '<div class="demo-footer-note">O gestor decide o que fazer com cada aviso. Nada muda no perfil do comércio sozinho, e cada decisão fica registrada com nome e hora.</div>';
+  wireSignupQueue(screenRootElement, function () { renderCityManagerScreen(screenRootElement); });
   screenRootElement.querySelectorAll("[data-claim-id]").forEach(function (claimButton) {
     claimButton.addEventListener("click", function () {
       submitProfileClaimDecision(claimButton.getAttribute("data-claim-id"), claimButton.getAttribute("data-claim-status"));

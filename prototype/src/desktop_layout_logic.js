@@ -64,7 +64,7 @@ function buildCartBarView(routeName, itemsCount, subtotalCents, isDesktopLayout)
 }
 
 /* Screens for shop owners: the top bar marks "Para comerciantes" on them (dono/administrador/admin: owner dashboard). */
-var MERCHANT_ROUTE_NAMES = ["planos", "seu-comercio", "painel", "divulgar", "dono", "administrador", "admin"];
+var MERCHANT_ROUTE_NAMES = ["planos", "seu-comercio", "cadastrar-loja", "meu-cadastro", "painel", "divulgar", "dono", "administrador", "admin"];
 
 function isMerchantRouteName(routeName) {
   return MERCHANT_ROUTE_NAMES.indexOf(routeName) !== -1;

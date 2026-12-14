@@ -54,6 +54,9 @@ const PATROL_SETUP_SCRIPTS = {
     var batchResult = buildOrderSendBatch({ cartState: CURRENT_CART_STATE, businesses: [trevo, geladinho], acceptsNowBySlug: accepts, customer: customer, storeChoices: choices, cityName: DEMO_CITY.cityName });
     startOrderSendBatch(batchResult.batch, customer);
   },
+  signupPending: function () { submitStoreSignup({ businessName: "Pastelaria da Ana", categorySlug: "lanchonetes", addressLine: "Rua das Flores, 120, Centro", whatsappText: "(17) 99123-4567", openDays: ["mon", "tue", "wed"], opensAt: "08:00", closesAt: "18:00", deliveryAvailable: false, pickupAvailable: true, ownerName: "Ana Souza", roleText: "Dono(a)", acceptsTerms: true }); },
+  signupApproved: function () { submitStoreSignup({ businessName: "Pastelaria da Ana", categorySlug: "lanchonetes", addressLine: "Rua das Flores, 120, Centro", whatsappText: "(17) 99123-4567", openDays: ["mon", "tue", "wed"], opensAt: "08:00", closesAt: "18:00", deliveryAvailable: false, pickupAvailable: true, ownerName: "Ana Souza", roleText: "Dono(a)", acceptsTerms: true }); submitStoreSignupDecision(loadStoreSignups().signups[0].signupId, "approved", ""); },
+  signupRejected: function () { submitStoreSignup({ businessName: "Pastelaria da Ana", categorySlug: "lanchonetes", addressLine: "Rua das Flores, 120, Centro", whatsappText: "(17) 99123-4567", openDays: ["mon", "tue", "wed"], opensAt: "08:00", closesAt: "18:00", deliveryAvailable: false, pickupAvailable: true, ownerName: "Ana Souza", roleText: "Dono(a)", acceptsTerms: true }); submitStoreSignupDecision(loadStoreSignups().signups[0].signupId, "rejected", "incomplete"); },
   appOrders: function () {
     /* Três pedidos pelo app no Trevo: um novo, um em preparação e um entregue (a caixa do dono, "Meus pedidos" e a tela do pedido). */
     var trevo = findDemoBusinessBySlug("lanchonete-do-trevo-demo");
