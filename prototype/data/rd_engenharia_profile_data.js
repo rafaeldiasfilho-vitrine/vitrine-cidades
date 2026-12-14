@@ -726,6 +726,86 @@ var RD_ENGENHARIA_PROFILE = {
       "coverSrc": "assets/samples/rd-pgr-capa-exemplo.svg",
       "serviceSlug": "pgr",
       "isExample": true
+    },
+    {
+      "title": "Exemplo de regularização e habite-se",
+      "caption": "Exemplo ilustrativo: empresa, nomes e números inventados. Não é um documento real e não tem valor legal.",
+      "src": "assets/samples/rd-habite-se-exemplo.svg",
+      "coverSrc": "assets/samples/rd-habite-se-capa-exemplo.svg",
+      "serviceSlug": "regularizacao-habite-se",
+      "isExample": true
+    },
+    {
+      "title": "Exemplo de projeto arquitetônico",
+      "caption": "Exemplo ilustrativo: empresa, nomes e números inventados. Não é um documento real e não tem valor legal.",
+      "src": "assets/samples/rd-projeto-exemplo.svg",
+      "coverSrc": "assets/samples/rd-projeto-capa-exemplo.svg",
+      "serviceSlug": "projetos",
+      "isExample": true
+    },
+    {
+      "title": "Exemplo de laudo técnico",
+      "caption": "Exemplo ilustrativo: empresa, nomes e números inventados. Não é um documento real e não tem valor legal.",
+      "src": "assets/samples/rd-laudo-exemplo.svg",
+      "coverSrc": "assets/samples/rd-laudo-capa-exemplo.svg",
+      "serviceSlug": "laudos-pericias",
+      "isExample": true
+    },
+    {
+      "title": "Exemplo de AVCB / CLCB",
+      "caption": "Exemplo ilustrativo: empresa, nomes e números inventados. Não é um documento real e não tem valor legal.",
+      "src": "assets/samples/rd-avcb-exemplo.svg",
+      "coverSrc": "assets/samples/rd-avcb-capa-exemplo.svg",
+      "serviceSlug": "avcb-clcb",
+      "isExample": true
+    },
+    {
+      "title": "Exemplo de PSCIP",
+      "caption": "Exemplo ilustrativo: empresa, nomes e números inventados. Não é um documento real e não tem valor legal.",
+      "src": "assets/samples/rd-pscip-exemplo.svg",
+      "coverSrc": "assets/samples/rd-pscip-capa-exemplo.svg",
+      "serviceSlug": "pscip",
+      "isExample": true
+    },
+    {
+      "title": "Exemplo de LTCAT e PPP",
+      "caption": "Exemplo ilustrativo: empresa, nomes e números inventados. Não é um documento real e não tem valor legal.",
+      "src": "assets/samples/rd-ltcat-exemplo.svg",
+      "coverSrc": "assets/samples/rd-ltcat-capa-exemplo.svg",
+      "serviceSlug": "ltcat-laudos",
+      "isExample": true
+    },
+    {
+      "title": "Exemplo de certificado de treinamento",
+      "caption": "Exemplo ilustrativo: empresa, nomes e números inventados. Não é um documento real e não tem valor legal.",
+      "src": "assets/samples/rd-treinamento-exemplo.svg",
+      "coverSrc": "assets/samples/rd-treinamento-capa-exemplo.svg",
+      "serviceSlug": "treinamentos-nr",
+      "isExample": true
+    },
+    {
+      "title": "Exemplo de CAR",
+      "caption": "Exemplo ilustrativo: empresa, nomes e números inventados. Não é um documento real e não tem valor legal.",
+      "src": "assets/samples/rd-car-exemplo.svg",
+      "coverSrc": "assets/samples/rd-car-capa-exemplo.svg",
+      "serviceSlug": "car",
+      "isExample": true
+    },
+    {
+      "title": "Exemplo de georreferenciamento",
+      "caption": "Exemplo ilustrativo: empresa, nomes e números inventados. Não é um documento real e não tem valor legal.",
+      "src": "assets/samples/rd-georreferenciamento-exemplo.svg",
+      "coverSrc": "assets/samples/rd-georreferenciamento-capa-exemplo.svg",
+      "serviceSlug": "georreferenciamento",
+      "isExample": true
+    },
+    {
+      "title": "Exemplo de licenciamento ambiental",
+      "caption": "Exemplo ilustrativo: empresa, nomes e números inventados. Não é um documento real e não tem valor legal.",
+      "src": "assets/samples/rd-licenciamento-exemplo.svg",
+      "coverSrc": "assets/samples/rd-licenciamento-capa-exemplo.svg",
+      "serviceSlug": "licenciamento-ambiental",
+      "isExample": true
     }
   ],
   "siteBaseUrl": "https://rdibiraengenharia.com.br",

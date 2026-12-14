@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 1123" width="794" height="1123" role="img" aria-labelledby="t d">
+  <title id="t">Exemplo de licenciamento ambiental (exemplo ilustrativo)</title>
+  <desc id="d">Folha de exemplo com dados inventados, sem valor legal. Marca d'água: RD Engenharia – exemplo.</desc>
+  <rect width="794" height="1123" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="794" height="150" fill="#0C2E1C"/>
+  <rect x="0" y="150" width="794" height="8" fill="#9BE15D"/>
+  <text x="48" y="64" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#9BE15D" letter-spacing="3">MEIO AMBIENTE</text>
+  <text x="48" y="104" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="800" fill="#FFFFFF">LICENÇA</text>
+  <text x="48" y="132" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#E7F1E3">Licenciamento ambiental e outorga</text>
+  <rect x="560" y="40" width="190" height="70" rx="8" fill="none" stroke="#9BE15D" stroke-width="2"/>
+  <text x="655" y="68" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">DOCUMENTO DE EXEMPLO</text>
+  <text x="655" y="90" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#E7F1E3" text-anchor="middle">sem valor legal</text>
+
+  <text x="48" y="212" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#18692F" letter-spacing="2">IDENTIFICAÇÃO DA ATIVIDADE</text>
+  <rect x="48" y="224" width="698" height="128" rx="8" fill="#F6F6F4" stroke="#E2E2DE"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#151515">
+    <text x="68" y="246"><tspan font-weight="700">Empresa:</tspan> Empresa Exemplo Ltda. (nome inventado)</text>
+    <text x="68" y="272"><tspan font-weight="700">Atividade:</tspan> descrição da atividade (exemplo)</text>
+    <text x="68" y="298"><tspan font-weight="700">Local:</tspan> Rua Exemplo, 000 – Cidade Exemplo/SP</text>
+    <text x="68" y="324"><tspan font-weight="700">Pedido:</tspan> licença de operação (exemplo)</text>
+  </g>
+
+  <text x="48" y="396" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#18692F" letter-spacing="2">DOCUMENTOS DO PEDIDO (EXEMPLO)</text>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#151515">
+    <text x="48" y="430">☐ Documentos da empresa e do imóvel</text>
+    <text x="48" y="458">☐ Descrição do processo e dos resíduos</text>
+    <text x="48" y="486">☐ Plantas e croquis do local</text>
+    <text x="48" y="514">☐ Estudos exigidos para o caso</text>
+  </g>
+
+  <text x="48" y="564" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#18692F" letter-spacing="2">ACOMPANHAMENTO (EXEMPLO)</text>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#151515">
+    <text x="48" y="598">• Protocolo no órgão ambiental</text>
+    <text x="48" y="626">• Resposta a pedidos de complemento</text>
+    <text x="48" y="654">• Condicionantes explicadas ao cliente</text>
+  </g>
+
+  <line x1="48" y1="1012" x2="360" y2="1012" stroke="#151515"/>
+  <text x="48" y="1034" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#55585B">Responsável técnico (exemplo, sem assinatura)</text>
+  <text x="48" y="1054" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#55585B">Registro profissional: 000000/SP (fictício)</text>
+  <text x="746" y="1054" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#55585B" text-anchor="end">Todos os dados desta folha foram inventados.</text>
+
+  <g transform="rotate(-32 397 580)" font-family="Arial, Helvetica, sans-serif" font-weight="800" text-anchor="middle" fill="#B3261E" opacity="0.16">
+    <text x="397" y="560" font-size="82">EXEMPLO</text>
+    <text x="397" y="650" font-size="46">RD Engenharia – exemplo</text>
+  </g>
+</svg>
