@@ -130,9 +130,9 @@ var DEMO_SERVICE_BUSINESSES = [
       linkUrl: "https://www.google.com/maps/place/RD+Engenharia+Seguran%C3%A7a+e+Meio+Ambiente/@-21.0824485,-49.2433844,1046m/data=!3m2!1e3!4b1!4m6!3m5!1s0x94bc3184084c66fb:0x9998e55c89839066!8m2!3d-21.0824485!4d-49.2433844!16s%2Fg%2F11fky31jy7",
       /* Texts exactly as on Google, first name only, customers only (same rule as the company site; reviews written by the team stay out). */
       reviews: [
-        { name: "Rafael", text: "Excelente engenheiro. Experiência em várias áreas. Sempre me auxilia em questões de segurança do trabalho.", isFromCustomer: true },
-        { name: "Loara", text: "Ótima empresa!", isFromCustomer: true },
-        { name: "Manoel", text: "Super indico,profissional, ótimo atendimento...", isFromCustomer: true }
+        { name: "Rafael", text: "Excelente engenheiro. Experiência em várias áreas. Sempre me auxilia em questões de segurança do trabalho.", isFromCustomer: true, stars: 5 },
+        { name: "Loara", text: "Ótima empresa!", isFromCustomer: true, stars: 5 },
+        { name: "Manoel", text: "Super indico,profissional, ótimo atendimento...", isFromCustomer: true, stars: 5 }
       ]
     },
     paymentMethods: ["A combinar no orçamento"],

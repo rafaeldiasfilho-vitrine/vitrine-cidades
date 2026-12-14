@@ -1,0 +1,138 @@
+"use strict";
+/* Conteúdo extra da loja da RD (Rafael, 14/12: "tudo"): folha de cada serviço, "O que eu preciso?", aviso de vencimento,
+   quem assina, dúvidas, guias e mapa. Os textos vêm do site da empresa; nada promete preço nem prazo. */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const P = require("../src/store_profile_logic.js");
+const { DEMO_SERVICE_BUSINESSES } = require("../data/demo_service_businesses_data.js");
+require("../data/rd_engenharia_profile_data.js");
+const { listServicesOfBusiness } = require("../src/service_request_logic.js");
+
+const RD = DEMO_SERVICE_BUSINESSES.find((business) => business.businessSlug === "rd-engenharia");
+const GARAGE = DEMO_SERVICE_BUSINESSES.find((business) => business.businessSlug === "mecanica-do-toninho-demo");
+
+test("todo serviço da RD tem folha com o que é, para quem, o que levar e os 4 passos; lojas sem perfil não têm", () => {
+  listServicesOfBusiness(RD).forEach((service) => {
+    const sheet = P.buildServiceSheet(RD, service.serviceSlug);
+    assert.equal(sheet.code, "SUCCESS_SHEET_BUILT", service.serviceSlug);
+    assert.ok(sheet.whatText && sheet.whoText && sheet.deliverableText);
+    assert.ok(sheet.documents.length >= 3);
+    assert.equal(sheet.steps.length, 4);
+  });
+  assert.equal(P.buildServiceSheet(GARAGE, "troca-de-oleo").code, "ERROR_NO_PROFILE");
+  assert.equal(P.buildServiceSheet(RD, "nao-existe").code, "ERROR_SERVICE_NOT_IN_PROFILE");
+});
+
+test("nenhum texto do perfil cita valor em reais nem prazo em dias", () => {
+  const text = JSON.stringify(RD.profile);
+  assert.doesNotMatch(text, /R\$\s?\d/);
+  assert.doesNotMatch(text, /\b\d+\s*(dias|semanas)\b/i);
+});
+
+test("O que eu preciso?: sugere cada serviço uma vez, na ordem; sem nada marcado ou perfil errado dá erro", () => {
+  assert.equal(P.listWizardProfiles(RD).length, 3);
+  const result = P.computeWizardResult(RD, "business", [1, 2]);
+  assert.equal(result.code, "SUCCESS_WIZARD_RESULT");
+  const slugs = result.suggestions.map((suggestion) => suggestion.serviceSlug);
+  assert.ok(slugs.every((slug) => listServicesOfBusiness(RD).some((service) => service.serviceSlug === slug)), "só serviços que a loja lista");
+  assert.equal(new Set(result.suggestions.map((suggestion) => suggestion.resultKey)).size, result.suggestions.length);
+  assert.equal(P.computeWizardResult(RD, "business", []).code, "ERROR_NOTHING_PICKED");
+  assert.equal(P.computeWizardResult(RD, "business", [99, -1, 1.5, "0"]).code, "ERROR_NOTHING_PICKED");
+  assert.equal(P.computeWizardResult(RD, "nao-existe", [0]).code, "ERROR_UNKNOWN_WIZARD_PROFILE");
+  assert.equal(P.computeWizardResult(GARAGE, "business", [0]).code, "ERROR_UNKNOWN_WIZARD_PROFILE");
+});
+
+test("aviso de vencimento: monta a mensagem; sem nome, data torta ou documento desconhecido dão erro", () => {
+  const ok = P.buildExpiryReminderMessage(RD, { documentKey: "avcb", customerName: "  Ana   Souza ", expiryMonthText: "08/2027" });
+  assert.equal(ok.code, "SUCCESS_REMINDER_MESSAGE_BUILT");
+  assert.match(ok.messageText, /Nome: Ana Souza/);
+  assert.match(ok.messageText, /Vence em: 08\/2027/);
+  assert.equal(P.buildExpiryReminderMessage(RD, { documentKey: "avcb", customerName: "Ana" }).messageText.includes("não sei a data"), true);
+  assert.equal(P.buildExpiryReminderMessage(RD, { documentKey: "avcb", customerName: " " }).code, "ERROR_REQUEST_NAME_MISSING");
+  ["13/2027", "00/2027", "8/2027", "08/27", "2027-08", "ontem"].forEach((expiryMonthText) => {
+    assert.equal(P.buildExpiryReminderMessage(RD, { documentKey: "avcb", customerName: "Ana", expiryMonthText }).code, "ERROR_EXPIRY_MONTH_INVALID", expiryMonthText);
+  });
+  assert.equal(P.buildExpiryReminderMessage(RD, { documentKey: "xyz", customerName: "Ana" }).code, "ERROR_UNKNOWN_REMINDER_DOCUMENT");
+  assert.equal(P.buildExpiryReminderMessage(GARAGE, { documentKey: "avcb", customerName: "Ana" }).code, "ERROR_UNKNOWN_REMINDER_DOCUMENT");
+});
+
+test("quem assina: nome, CREA, formações e CNPJ; sem foto enquanto o dono não mandar; foto fora de assets/brand é ignorada", () => {
+  const card = P.buildProfileLeadCard(RD);
+  assert.equal(card.code, "SUCCESS_LEAD_BUILT");
+  assert.equal(card.creaText, "CREA-SP 5071022821");
+  assert.ok(card.education.length >= 4);
+  assert.equal(card.photoSrc, "");
+  assert.match(card.companyLines[0], /^CNPJ 27\.839\.324\/0001-74/);
+  const withPhoto = (photo) => P.buildProfileLeadCard({ profile: { lead: { name: "X", photo } } }).photoSrc;
+  assert.equal(withPhoto("assets/brand/rafael.webp"), "assets/brand/rafael.webp");
+  assert.equal(withPhoto("https://x.com/a.webp"), "");
+  assert.equal(P.buildProfileLeadCard(GARAGE).code, "ERROR_NO_LEAD");
+});
+
+test("dúvidas e guias: só links de guias que o perfil lista, no site da empresa; mapa só do Google", () => {
+  const faq = P.listProfileFaq(RD);
+  assert.equal(faq.length, 11);
+  assert.ok(faq.some((item) => item.guideUrl.startsWith("https://rdibiraengenharia.com.br/guias/")));
+  assert.ok(faq.some((item) => item.guideUrl === ""), "pergunta sem guia fica sem link");
+  assert.equal(P.listProfileGuides(RD).length, 8);
+  const tricky = { profile: { siteBaseUrl: "https://rdibiraengenharia.com.br", guides: [{ slug: "guias/ok", title: "t", intro: "i" }], faq: [
+    { q: "a", a: "b", guideSlug: "guias/ok" }, { q: "c", a: "d", guideSlug: "guias/outro" }, { q: "e", a: "f", guideSlug: "https://evil.example/x" }, { q: "g", a: "h", guideSlug: "../x" }] } };
+  assert.deepEqual(P.listProfileFaq(tricky).map((item) => item.guideUrl), ["https://rdibiraengenharia.com.br/guias/ok", "", "", ""]);
+  assert.deepEqual(P.buildProfileMapLinks(RD).links.map((link) => link.label), ["Como chegar", "Ver no Google Maps"]);
+  assert.equal(P.buildProfileMapLinks({ profile: { mapLinks: { directionsUrl: "https://evil.example/", placeUrl: "http://www.google.com/maps/x" } } }).code, "ERROR_NO_MAP_LINKS");
+  assert.deepEqual(P.listProfileFaq(GARAGE), []);
+});
+
+test("a tela da RD liga tudo: folha por serviço, assistente, aviso, estrelas e arquivos no index.html", () => {
+  const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
+  const service = read("src/screen_service_page.js");
+  ["buildStoreProfileTopHtml(business)", "buildStoreProfileBottomHtml(business)", "wireStoreProfile(screenRootElement, business)", "data-service-detail"].forEach((piece) => assert.ok(service.includes(piece), piece));
+  const html = read("index.html");
+  ["data/rd_engenharia_profile_data.js", "src/store_profile_logic.js", "src/screen_store_profile.js", "styles/styles_store_profile.css"].forEach((file) => assert.ok(html.includes(file), file));
+  assert.match(read("src/screen_store_trust.js"), /buildReviewStarsHtml\(review\.stars\)/);
+});
+
+test("documento de exemplo: só aparece se disser que é exemplo, com imagem em assets/samples e legenda; o arquivo da RD é inventado e marcado", () => {
+  const samples = P.listProfileSampleDocuments(RD);
+  assert.equal(samples.length, 1);
+  assert.equal(samples[0].serviceSlug, "pgr");
+  assert.match(samples[0].caption, /Exemplo ilustrativo/);
+  const valid = { title: "T", caption: "C", src: "assets/samples/a.svg", isExample: true };
+  const wrap = (sample) => P.listProfileSampleDocuments({ profile: { sampleDocuments: [sample] } }).length;
+  assert.equal(wrap(valid), 1);
+  assert.equal(wrap({ ...valid, isExample: false }), 0, "sem marcar como exemplo não aparece");
+  assert.equal(wrap({ ...valid, isExample: undefined }), 0);
+  assert.equal(wrap({ ...valid, src: "https://x.com/a.svg" }), 0);
+  assert.equal(wrap({ ...valid, src: "assets/products/a.svg" }), 0);
+  assert.equal(wrap({ ...valid, caption: " " }), 0);
+  assert.equal(wrap({ ...valid, title: "" }), 0);
+  assert.deepEqual(P.listProfileSampleDocuments(GARAGE), []);
+  assert.match(samples[0].coverSrc, /^assets\/samples\/.*capa.*\.svg$/);
+  assert.equal(P.listProfileSampleDocuments({ profile: { sampleDocuments: [{ ...valid, coverSrc: "https://x.com/c.svg" }] } })[0].coverSrc, "", "capa fora de assets/samples é ignorada");
+  [samples[0].src, samples[0].coverSrc].forEach((file) => {
+    const svg = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+    assert.match(svg, /EXEMPLO/, file);
+    assert.match(svg, /inventad/, file);
+    assert.match(svg, /sem valor legal/i, file);
+    ["5071022821", "27.839.324", "Rafael", "Rua José Alves"].forEach((realData) => assert.ok(!svg.includes(realData), "dado real no exemplo " + file + ": " + realData));
+  });
+});
+
+/* Bug do revisor de telas (PR 55): a Mecânica do Toninho, que não tem perfil, quebrava com
+   "Cannot read properties of null (reading 'reminderDocuments')" porque o bloco do aviso de vencimento era montado para toda loja de orçamento. */
+test("regressão: loja de orçamento sem perfil (oficina) monta a página sem erro e sem os blocos da RD", () => {
+  const vm = require("node:vm");
+  const sandbox = { escapeHtmlText: (text) => String(text), console };
+  vm.createContext(sandbox);
+  ["src/store_profile_logic.js", "src/screen_store_profile.js"].forEach((file) => vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), sandbox, { filename: file }));
+  assert.doesNotThrow(() => sandbox.buildStoreProfileBottomHtml(GARAGE));
+  assert.equal(sandbox.buildStoreProfileBottomHtml(GARAGE), "");
+  assert.equal(sandbox.buildStoreProfileTopHtml(GARAGE), "");
+  assert.equal(sandbox.buildStoreSampleDocumentsHtml(GARAGE), "");
+  assert.equal(sandbox.buildStoreProfileBottomHtml(null), "");
+  assert.match(sandbox.buildStoreProfileBottomHtml(RD), /Aviso de vencimento/);
+  assert.match(sandbox.buildStoreProfileTopHtml(RD), /Como funciona/);
+  assert.match(sandbox.buildStoreSampleDocumentsHtml(RD), /Como é o documento/);
+});

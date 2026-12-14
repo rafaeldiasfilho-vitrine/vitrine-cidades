@@ -125,7 +125,7 @@ test("avaliações: sem dado, sem nota, de gente da empresa, sem texto, com nome
     { name: "", text: "Sem nome", isFromCustomer: true },
     { name: "Caio", text: "x".repeat(401), isFromCustomer: true }
   ] } });
-  assert.deepEqual(result.reviews, [{ firstName: "Ana", text: "Bom" }], "só cliente, com texto, primeiro nome");
+  assert.deepEqual(result.reviews, [{ firstName: "Ana", text: "Bom", stars: 0 }], "só cliente, com texto, primeiro nome; sem estrelas informadas, sem estrelas desenhadas");
   assert.equal(result.linkUrl, "", "link que não é do Google some");
   const many = Array.from({ length: 9 }, (_, index) => ({ name: "N" + index, text: "t" + index, isFromCustomer: true }));
   assert.equal(G.buildStoreGoogleReviews({ googleReviews: { ratingText: "5,0", reviews: many } }).reviews.length, G.GOOGLE_REVIEWS_MAX_SHOWN);
@@ -161,4 +161,10 @@ test("redes: link de outro lugar, http sem https, tipo errado ou sem dado nunca 
     facebook: "https://evil.example/facebook.com/x", instagram: "http://www.instagram.com/x", site: "javascript:alert(1)" } });
   assert.equal(result.code, "ERROR_NO_SOCIAL_LINKS");
   assert.deepEqual(S.buildStoreSocialLinks({ socialLinks: { facebook: "https://www.facebook.com/x", instagram: 5 } }).links.map((link) => link.kind), ["facebook"]);
+});
+
+test("estrelas: a RD mostra 5 em cada avaliação; número fora de 1 a 5 não desenha estrela", () => {
+  assert.deepEqual(G.buildStoreGoogleReviews(RD).reviews.map((review) => review.stars), [5, 5, 5]);
+  const odd = G.buildStoreGoogleReviews({ googleReviews: { ratingText: "5,0", reviews: [0, 6, 4.5, "5", 3].map((stars, index) => ({ name: "N" + index, text: "t", isFromCustomer: true, stars })) } });
+  assert.deepEqual(odd.reviews.map((review) => review.stars), [0, 0, 0, 0, 3]);
 });

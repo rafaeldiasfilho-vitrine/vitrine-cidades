@@ -20,7 +20,7 @@ function buildStoreGoogleReviews(business) {
     return review && review.isFromCustomer === true && readFirstNameOnly(review.name) !== "" &&
       typeof review.text === "string" && review.text.trim() !== "" && review.text.length <= GOOGLE_REVIEW_TEXT_MAX_CHARS;
   }).slice(0, GOOGLE_REVIEWS_MAX_SHOWN).map(function (review) {
-    return { firstName: readFirstNameOnly(review.name), text: review.text.trim() };
+    return { firstName: readFirstNameOnly(review.name), text: review.text.trim(), stars: Number.isInteger(review.stars) && review.stars >= 1 && review.stars <= 5 ? review.stars : 0 };
   });
   return {
     code: "SUCCESS_GOOGLE_REVIEWS_BUILT",

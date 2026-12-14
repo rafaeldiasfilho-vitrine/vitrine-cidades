@@ -37,6 +37,12 @@ function buildStoreTrustHtml(business) {
     }).join("") + "</ul></section>";
 }
 
+/* ★★★★★ for a review that has stars; the number is also said to screen readers. Not rating markup, just the picture of what Google shows. */
+function buildReviewStarsHtml(starCount) {
+  if (!starCount) { return ""; }
+  return '<span class="review-stars" role="img" aria-label="' + starCount + ' de 5 estrelas">' + "★".repeat(starCount) + '<span class="review-stars-empty" aria-hidden="true">' + "★".repeat(5 - starCount) + "</span></span>";
+}
+
 /* Google reviews, as text: the rating line, each review as written on Google with the first name, and the link to Google. */
 function buildStoreGoogleReviewsHtml(business) {
   var reviewsResult = buildStoreGoogleReviews(business);
@@ -45,7 +51,7 @@ function buildStoreGoogleReviewsHtml(business) {
     '<p class="google-reviews-rating">' + escapeHtmlText(reviewsResult.ratingText) +
     (reviewsResult.checkedOnText ? ' <span class="muted-text">(conferido em ' + escapeHtmlText(reviewsResult.checkedOnText) + ")</span>" : "") + "</p>" +
     '<ul class="google-reviews-list">' + reviewsResult.reviews.map(function (review) {
-      return '<li class="google-review"><blockquote class="google-review-text">' + escapeHtmlText(review.text) + '</blockquote><p class="google-review-name">' + escapeHtmlText(review.firstName) + "</p></li>";
+      return '<li class="google-review">' + buildReviewStarsHtml(review.stars) + '<blockquote class="google-review-text">' + escapeHtmlText(review.text) + '</blockquote><p class="google-review-name">' + escapeHtmlText(review.firstName) + "</p></li>";
     }).join("") + "</ul>" +
     (reviewsResult.linkUrl ? '<a class="ghost-button google-reviews-link" href="' + escapeHtmlText(reviewsResult.linkUrl) + '" target="_blank" rel="noopener">Ver todas no Google</a>' : "") +
     "</section>";
