@@ -228,6 +228,24 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
     document.querySelector(".checkout-side").getBoundingClientRect().left > document.querySelector(".checkout-main").getBoundingClientRect().right));
   await desktopContext.close();
 
+  /* Aparelho em inglês (Rafael 13/12): horário e data do dono continuam no formato do Brasil. */
+  const englishContext = await browser.newContext({ ...devices["iPhone 13"], ...BRAZIL_CONTEXT, locale: "en-US" }); /* fuso de Brasília, idioma inglês */
+  const englishPage = await englishContext.newPage();
+  englishPage.on("pageerror", (pageError) => pageErrors.push(pageError.message));
+  await englishPage.clock.install({ time: new Date("2026-12-02T20:00:00-03:00") });
+  await englishPage.goto(indexUrl + "#/painel");
+  await englishPage.waitForSelector("#operating-open-input");
+  check("inglês: horário do dono é 24h ('18:00'), sem caixa do navegador", await englishPage.evaluate(() =>
+    document.querySelectorAll('input[type="time"], input[type="date"]').length === 0 && /^\d{2}:\d{2}$/.test(document.querySelector("#operating-open-input").value)));
+  await englishPage.fill("#operating-vacation-input", "31122026");
+  await englishPage.click('#operating-vacation-form button[type="submit"]');
+  await englishPage.waitForSelector("#operating-vacation-input");
+  check("inglês: recesso aceita 31122026 (teclado de números do iPhone) e mostra do jeito brasileiro", (await englishPage.inputValue("#operating-vacation-input")) === "31/12/2026");
+  await englishPage.goto(indexUrl + "#/o-que-voce-paga");
+  await englishPage.waitForSelector(".what-you-pay-price");
+  check("inglês: 'O que a loja paga' mostra os preços em reais", /Plus R\$\s140,00\s+Pro R\$\s200,00/.test(await englishPage.locator(".what-you-pay-price").innerText()));
+  await englishContext.close();
+
   check("nenhum erro de página", pageErrors.length === 0);
   await browser.close();
   checks.forEach((item) => console.log((item.ok ? "ok   " : "FALHOU ") + item.label));
