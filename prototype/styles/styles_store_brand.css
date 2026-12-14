@@ -242,6 +242,22 @@
 .brand-cover-chapa .brand-status-closed .brand-status-title { color: #FFC527; }
 
 /* ---------- Light cover (Grátis): the theme's colours, letters and signature, without the extras ---------- */
+/* Engenharia: the company's dark green (#0C2E1C to #18692F), a faint squared-paper grid and a lime line along the bottom. */
+.brand-cover-engenharia {
+  background: linear-gradient(rgba(155, 225, 93, 0.07) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, rgba(155, 225, 93, 0.07) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(135deg, #0C2E1C, #18692F);
+  --brand-accent: #18692F;
+}
+.brand-cover-engenharia .brand-cover-sign { left: 18px; right: 18px; top: 78px; align-items: center; gap: 14px; }
+.brand-cover-engenharia .brand-cover-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: #9BE15D; }
+.brand-logo-engenharia { width: 104px; height: auto; border-radius: 12px; background: #FFFFFF; padding: 4px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); }
+.brand-logo-engenharia img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.brand-cover-engenharia .brand-wordmark { font: 800 30px/1.05 var(--font-display); color: #FFFFFF; }
+.brand-cover-engenharia .brand-kicker { color: #9BE15D; font-weight: 700; }
+.brand-cover-engenharia .brand-tagline { color: #E7F1E3; font-size: 13.5px; margin-top: 2px; }
+.brand-cover-engenharia .brand-status { background: #FFFFFF; color: #0C2E1C; }
+.brand-cover-engenharia .brand-cover-back { background: #FFFFFF; color: #0C2E1C; }
 .brand-cover-light { height: 196px; }
 .brand-cover-light .brand-art-rich { display: none !important; }
 .brand-cover-light .brand-cover-sign { top: auto !important; bottom: 40px !important; }
@@ -258,6 +274,7 @@
 .brand-strip-botica { background: #13432F; box-shadow: inset 0 -3px 0 #C9A45C; }
 .brand-strip-clinica { background: linear-gradient(90deg, #2B4A96 0 60%, #7FB0F0 60% 100%); height: 8px; }
 .brand-strip-praca { background: radial-gradient(circle at 8px 7px, #A574C8 4px, transparent 4.5px) 0 0 / 22px 14px, #F1E6F6; border-bottom: 3px solid #5E3480; }
+.brand-strip-engenharia { background: linear-gradient(90deg, #18692F 0 70%, #9BE15D 70% 100%); height: 10px; }
 .brand-strip-simples { background: linear-gradient(90deg, var(--cover-a), var(--cover-b)); }
 .storefront .storefront-body { padding-top: 14px; }
 
@@ -345,3 +362,7 @@
 /* Dona Lurdes 12/12: every shop accent is a dark colour, so the chosen tab is always white text. Before, it used
    --on-awning, which is near-black in the dark theme (navy on navy in Sushi Hana, dark on wine in Dona Cida). */
 .store-brand:not(.store-brand-simples) .menu-section-tab[aria-current="true"] { color: #FFFFFF; }
+
+/* Shop card with its own logo picture (the picture has its own white background). */
+.storefront .business-row-logo { width: 74px; height: 58px; background: #FFFFFF; border-color: #18692F; padding: 3px; }
+.business-row-logo img { display: block; width: 100%; height: auto; max-height: 100%; object-fit: contain; }

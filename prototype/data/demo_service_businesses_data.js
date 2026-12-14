@@ -98,6 +98,93 @@ var DEMO_SERVICE_BUSINESSES = [
       { photoSlug: "moto", src: "assets/work-photos/moto.svg", caption: "Relação nova em moto 160", ownerAuthorized: true },
       { photoSlug: "cliente-sem-ok", src: "assets/work-photos/eletrica.svg", caption: "Luz da injeção no painel", ownerAuthorized: false }
     ]
+  },
+  {
+    /* Real business, added as a test at the owner's request (Rafael, 14/12/2026). Data taken from the company site
+       (rdibiraengenharia.com.br) and its Instagram; work photos are the anonymized project covers already published
+       there. No prices and no fixed deadlines, as on the company site: every service is "sob orçamento". */
+    businessSlug: "rd-engenharia",
+    verificationStatus: "claimed",
+    merchantPlan: "free",
+    businessName: "RD Engenharia",
+    categorySlug: "engenharia",
+    shortDescription: "Regularização de imóvel, AVCB e CLCB, laudos de segurança do trabalho, CAR e topografia",
+    coverEmoji: "📐",
+    coverGradient: ["#18692F", "#0C2E1C"],
+    facadePaint: "bandeira",
+    storeBrand: { theme: "engenharia", logoImage: "assets/brand/rd-engenharia-logo.webp", kicker: "Engenharia, segurança e meio ambiente", wordmark: "RD Engenharia", tagline: "Regularize seu imóvel em Ibirá e região", mark: "RD" },
+    whatsappNumber: "5517997211208",
+    storeFacts: { sinceYear: 2017, ownerConsented: true, ownerName: "Rafael Antonio Dias", ownerRole: "engenheiro, CREA-SP 5071022821", hasGoogleReviews: true },
+    addressLine: "Rua José Alves de Mello, 770, Centro",
+    phoneLine: "(17) 99721-1208 (WhatsApp)",
+    serviceArea: "Atende em Ibirá e região. A visita ao local é combinada pelo WhatsApp.",
+    socialLinks: {
+      facebook: "https://www.facebook.com/people/RD-Engenharia/61596747748334/",
+      instagram: "https://www.instagram.com/rd_engenhariaibira/",
+      site: "https://rdibiraengenharia.com.br"
+    },
+    realWhatsappAuthorized: true, /* real shop: the request opens its own WhatsApp (owner's OK, 14/12) */
+    googleReviews: {
+      ratingText: "5,0 no Google · 9 avaliações",
+      checkedOn: "09/11/2026",
+      linkUrl: "https://www.google.com/maps/place/RD+Engenharia+Seguran%C3%A7a+e+Meio+Ambiente/@-21.0824485,-49.2433844,1046m/data=!3m2!1e3!4b1!4m6!3m5!1s0x94bc3184084c66fb:0x9998e55c89839066!8m2!3d-21.0824485!4d-49.2433844!16s%2Fg%2F11fky31jy7",
+      /* Texts exactly as on Google, first name only, customers only (same rule as the company site; reviews written by the team stay out). */
+      reviews: [
+        { name: "Rafael", text: "Excelente engenheiro. Experiência em várias áreas. Sempre me auxilia em questões de segurança do trabalho.", isFromCustomer: true },
+        { name: "Loara", text: "Ótima empresa!", isFromCustomer: true },
+        { name: "Manoel", text: "Super indico,profissional, ótimo atendimento...", isFromCustomer: true }
+      ]
+    },
+    paymentMethods: ["A combinar no orçamento"],
+    deliveryAvailable: false,
+    pickupAvailable: false,
+    deliveryFeeCents: 0,
+    avgPrepMinutes: 0,
+    isHighlighted: false,
+    serviceRequestKind: "quote",
+    specialties: ["Regularização de obra", "Habite-se", "AVCB e CLCB", "PGR e laudos", "CAR", "Georreferenciamento", "Topografia"],
+    quoteItemLabel: "Imóvel ou empresa",
+    quoteItemPlaceholder: "Ex.: casa de 120 m², comércio, sítio",
+    quoteWording: {
+      specialtiesHeading: "O que a RD Engenharia faz",
+      problemLabel: "O que você precisa",
+      problemPlaceholder: "Ex.: construí uma varanda e preciso regularizar",
+      whenLabel: "Melhor dia para a visita",
+      whenPlaceholder: "Ex.: terça de manhã",
+      whenMessageLabel: "Melhor dia para a visita"
+    },
+    quoteInstructions: "Conte o que você precisa e em que cidade fica. Se tiver, mande depois a matrícula ou fotos pelo WhatsApp. A equipe confirma cada caso antes do orçamento.",
+    weeklyHours: {
+      sun: [], mon: [["07:00", "17:00"]], tue: [["07:00", "17:00"]], wed: [["07:00", "17:00"]],
+      thu: [["07:00", "17:00"]], fri: [["07:00", "17:00"]], sat: []
+    },
+    serviceSections: [
+      { sectionName: "Engenharia civil e regularização", services: [
+        { serviceSlug: "regularizacao-habite-se", serviceName: "Regularização de obra e habite-se", serviceDescription: "Para quem construiu sem projeto aprovado ou vai vender ou financiar o imóvel", startingPriceCents: null },
+        { serviceSlug: "projetos", serviceName: "Projetos arquitetônicos, estruturais e complementares", serviceDescription: "Para construir ou reformar, com ART", startingPriceCents: null },
+        { serviceSlug: "laudos-pericias", serviceName: "Laudos, perícias e inspeção predial", serviceDescription: "Trincas, infiltrações e a situação do imóvel por escrito", startingPriceCents: null }
+      ] },
+      { sectionName: "Corpo de Bombeiros", services: [
+        { serviceSlug: "avcb-clcb", serviceName: "AVCB ou CLCB", serviceDescription: "Com área, altura e uso do imóvel, a equipe diz qual licença é exigida", startingPriceCents: null },
+        { serviceSlug: "pscip", serviceName: "Projeto de incêndio (PSCIP)", serviceDescription: "Projeto, protocolo e acompanhamento até a vistoria", startingPriceCents: null }
+      ] },
+      { sectionName: "Segurança do trabalho", services: [
+        { serviceSlug: "pgr", serviceName: "PGR e integração com o PCMSO", serviceDescription: "Para empresas com empregados, de qualquer porte", startingPriceCents: null },
+        { serviceSlug: "ltcat-laudos", serviceName: "LTCAT, PPP e laudos de insalubridade e periculosidade", serviceDescription: "Laudos assinados por profissional habilitado", startingPriceCents: null },
+        { serviceSlug: "treinamentos-nr", serviceName: "Treinamentos de NRs", serviceDescription: "Para a equipe da sua empresa", startingPriceCents: null }
+      ] },
+      { sectionName: "Meio ambiente e imóvel rural", services: [
+        { serviceSlug: "car", serviceName: "CAR (Cadastro Ambiental Rural)", serviceDescription: "Cadastro ou retificação do imóvel rural", startingPriceCents: null },
+        { serviceSlug: "georreferenciamento", serviceName: "Georreferenciamento e topografia", serviceDescription: "Medição da área com equipamento de precisão", startingPriceCents: null },
+        { serviceSlug: "licenciamento-ambiental", serviceName: "Licenciamento ambiental e outorga", serviceDescription: "Conforme o caso, no órgão responsável", startingPriceCents: null }
+      ] }
+    ],
+    workPhotos: [
+      { photoSlug: "residencia-terrea", src: "assets/work-photos/rd-engenharia/residencia-terrea.jpg", caption: "Projeto de residência térrea, 105 m²", ownerAuthorized: true, isDemoDrawing: false },
+      { photoSlug: "residencia-compacta", src: "assets/work-photos/rd-engenharia/residencia-compacta.jpg", caption: "Projeto de casa térrea compacta", ownerAuthorized: true, isDemoDrawing: false },
+      { photoSlug: "regularizacao-residencial", src: "assets/work-photos/rd-engenharia/regularizacao-residencial.jpg", caption: "Regularização de casa com varandas", ownerAuthorized: true, isDemoDrawing: false },
+      { photoSlug: "regularizacao-salao", src: "assets/work-photos/rd-engenharia/regularizacao-salao-comercial.jpg", caption: "Regularização de salão comercial", ownerAuthorized: true, isDemoDrawing: false }
+    ]
   }
 ];
 

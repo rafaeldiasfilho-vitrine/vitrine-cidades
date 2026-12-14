@@ -85,7 +85,7 @@ var SPECIALTIES_MAX = 8;
 
 var SERVICE_REQUEST_KIND_LABELS = {
   appointment: { buttonLabel: "Pedir horário", listLabel: "horário pelo WhatsApp", closedTail: "Dá para pedir um horário; a resposta vem quando o comércio abrir." },
-  quote: { buttonLabel: "Pedir orçamento", listLabel: "orçamento pelo WhatsApp", closedTail: "Dá para pedir um orçamento; a resposta vem quando a oficina abrir." }
+  quote: { buttonLabel: "Pedir orçamento", listLabel: "orçamento pelo WhatsApp", closedTail: "Dá para pedir um orçamento; a resposta vem quando o comércio abrir." }
 };
 
 function readServiceRequestKind(business) {
@@ -105,6 +105,15 @@ function listAuthorizedWorkPhotos(business) {
   }).slice(0, WORK_PHOTOS_MAX);
 }
 
+/* Line under the work photos: demo drawings say so; real photos say they were published with the owner's consent. */
+function describeWorkPhotosCredit(business, photos) {
+  var allReal = Array.isArray(photos) && photos.length > 0 && photos.every(function (photo) { return photo.isDemoDrawing === false; });
+  if (!allReal) {
+    return "Demonstração: desenhos no lugar das fotos. No app, o comércio só publica fotos de trabalhos que pode mostrar, sem placa nem rosto de cliente.";
+  }
+  return "Trabalhos de " + ((business && business.businessName) || "o comércio") + ", sem nome, endereço nem dados de cliente, publicados com autorização do dono.";
+}
+
 function listBusinessSpecialties(business) {
   var specialties = (business && Array.isArray(business.specialties)) ? business.specialties : [];
   return specialties.map(function (specialty) { return cleanServiceRequestText(specialty, 40); })
@@ -114,6 +123,26 @@ function listBusinessSpecialties(business) {
 /* What is being fixed, in the shop's words ("Veículo" at a garage, "Aparelho" at a phone repair). */
 function readQuoteItemLabel(business) {
   return cleanServiceRequestText(business && business.quoteItemLabel, 30) || "Aparelho ou veículo";
+}
+
+/* Words of the quote form, so a shop that is not a garage (an engineering office, a phone repair) does not read
+   "O que a oficina faz" or "Quando pode levar". Each label falls back to the garage wording when the shop sets none. */
+var QUOTE_WORDING_DEFAULTS = {
+  specialtiesHeading: "O que a oficina faz",
+  problemLabel: "O que está acontecendo",
+  problemPlaceholder: "Ex.: chia quando freia",
+  whenLabel: "Quando pode levar",
+  whenPlaceholder: "Ex.: segunda cedo",
+  whenMessageLabel: "Quando posso levar"
+};
+
+function readQuoteWording(business) {
+  var shopWording = (business && business.quoteWording) || {};
+  var wording = {};
+  Object.keys(QUOTE_WORDING_DEFAULTS).forEach(function (wordingKey) {
+    wording[wordingKey] = cleanServiceRequestText(shopWording[wordingKey], 60) || QUOTE_WORDING_DEFAULTS[wordingKey];
+  });
+  return wording;
 }
 
 function validateQuoteRequestInput(requestInput) {
@@ -138,6 +167,7 @@ function buildQuoteRequestMessage(business, service, requestInput, cityName) {
   var validation = validateQuoteRequestInput(requestInput);
   if (validation.code !== "SUCCESS_REQUEST_VALID") { return { code: validation.code }; }
   var request = validation.request;
+  var wording = readQuoteWording(business);
   var lines = [
     "*Pedido de orçamento pela Vitrine de " + (cityName || "sua cidade") + "*",
     "",
@@ -145,10 +175,19 @@ function buildQuoteRequestMessage(business, service, requestInput, cityName) {
     "Serviço: " + service.serviceName + " (" + describeServicePrice(service).priceText + ")"
   ];
   if (request.itemText) { lines.push(readQuoteItemLabel(business) + ": " + request.itemText); }
-  lines.push("O que está acontecendo: " + request.problemText);
-  if (request.preferredWhenText) { lines.push("Quando posso levar: " + request.preferredWhenText); }
+  lines.push(wording.problemLabel + ": " + request.problemText);
+  if (request.preferredWhenText) { lines.push(wording.whenMessageLabel + ": " + request.preferredWhenText); }
   lines.push("Nome: " + request.customerName, "", "Sei que o valor e o prazo só saem depois que vocês olharem. Obrigado!");
   return { code: "SUCCESS_MESSAGE_BUILT", messageText: lines.join("\n") };
+}
+
+/* Which number the request opens in WhatsApp. A demo shop's number is fictional, so it goes only to the presenter's test number;
+   a real shop whose owner authorized it (realWhatsappAuthorized) opens its own number, valid digits only. */
+function resolveServiceWhatsappNumber(business, demoNumber) {
+  var shopNumber = business && business.realWhatsappAuthorized === true ? String(business.whatsappNumber || "") : "";
+  if (/^55\d{10,11}$/.test(shopNumber)) { return { code: "SUCCESS_SHOP_NUMBER", whatsappNumber: shopNumber, isRealShop: true }; }
+  if (demoNumber) { return { code: "SUCCESS_DEMO_NUMBER", whatsappNumber: demoNumber, isRealShop: false }; }
+  return { code: "ERROR_NO_WHATSAPP_NUMBER", whatsappNumber: "", isRealShop: false };
 }
 
 /* One entry point for the screen: appointment or quote, by the shop's kind. */
@@ -164,6 +203,6 @@ if (typeof module !== "undefined" && module.exports) {
     findServiceBySlug: findServiceBySlug, validateServiceRequestInput: validateServiceRequestInput, buildServiceRequestMessage: buildServiceRequestMessage,
     readServiceRequestKind: readServiceRequestKind, describeServiceRequestKind: describeServiceRequestKind, listAuthorizedWorkPhotos: listAuthorizedWorkPhotos,
     listBusinessSpecialties: listBusinessSpecialties, validateQuoteRequestInput: validateQuoteRequestInput, buildQuoteRequestMessage: buildQuoteRequestMessage,
-    buildServiceShopMessage: buildServiceShopMessage, readQuoteItemLabel: readQuoteItemLabel, WORK_PHOTOS_MAX: WORK_PHOTOS_MAX
+    buildServiceShopMessage: buildServiceShopMessage, readQuoteItemLabel: readQuoteItemLabel, readQuoteWording: readQuoteWording, resolveServiceWhatsappNumber: resolveServiceWhatsappNumber, describeWorkPhotosCredit: describeWorkPhotosCredit, WORK_PHOTOS_MAX: WORK_PHOTOS_MAX
   };
 }

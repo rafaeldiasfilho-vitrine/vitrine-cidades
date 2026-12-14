@@ -23,15 +23,15 @@ function buildServiceListHtml(business) {
     return sectionsHtml + '<div class="demo-footer-note service-footer-note">O horário e o valor final são combinados com ' + escapeHtmlText(business.businessName) +
       ' pelo WhatsApp. O Vitrine não mostra horário livre nem cobra nada: o pedido é só um recado.</div>';
   }
-  return buildQuoteIntroHtml(business) + sectionsHtml + buildWorkPhotosHtml(business) +
+  return buildQuoteIntroHtml(business) + sectionsHtml + buildWorkPhotosHtml(business) + buildStoreGoogleReviewsHtml(business) + buildStoreSocialLinksHtml(business) +
     '<div class="demo-footer-note service-footer-note">O valor e o prazo são combinados com ' + escapeHtmlText(business.businessName) +
-    ' pelo WhatsApp, depois que a oficina olhar. O Vitrine não promete preço nem prazo e não cobra nada: o pedido é só um recado.</div>';
+    ' pelo WhatsApp, depois de olharem o caso. O Vitrine não promete preço nem prazo e não cobra nada: o pedido é só um recado.</div>';
 }
 
 /* Especialidades + como pedir (spec v1.1, 4.5: "Contato direto e instruções para solicitar atendimento"). */
 function buildQuoteIntroHtml(business) {
   var specialties = listBusinessSpecialties(business);
-  return '<section class="menu-section quote-intro"><h2 class="section-heading">O que a oficina faz</h2>' +
+  return '<section class="menu-section quote-intro"><h2 class="section-heading">' + escapeHtmlText(readQuoteWording(business).specialtiesHeading) + "</h2>" +
     (specialties.length ? '<ul class="specialty-chip-row" aria-label="Especialidades">' + specialties.map(function (specialty) {
       return '<li class="payment-chip specialty-chip">' + escapeHtmlText(specialty) + "</li>";
     }).join("") + "</ul>" : "") +
@@ -47,7 +47,7 @@ function buildWorkPhotosHtml(business) {
     photos.map(function (photo) {
       return '<li><button type="button" class="work-photo-button" data-work-photo="' + escapeHtmlText(photo.photoSlug) + '" aria-label="Ampliar: ' + escapeHtmlText(photo.caption) + '">' +
         '<img src="' + escapeHtmlText(photo.src) + '" alt="" loading="lazy" width="320" height="240"><span class="work-photo-caption">' + escapeHtmlText(photo.caption) + "</span></button></li>";
-    }).join("") + '</ul><p class="photo-credits">Demonstração: desenhos no lugar das fotos. No app, a oficina só publica fotos de trabalhos que pode mostrar, sem placa nem rosto de cliente.</p></section>';
+    }).join("") + '</ul><p class="photo-credits">' + escapeHtmlText(describeWorkPhotosCredit(business, photos)) + "</p></section>";
 }
 
 function openWorkPhotoSheet(photo, opener) {
@@ -56,7 +56,7 @@ function openWorkPhotoSheet(photo, opener) {
   overlayElement.innerHTML = '<div class="product-sheet work-photo-sheet" role="dialog" aria-modal="true" aria-labelledby="work-photo-title">' +
     '<div class="sheet-head"><h2 class="sheet-title" id="work-photo-title" tabindex="-1">' + escapeHtmlText(photo.caption) + "</h2>" +
     '<button type="button" class="sheet-close-button" id="work-photo-close" aria-label="Fechar">✕</button></div>' +
-    '<img class="work-photo-large" src="' + escapeHtmlText(photo.src) + '" alt="' + escapeHtmlText(photo.caption) + ' (desenho de demonstração)" width="640" height="480"></div>';
+    '<img class="work-photo-large" src="' + escapeHtmlText(photo.src) + '" alt="' + escapeHtmlText(photo.caption) + (photo.isDemoDrawing === false ? "" : " (desenho de demonstração)") + '" width="640" height="480"></div>';
   wireSimpleSheet(overlayElement, "#work-photo-close", opener);
   overlayElement.querySelector("#work-photo-title").focus();
 }
@@ -91,11 +91,12 @@ function buildServiceRequestFieldsHtml(business) {
       '<div class="field-group"><label class="field-label" for="service-when">Dia e horário que prefere</label><input id="service-when" class="field-input" maxlength="80" placeholder="Ex.: sexta de manhã"></div>' +
       '<div class="field-group"><label class="field-label" for="service-note">Observações (opcional)</label><input id="service-note" class="field-input" maxlength="200"></div>';
   }
+  var wording = readQuoteWording(business);
   return nameField +
     '<div class="field-group"><label class="field-label" for="service-item">' + escapeHtmlText(readQuoteItemLabel(business)) + ' (opcional)</label><input id="service-item" class="field-input" maxlength="80" placeholder="' +
     escapeHtmlText(business.quoteItemPlaceholder || "") + '"></div>' +
-    '<div class="field-group"><label class="field-label" for="service-problem">O que está acontecendo</label><textarea id="service-problem" class="field-input" rows="3" maxlength="300" placeholder="Ex.: chia quando freia"></textarea></div>' +
-    '<div class="field-group"><label class="field-label" for="service-when">Quando pode levar (opcional)</label><input id="service-when" class="field-input" maxlength="80" placeholder="Ex.: segunda cedo"></div>';
+    '<div class="field-group"><label class="field-label" for="service-problem">' + escapeHtmlText(wording.problemLabel) + '</label><textarea id="service-problem" class="field-input" rows="3" maxlength="300" placeholder="' + escapeHtmlText(wording.problemPlaceholder) + '"></textarea></div>' +
+    '<div class="field-group"><label class="field-label" for="service-when">' + escapeHtmlText(wording.whenLabel) + ' (opcional)</label><input id="service-when" class="field-input" maxlength="80" placeholder="' + escapeHtmlText(wording.whenPlaceholder) + '"></div>';
 }
 
 function readServiceRequestFields(overlayElement) {
@@ -132,10 +133,11 @@ function openServiceRequestSheet(business, service, opener) {
     errorElement.textContent = "";
     var messageAsHtml = escapeHtmlText(messageResult.messageText).replace(/\*([^*\n]+)\*/g, "<strong>$1</strong>");
     var demoNumber = typeof readStoredDemoWhatsappNumber === "function" ? readStoredDemoWhatsappNumber() : "";
-    var linkResult = demoNumber ? buildWhatsappShareLink(demoNumber, messageResult.messageText) : { code: "ERROR_NO_DEMO_NUMBER" };
+    var numberResult = resolveServiceWhatsappNumber(business, demoNumber);
+    var linkResult = numberResult.whatsappNumber ? buildWhatsappShareLink(numberResult.whatsappNumber, messageResult.messageText) : { code: "ERROR_NO_DEMO_NUMBER" };
     overlayElement.querySelector("#service-result").innerHTML = '<div class="whatsapp-bubble service-message-preview">' + messageAsHtml + "</div>" +
       (linkResult.code === "SUCCESS_LINK_BUILT"
-        ? '<a class="primary-button whatsapp-send-button" href="' + escapeHtmlText(linkResult.linkUrl) + '" target="_blank" rel="noopener">Enviar no WhatsApp de teste</a>'
+        ? '<a class="primary-button whatsapp-send-button" href="' + escapeHtmlText(linkResult.linkUrl) + '" target="_blank" rel="noopener">' + (numberResult.isRealShop ? "Enviar para o WhatsApp de " + escapeHtmlText(business.businessName) : "Enviar no WhatsApp de teste") + "</a>"
         : '<p class="muted-text">Demonstração: o número de ' + escapeHtmlText(business.businessName) + " é fictício. No app real, aqui abre o WhatsApp de " + escapeHtmlText(business.businessName) + ".</p>") +
       '<button type="button" class="ghost-button" id="service-copy" style="margin:8px 0 0">Copiar mensagem</button>';
     overlayElement.querySelector("#service-copy").addEventListener("click", function () {
