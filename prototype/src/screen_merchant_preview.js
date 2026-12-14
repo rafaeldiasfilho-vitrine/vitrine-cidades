@@ -32,8 +32,8 @@ function buildPreviewFormHtml() {
     '<div class="field-group"><label class="field-label" for="preview-category-select">Tipo</label>' +
     '<select id="preview-category-select" class="field-select">' + categoryOptions + "</select></div>" +
     '<div class="field-group"><span class="field-label">Horário de hoje</span><div class="preview-product-pair">' +
-    '<input id="preview-opens-input" class="field-input" type="time" value="' + defaultHours.opensAt + '" aria-label="Abre às">' +
-    '<input id="preview-closes-input" class="field-input" type="time" value="' + defaultHours.closesAt + '" aria-label="Fecha às"></div></div>' +
+    '<input id="preview-opens-input" class="field-input" ' + buildBrazilTimeInputAttributes() + ' value="' + defaultHours.opensAt + '" aria-label="Abre às">' +
+    '<input id="preview-closes-input" class="field-input" ' + buildBrazilTimeInputAttributes() + ' value="' + defaultHours.closesAt + '" aria-label="Fecha às"></div></div>' +
     '<div class="field-group"><span class="field-label">Três produtos e preços (troque pelos seus)</span>' + productFields + "</div>" +
     '<div class="field-error-text" id="preview-error-text" role="alert" style="margin:0 16px 10px"></div>' +
     '<div style="text-align:center"><button type="button" class="ghost-button" id="preview-jump-button">Ver prévia ↓</button></div>';
@@ -43,8 +43,8 @@ function readPreviewFormFields(screenRootElement) {
   return {
     businessName: document.getElementById("preview-name-input").value,
     categorySlug: document.getElementById("preview-category-select").value,
-    opensAt: document.getElementById("preview-opens-input").value.trim(),
-    closesAt: document.getElementById("preview-closes-input").value.trim(),
+    opensAt: parseBrazilTimeText(document.getElementById("preview-opens-input").value).timeValue || document.getElementById("preview-opens-input").value.trim(),
+    closesAt: parseBrazilTimeText(document.getElementById("preview-closes-input").value).timeValue || document.getElementById("preview-closes-input").value.trim(),
     products: [0, 1, 2].map(function (productIndex) {
       return {
         productName: screenRootElement.querySelector('[data-preview-product-name="' + productIndex + '"]').value,
@@ -56,6 +56,18 @@ function readPreviewFormFields(screenRootElement) {
 
 /* Typing refreshes the preview quietly; errors are shown only when a field is left (shouldShowError). */
 function refreshMerchantPreview(screenRootElement, shouldShowError) {
+  var errorElementForTime = document.getElementById("preview-error-text");
+  var timeFieldsOk = ["preview-opens-input", "preview-closes-input"].every(function (fieldId) {
+    var fieldElement = document.getElementById(fieldId);
+    var timeResult = parseBrazilTimeText(fieldElement.value);
+    if (timeResult.timeValue && shouldShowError) { fieldElement.value = timeResult.timeValue; }
+    return Boolean(timeResult.timeValue);
+  });
+  if (!timeFieldsOk) {
+    document.getElementById("merchant-preview-frame").classList.add("preview-stale");
+    if (shouldShowError) { errorElementForTime.textContent = "Escreva o horário assim: 18:00."; errorElementForTime.classList.add("error-visible"); }
+    return;
+  }
   var previewResult = buildPreviewBusinessFromForm(readPreviewFormFields(screenRootElement), PREVIEW_CATEGORY_SLUGS);
   var errorElement = document.getElementById("preview-error-text");
   var frameElement = document.getElementById("merchant-preview-frame");

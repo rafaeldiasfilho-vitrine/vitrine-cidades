@@ -35,7 +35,7 @@ function buildOwnerDailyHtml(business) {
     '<div class="field-group"><label class="field-label" for="leftover-price-input">Preço</label>' +
     '<input id="leftover-price-input" class="field-input" inputmode="decimal" value="' + (Number.isInteger(currentOffer.priceCents) ? formatPriceCentsAsBRL(currentOffer.priceCents) : "") + '" placeholder="R$ 10,00"></div>' +
     '<div class="field-group"><label class="field-label" for="leftover-until-input">Retirar até</label>' +
-    '<input id="leftover-until-input" class="field-input" type="time" value="' + escapeHtmlText(currentOffer.pickupUntil || "18:00") + '"></div></div>' +
+    '<input id="leftover-until-input" class="field-input" ' + buildBrazilTimeInputAttributes() + ' value="' + escapeHtmlText(currentOffer.pickupUntil || "18:00") + '"></div></div>' +
     '<div class="leftover-form-actions"><button type="submit" class="primary-button">Pôr no ar</button>' +
     '<button type="button" class="ghost-button" id="leftover-take-button">Saiu uma</button>' +
     '<button type="button" class="ghost-button" id="leftover-end-button">Acabou</button></div></form></section>';
@@ -60,12 +60,12 @@ function buildOperatingOwnerCardHtml(business) {
     '<div class="operating-actions"><button type="button" class="primary-button" id="operating-confirm-button"' + (canConfirm ? "" : " disabled") + ">" +
     (isConfirmedToday ? "Confirmar de novo hoje" : "Confirmar funcionamento de hoje") + "</button></div>" +
     '<form class="operating-form-row" id="operating-hours-form" novalidate>' +
-    '<div class="field-group"><label class="field-label" for="operating-open-input">Hoje abre às</label><input id="operating-open-input" class="field-input" type="time" value="' + escapeHtmlText(currentTurn[0]) + '"></div>' +
-    '<div class="field-group"><label class="field-label" for="operating-close-input">e fecha às</label><input id="operating-close-input" class="field-input" type="time" value="' + escapeHtmlText(currentTurn[1]) + '"></div>' +
+    '<div class="field-group"><label class="field-label" for="operating-open-input">Hoje abre às</label><input id="operating-open-input" class="field-input" ' + buildBrazilTimeInputAttributes() + ' value="' + escapeHtmlText(currentTurn[0]) + '"></div>' +
+    '<div class="field-group"><label class="field-label" for="operating-close-input">e fecha às</label><input id="operating-close-input" class="field-input" ' + buildBrazilTimeInputAttributes() + ' value="' + escapeHtmlText(currentTurn[1]) + '"></div>' +
     '<button type="submit" class="ghost-button">Alterar horário de hoje</button></form>' +
     '<form class="operating-form-row" id="operating-vacation-form" novalidate>' +
     '<div class="field-group"><label class="field-label" for="operating-vacation-input">Férias ou recesso até</label>' +
-    '<input id="operating-vacation-input" class="field-input" type="date" min="' + formatLocalIsoDate(new Date()) + '" value="' + escapeHtmlText(business.vacationUntil || "") + '"></div>' +
+    '<input id="operating-vacation-input" class="field-input" ' + buildBrazilDateInputAttributes() + ' value="' + escapeHtmlText(formatIsoDateAsBrazil(business.vacationUntil || "")) + '"></div>' +
     '<button type="submit" class="ghost-button">Marcar recesso</button>' +
     (business.vacationUntil ? '<button type="button" class="ghost-button" id="operating-vacation-end-button">Voltei</button>' : "") + "</form></div>";
 }
@@ -79,13 +79,18 @@ function wireOperatingOwnerCard(screenRootElement, business, rerenderPanel) {
   });
   screenRootElement.querySelector("#operating-hours-form").addEventListener("submit", function (submitEvent) {
     submitEvent.preventDefault();
-    var resultCode = setBusinessTodayHours(liveBusiness(), screenRootElement.querySelector("#operating-open-input").value, screenRootElement.querySelector("#operating-close-input").value);
+    var opensResult = parseBrazilTimeText(screenRootElement.querySelector("#operating-open-input").value);
+    var closesResult = parseBrazilTimeText(screenRootElement.querySelector("#operating-close-input").value);
+    if (!opensResult.timeValue || !closesResult.timeValue) { showToastMessage("Escreva o horário assim: 18:00."); return; }
+    var resultCode = setBusinessTodayHours(liveBusiness(), opensResult.timeValue, closesResult.timeValue);
     showToastMessage(resultCode === "SUCCESS_TODAY_HOURS_SET" ? "Pronto: hoje a loja usa esse horário. Amanhã volta ao normal." : "Confira os horários: precisam ser diferentes.");
     rerenderPanel();
   });
   screenRootElement.querySelector("#operating-vacation-form").addEventListener("submit", function (submitEvent) {
     submitEvent.preventDefault();
-    var resultCode = setBusinessVacation(liveBusiness(), screenRootElement.querySelector("#operating-vacation-input").value);
+    var dateResult = parseBrazilDateText(screenRootElement.querySelector("#operating-vacation-input").value);
+    if (dateResult.code.indexOf("ERROR") === 0 || !dateResult.isoDate) { showToastMessage("Escreva a data assim: 31/12/2026."); return; }
+    var resultCode = setBusinessVacation(liveBusiness(), dateResult.isoDate);
     showToastMessage(resultCode === "SUCCESS_VACATION_SET" ? "Pronto: a loja aparece em recesso até essa data." : "Escolha uma data de hoje em diante.");
     rerenderPanel();
   });
@@ -104,7 +109,7 @@ function readLeftoverFormOffer(screenRootElement) {
     contentText: screenRootElement.querySelector("#leftover-content-input").value.trim(),
     quantityLeft: Number(screenRootElement.querySelector("#leftover-quantity-input").value),
     priceCents: parseBrlPriceToCents(screenRootElement.querySelector("#leftover-price-input").value),
-    pickupUntil: screenRootElement.querySelector("#leftover-until-input").value
+    pickupUntil: parseBrazilTimeText(screenRootElement.querySelector("#leftover-until-input").value).timeValue
   };
 }
 
@@ -126,6 +131,7 @@ function wireOwnerDaily(screenRootElement, business, rerenderPanel) {
   screenRootElement.querySelector("#leftover-form").addEventListener("submit", function (submitEvent) {
     submitEvent.preventDefault();
     var formOffer = readLeftoverFormOffer(screenRootElement);
+    if (!formOffer.pickupUntil) { showToastMessage("Escreva o horário de retirada assim: 18:00."); return; }
     var checkResult = resolveLeftoverOffer(business, Object.assign({}, formOffer, { offerDate: formatLocalIsoDate(new Date()) }), new Date());
     if (checkResult.code === "ERROR_OFFER_EXPIRED") { showToastMessage("Esse horário de retirada já passou. Escolha um mais tarde."); return; }
     if (checkResult.code.indexOf("SUCCESS") !== 0) { showToastMessage("Confira o que vem na sacola, a quantidade e o preço."); return; }
