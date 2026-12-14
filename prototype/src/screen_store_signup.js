@@ -48,7 +48,7 @@ function buildStoreSignupFormHtml(prefill) {
     '<label class="addon-option"><input type="checkbox" id="signup-pickup"' + (prefill && !saved.pickupAvailable ? "" : " checked") + '> Cliente retira na loja</label></fieldset>' +
     '<div class="field-group"><label class="field-label" for="signup-owner">Seu nome</label><input id="signup-owner" class="field-input" maxlength="80" autocomplete="name" value="' + escapeHtmlText(saved.ownerName || "") + '"></div>' +
     '<fieldset class="field-group signup-fieldset" id="signup-role"><legend class="field-label">Sua ligação com o comércio</legend>' + roleOptions + "</fieldset>" +
-    '<div class="field-group"><label class="addon-option signup-terms"><input type="checkbox" id="signup-terms"> <span>Li e concordo que a Vitrine mostre os dados acima na página da loja e que o gestor da cidade confira o cadastro. Não há comissão nem cobrança por pedido.</span></label></div>' +
+    '<div class="field-group"><label class="addon-option signup-terms"><input type="checkbox" id="signup-terms"> <span>Li e concordo que a Vitrine mostre os dados acima na página da loja e que o gestor da cidade confira o cadastro. Não há comissão nem cobrança por pedido. <a class="signup-inline-link" href="#/privacidade" target="_blank" rel="noopener">Termos e privacidade</a></span></label></div>' +
     '<div class="field-error-text" id="signup-error" role="alert" style="margin:0 16px 10px"></div>' +
     '<div class="field-group"><button type="submit" class="primary-button" style="margin:0">Enviar cadastro</button></div></form>';
 }
