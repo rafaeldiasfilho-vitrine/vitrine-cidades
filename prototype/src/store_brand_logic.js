@@ -20,6 +20,8 @@ var STORE_BRAND_THEMES = {
   clinica: { themeLabel: "Clínica", fontFamily: "Outfit", wordmarkCase: "as-is" },
   /* Shop on the square: lilac with quaresmeira blossoms, italic serif letters. */
   praca: { themeLabel: "Praça", fontFamily: "Fraunces", wordmarkCase: "as-is" },
+  /* Engineering office with its own logo: the company's dark green with a faint drawing-paper grid and a lime line. */
+  engenharia: { themeLabel: "Engenharia", fontFamily: "Bricolage Grotesque", wordmarkCase: "as-is" },
   /* Fallback for a shop that did not choose: its own colour, name and emoji, nothing else. */
   simples: { themeLabel: "Simples", fontFamily: "Bricolage Grotesque", wordmarkCase: "as-is" }
 };
@@ -31,6 +33,12 @@ var STORE_BRAND_MARK_MAX_CHARS = 3;
 function trimBrandText(rawText, maxChars) {
   var cleanText = String(rawText === undefined || rawText === null ? "" : rawText).replace(/\s+/g, " ").trim();
   return cleanText.length > maxChars ? cleanText.slice(0, maxChars - 1).trim() + "…" : cleanText;
+}
+
+/* A shop's own logo file: only a picture inside assets/brand/, so a data entry can never point somewhere else. */
+function pickStoreBrandLogoImage(storeBrand) {
+  var logoImage = storeBrand && storeBrand.logoImage;
+  return (typeof logoImage === "string" && /^assets\/brand\/[a-z0-9-]+\.(webp|png|svg)$/.test(logoImage)) ? logoImage : "";
 }
 
 function isBrandFeatureOn(business, featureName) {
@@ -56,6 +64,7 @@ function resolveStoreBrand(business) {
     kicker: trimBrandText(storeBrand.kicker, STORE_BRAND_TAGLINE_MAX_CHARS),
     tagline: trimBrandText(storeBrand.tagline || business.shortDescription, STORE_BRAND_TAGLINE_MAX_CHARS),
     mark: trimBrandText(storeBrand.mark || business.coverEmoji, STORE_BRAND_MARK_MAX_CHARS),
+    logoImage: pickStoreBrandLogoImage(storeBrand),
     hasMotion: isFullCover && isBrandFeatureOn(business, "rich_motion")
   };
 }

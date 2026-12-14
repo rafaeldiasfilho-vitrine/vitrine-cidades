@@ -88,7 +88,7 @@ test("old decisions and log lines are dropped after the retention period", () =>
 test("categories with fewer than 2 shops are flagged as thin offer", () => {
   const overview = M.buildCityManagerOverview(ALL_BUSINESSES, DEMO_CATEGORIES, R.createEmptyCommunityReports(), M.createEmptyManagerDecisions());
   const thinSlugs = overview.thinCategories.map((row) => row.categorySlug).sort();
-  assert.deepEqual(thinSlugs, ["beleza", "comida-caseira", "japonesa", "lanchonetes", "oficinas", "sorveterias", "varejo"].sort());
+  assert.deepEqual(thinSlugs, ["beleza", "comida-caseira", "engenharia", "japonesa", "lanchonetes", "oficinas", "sorveterias", "varejo"].sort());
   assert.equal(overview.categoryRows.find((row) => row.categorySlug === "farmacias").isThin, false);
   const withEmptyCategory = M.buildCityManagerOverview([], [{ categorySlug: "oficina", categoryName: "Oficina", categoryEmoji: "🔧" }], null, null);
   assert.equal(withEmptyCategory.thinCategories[0].shopsCount, 0);

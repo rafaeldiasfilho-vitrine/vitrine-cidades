@@ -70,6 +70,9 @@ function buildStoreBrandArtHtml(business, brandView) {
 }
 
 function buildStoreBrandLogoHtml(brandView) {
+  if (brandView.logoImage) {
+    return '<span class="brand-logo brand-logo-' + brandView.theme + ' brand-logo-image"><img src="' + escapeHtmlText(brandView.logoImage) + '" alt="" width="720" height="396" decoding="async"></span>';
+  }
   var iconByTheme = { chapa: "clover", doceria: "heart", gelato: "cone", botica: "cross", clinica: "capsule", praca: "blossom" };
   var iconName = iconByTheme[brandView.theme];
   var logoContent = iconName ? STORE_BRAND_ICONS[iconName] : escapeHtmlText(brandView.mark);
@@ -90,6 +93,15 @@ function buildStoreBrandCoverHtml(business, openStatus, brandView) {
     '<span class="brand-wordmark">' + escapeHtmlText(brandView.wordmark) + "</span>" +
     (brandView.tagline ? '<span class="brand-tagline">' + escapeHtmlText(brandView.tagline) + "</span>" : "") +
     "</span></div></div>";
+}
+
+/* What the shop card shows next to the name: the shop's own logo picture when it has one, else its emoji. */
+function buildStoreBrandRowMarkHtml(business) {
+  var brandView = resolveStoreBrand(business);
+  if (brandView.code === "SUCCESS_BRAND_RESOLVED" && brandView.logoImage) {
+    return '<span class="business-row-emoji business-row-logo" aria-hidden="true"><img src="' + escapeHtmlText(brandView.logoImage) + '" alt="" width="58" height="32" loading="lazy" decoding="async"></span>';
+  }
+  return '<span class="business-row-emoji store-color-fill" aria-hidden="true">' + business.coverEmoji + "</span>";
 }
 
 /* Store cards on the home and category lists: a thin strip in the brand's colours where the awning used to be. */

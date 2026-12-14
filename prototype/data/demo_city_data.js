@@ -15,6 +15,7 @@ var DEMO_CATEGORIES = [
   { categorySlug: "farmacias", categoryName: "Farmácias", categoryEmoji: "💊", categoryKind: "pharmacy" },
   { categorySlug: "beleza", categoryName: "Salão e beleza", categoryEmoji: "💇", categoryKind: "services" },
   { categorySlug: "oficinas", categoryName: "Oficinas e consertos", categoryEmoji: "🔧", categoryKind: "services" },
+  { categorySlug: "engenharia", categoryName: "Engenharia e projetos", categoryEmoji: "📐", categoryKind: "services" },
   { categorySlug: "varejo", categoryName: "Roupas e utilidades", categoryEmoji: "🛍️", categoryKind: "retail" }
 ];
 

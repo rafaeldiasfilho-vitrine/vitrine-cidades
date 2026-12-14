@@ -99,7 +99,7 @@ test("a tela da oficina: botão do tipo da loja, galeria, rodapé sem promessa e
   assert.match(screen, /listAuthorizedWorkPhotos\(business\)/);
   assert.match(screen, /Trabalhos feitos/);
   assert.match(screen, /não promete preço nem prazo/);
-  assert.match(screen, /desenhos no lugar das fotos/);
+  assert.match(screen, /describeWorkPhotosCredit\(business, photos\)/, "a legenda dos desenhos agora vem de service_request_logic.js");
   assert.doesNotMatch(screen, /business\.whatsappNumber/);
   assert.doesNotMatch(screen, /addProductToCurrentCart|openProductSheet/);
   assert.match(readProjectFile("src/app_router.js"), /describeServiceRequestKind\(business\)\.listLabel/);

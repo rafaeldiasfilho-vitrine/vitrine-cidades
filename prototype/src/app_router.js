@@ -60,7 +60,7 @@ function buildBusinessRowHtml(business) {
   if (Array.isArray(business.catalogSections)) { deliveryText = "pergunte pelo WhatsApp"; } /* retail: no stock in real time, no delivery promise */
   return '<a class="storefront" href="#/loja/' + escapeHtmlText(business.businessSlug) + '" style="' + buildStoreColorStyle(business) + '">' +
     buildStoreBrandStripHtml(business) + '<span class="storefront-body">' +
-    '<span class="business-row-emoji store-color-fill" aria-hidden="true">' + business.coverEmoji + "</span>" +
+    buildStoreBrandRowMarkHtml(business) +
     "<span><span class=\"business-row-name\">" + escapeHtmlText(business.businessName) + "</span>" +
     '<span class="business-row-meta">' + escapeHtmlText(business.shortDescription) + "</span>" +
     '<span class="business-row-meta">' + buildOpenStatusChipHtml(business) + " " + escapeHtmlText(deliveryText) + "</span></span></span></a>";
