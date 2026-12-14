@@ -55,6 +55,7 @@ function openSampleDocumentSheet(sample, opener) {
 
 /* Below the work photos and the Google reviews. */
 function buildStoreProfileBottomHtml(business) {
+  if (!readStoreProfile(business)) { return ""; } /* a shop without a profile (the garage, the salon) has none of these blocks */
   var leadCard = buildProfileLeadCard(business);
   var leadHtml = leadCard.code !== "SUCCESS_LEAD_BUILT" ? "" : '<section class="menu-section profile-lead"><h2 class="section-heading">Quem assina</h2>' +
     (leadCard.photoSrc ? '<img class="profile-lead-photo" src="' + escapeHtmlText(leadCard.photoSrc) + '" alt="" width="96" height="96">' : "") +
@@ -78,7 +79,8 @@ function buildStoreProfileBottomHtml(business) {
 }
 
 function buildReminderFormHtml(business) {
-  var documentOptions = (readStoreProfile(business).reminderDocuments || []).map(function (reminderDocument) {
+  var profile = readStoreProfile(business);
+  var documentOptions = ((profile && profile.reminderDocuments) || []).map(function (reminderDocument) {
     return '<option value="' + escapeHtmlText(reminderDocument.key) + '">' + escapeHtmlText(reminderDocument.label) + "</option>";
   }).join("");
   return '<p class="muted-text">A RD avisa você antes de o documento vencer. Aqui nada fica guardado: o aviso vai pelo WhatsApp.</p>' +

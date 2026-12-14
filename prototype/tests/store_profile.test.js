@@ -119,3 +119,20 @@ test("documento de exemplo: só aparece se disser que é exemplo, com imagem em 
     ["5071022821", "27.839.324", "Rafael", "Rua José Alves"].forEach((realData) => assert.ok(!svg.includes(realData), "dado real no exemplo " + file + ": " + realData));
   });
 });
+
+/* Bug do revisor de telas (PR 55): a Mecânica do Toninho, que não tem perfil, quebrava com
+   "Cannot read properties of null (reading 'reminderDocuments')" porque o bloco do aviso de vencimento era montado para toda loja de orçamento. */
+test("regressão: loja de orçamento sem perfil (oficina) monta a página sem erro e sem os blocos da RD", () => {
+  const vm = require("node:vm");
+  const sandbox = { escapeHtmlText: (text) => String(text), console };
+  vm.createContext(sandbox);
+  ["src/store_profile_logic.js", "src/screen_store_profile.js"].forEach((file) => vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), sandbox, { filename: file }));
+  assert.doesNotThrow(() => sandbox.buildStoreProfileBottomHtml(GARAGE));
+  assert.equal(sandbox.buildStoreProfileBottomHtml(GARAGE), "");
+  assert.equal(sandbox.buildStoreProfileTopHtml(GARAGE), "");
+  assert.equal(sandbox.buildStoreSampleDocumentsHtml(GARAGE), "");
+  assert.equal(sandbox.buildStoreProfileBottomHtml(null), "");
+  assert.match(sandbox.buildStoreProfileBottomHtml(RD), /Aviso de vencimento/);
+  assert.match(sandbox.buildStoreProfileTopHtml(RD), /Como funciona/);
+  assert.match(sandbox.buildStoreSampleDocumentsHtml(RD), /Como é o documento/);
+});
