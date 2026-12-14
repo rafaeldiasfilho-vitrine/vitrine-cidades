@@ -13,7 +13,8 @@ function escapeHtmlText(anyText) {
 }
 
 function getAllDemoBusinesses() {
-  return DEMO_FOOD_BUSINESSES.concat(DEMO_PHARMACIES, DEMO_SERVICE_BUSINESSES, DEMO_RETAIL_BUSINESSES);
+  /* The merchant's own store (own_store_state.js) joins the list only when published. */
+  return DEMO_FOOD_BUSINESSES.concat(DEMO_PHARMACIES, DEMO_SERVICE_BUSINESSES, DEMO_RETAIL_BUSINESSES, listPublishedOwnBusinesses());
 }
 
 function findDemoBusinessBySlug(businessSlug) {
@@ -313,6 +314,7 @@ function renderRouteScreen(screenRootElement, routeName, routeParam, routeExtra)
   else if (routeName === "seu-comercio") { renderMerchantPreviewScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "cadastrar-loja") { renderStoreSignupScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "meu-cadastro") { renderStoreSignupStatusScreen(screenRootElement); markActiveNavigationTab(""); }
+  else if (routeName === "editar-loja") { renderOwnStoreEditorScreen(screenRootElement, routeParam); markActiveNavigationTab(""); }
   else if (routeName === "divulgar") { renderMerchantHandoutScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "planos" && !arePlanScreensArchived()) { renderPlansScreen(screenRootElement, routeParam); markActiveNavigationTab(""); }
   else if (routeName === "o-que-voce-paga") { renderWhatYouPayScreen(screenRootElement); markActiveNavigationTab(""); }

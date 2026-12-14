@@ -41,7 +41,7 @@ function buildFoodMatchesHtml(foodMatches) {
 }
 
 function buildSearchResultsHtml(queryText) {
-  var foodSearch = searchFoodProductMatches(DEMO_FOOD_BUSINESSES, queryText);
+  var foodSearch = searchFoodProductMatches(DEMO_FOOD_BUSINESSES.concat(listPublishedOwnBusinesses()), queryText);
   if (foodSearch.code === "ERROR_QUERY_TOO_SHORT") {
     return '<div class="empty-state">Digite pelo menos 2 letras.<br>Experimente “coxinha”, “açaí” ou “bolo”.</div>';
   }

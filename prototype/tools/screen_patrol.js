@@ -56,6 +56,15 @@ const PATROL_SETUP_SCRIPTS = {
   },
   signupPending: function () { submitStoreSignup({ businessName: "Pastelaria da Ana", categorySlug: "lanchonetes", addressLine: "Rua das Flores, 120, Centro", whatsappText: "(17) 99123-4567", openDays: ["mon", "tue", "wed"], opensAt: "08:00", closesAt: "18:00", deliveryAvailable: false, pickupAvailable: true, ownerName: "Ana Souza", roleText: "Dono(a)", acceptsTerms: true }); },
   signupApproved: function () { submitStoreSignup({ businessName: "Pastelaria da Ana", categorySlug: "lanchonetes", addressLine: "Rua das Flores, 120, Centro", whatsappText: "(17) 99123-4567", openDays: ["mon", "tue", "wed"], opensAt: "08:00", closesAt: "18:00", deliveryAvailable: false, pickupAvailable: true, ownerName: "Ana Souza", roleText: "Dono(a)", acceptsTerms: true }); submitStoreSignupDecision(loadStoreSignups().signups[0].signupId, "approved", ""); },
+  ownStoreWithMenu: function () {
+    submitStoreSignup({ businessName: "Pastelaria da Ana", categorySlug: "lanchonetes", addressLine: "Rua das Flores, 120, Centro", whatsappText: "(17) 99123-4567", openDays: ["mon", "tue", "wed"], opensAt: "08:00", closesAt: "18:00", deliveryAvailable: false, pickupAvailable: true, ownerName: "Ana Souza", roleText: "Dono(a)", acceptsTerms: true }); submitStoreSignupDecision(loadStoreSignups().signups[0].signupId, "approved", "");
+    var store = readOwnStoreForEditing().store;
+    [["Pastel de carne", "8,00", "Pastéis"], ["Pastel de queijo", "8,00", "Pastéis"], ["Caldo de cana", "6,00", "Bebidas"]].forEach(function (item) {
+      store = addOwnProduct(store, { productName: item[0], priceText: item[1], sectionName: item[2], productDescription: "Feito na hora" }).store;
+    });
+    store = setOwnProductFlag(store, "caldo-de-cana", "soldOut", true).store;
+    saveOwnStoreToStorage(store);
+  },
   signupRejected: function () { submitStoreSignup({ businessName: "Pastelaria da Ana", categorySlug: "lanchonetes", addressLine: "Rua das Flores, 120, Centro", whatsappText: "(17) 99123-4567", openDays: ["mon", "tue", "wed"], opensAt: "08:00", closesAt: "18:00", deliveryAvailable: false, pickupAvailable: true, ownerName: "Ana Souza", roleText: "Dono(a)", acceptsTerms: true }); submitStoreSignupDecision(loadStoreSignups().signups[0].signupId, "rejected", "incomplete"); },
   appOrders: function () {
     /* Três pedidos pelo app no Trevo: um novo, um em preparação e um entregue (a caixa do dono, "Meus pedidos" e a tela do pedido). */

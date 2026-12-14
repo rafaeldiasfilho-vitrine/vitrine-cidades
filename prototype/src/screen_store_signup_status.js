@@ -12,11 +12,14 @@ function buildSignupSummaryHtml(signup) {
 }
 
 function buildSignupFirstStepsHtml(signup) {
-  var steps = [
-    ["Coloque pelo menos 5 produtos no cardápio, com preço.", "Ainda não dá para montar o cardápio por aqui: o editor de cardápio é a próxima tela. Por enquanto veja como fica em “Seu comércio aqui”.", "#/seu-comercio", "Ver a prévia"],
-    ["Confira o horário e avise quando for fechar mais cedo.", "No painel você marca “fechei hoje” e o horário confirmado.", "#/painel", "Abrir o painel"],
-    ["Imprima o QR da vitrine e deixe no balcão.", "Quem escanear já abre a vitrine da cidade.", "#/divulgar", "Abrir o folheto"]
+  var canEditMenu = OWN_STORE_EDITABLE_CATEGORIES.indexOf(signup.categorySlug) !== -1;
+  var editorSteps = [
+    ["Coloque pelo menos 5 produtos no cardápio, com preço.", "A loja entra na vitrine assim que tiver o primeiro produto à vista.", "#/editar-loja", "Montar o cardápio"],
+    ["Confira endereço, horário de cada dia, entrega e formas de pagamento.", "Os dados do cadastro já estão lá, é só acertar o que faltar.", "#/editar-loja/dados", "Dados e horário"]
   ];
+  var steps = (canEditMenu ? editorSteps : [["O editor da loja para o seu tipo de comércio vem em seguida.", "Por enquanto o gestor da cidade acompanha o seu cadastro.", "#/meu-cadastro", "Voltar ao cadastro"]]).concat([
+    ["Imprima o QR da vitrine e deixe no balcão.", "Quem escanear já abre a vitrine da cidade.", "#/divulgar", "Abrir o folheto"]
+  ]);
   return '<h2 class="section-heading">Primeiros passos</h2><div class="owner-card"><ol class="signup-steps">' + steps.map(function (step) {
     return "<li><strong>" + escapeHtmlText(step[0]) + '</strong><span class="manager-meta">' + escapeHtmlText(step[1]) + '</span><a class="ghost-button signup-step-link" href="' + step[2] + '">' + escapeHtmlText(step[3]) + "</a></li>";
   }).join("") + "</ol></div>";
@@ -26,7 +29,7 @@ function buildSignupStatusBodyHtml(signup) {
   if (signup.statusKey === "approved") {
     return '<div class="signup-status signup-status-approved" role="status"><h1 class="screen-title">Cadastro aprovado</h1><p>' + escapeHtmlText(signup.decidedByName) + " aprovou o cadastro de <strong>" +
       escapeHtmlText(signup.businessName) + "</strong>. Os próximos passos estão abaixo.</p></div>" + buildSignupSummaryHtml(signup) + buildSignupFirstStepsHtml(signup) +
-      '<div class="demo-footer-note">Demonstração: a loja ainda não aparece no início da vitrine. Na versão de verdade ela entra assim que o gestor aprova.</div>';
+      '<div class="demo-footer-note">Demonstração: a loja fica só neste aparelho.</div>';
   }
   if (signup.statusKey === "rejected") {
     var nextStep = describeSignupNextStep(signup.rejectReasonKey).nextStepKey;
