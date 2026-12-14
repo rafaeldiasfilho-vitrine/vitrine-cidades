@@ -49,6 +49,7 @@ function renderHomeScreen(screenRootElement) {
     '<h2 class="section-heading">O que você procura?</h2>' + buildCategoryGridHtml() +
     buildOpenNowListHtml() + buildCityLeftoversHtml() +
     buildSuggestStoreLinkHtml("Não encontrou? Sugira um estabelecimento") +
+    '<p class="home-merchant-more home-resident-links"><a href="#/minhas-lojas">Minhas lojas</a> · <a href="#/meus-pedidos">Meus pedidos</a> · <a href="#/privacidade">Privacidade e meus dados</a></p>' +
     '<div class="home-merchant-entry"><a class="ghost-button home-merchant-button" href="#/seu-comercio">Tem um comércio? Coloque sua loja aqui</a>' +
     '<p class="home-merchant-more">Já tem loja? <a href="#/dono">Painel do dono</a> · <a href="#/planos">Planos</a> · <a href="#/divulgar">Folheto com QR</a> · <a href="#/o-que-voce-paga">O que a loja paga</a></p></div>' +
     '<div class="demo-footer-note">Demonstração com comércios, preços e telefones fictícios.</div></div>';

@@ -1,0 +1,66 @@
+"use strict";
+/* "Privacidade e meus dados" (pacote 3a, 14/12): what this app keeps on the device, in plain words, and how to erase it.
+   The prototype has no server, so everything listed here lives only in this browser. Pure: storages are passed in. */
+
+var DEVICE_DATA_LOCAL_PREFIXES = ["vitrine-demo-", "vitrine_demo_"];
+var DEVICE_DATA_GROUPS = [
+  { groupKey: "bag", label: "Sua sacola", detail: "Os itens que você pôs na sacola.", keys: ["vitrine_demo_cart_v1"] },
+  { groupKey: "orders", label: "Pedidos feitos pelo app", detail: "Itens, nome e endereço de entrega dos pedidos dos últimos 2 dias.", keys: ["vitrine-demo-app-orders-v2", "vitrine-demo-app-orders-v1"] },
+  { groupKey: "checkout", label: "Nome e endereço lembrados", detail: "Só existe se você marcou “lembrar meus dados”. Some sozinho em 90 dias.", keys: ["vitrine-demo-saved-checkout-v1"] },
+  { groupKey: "stores", label: "Lojas salvas", detail: "A lista de “Minhas lojas”.", keys: ["vitrine-demo-saved-stores-v1"] },
+  { groupKey: "reports", label: "Avisos e sugestões que você enviou", detail: "Informar erro, sugerir loja e “tenho interesse”, sem nome nem telefone. Some em 30 dias.", keys: ["vitrine-demo-community-reports-v1"] },
+  { groupKey: "merchant", label: "Cadastro e dados de comerciante ou gestor", detail: "Cadastro de loja, cardápio, pedidos de assumir perfil, decisões do gestor e números de teste do painel. Some em 90 dias.",
+    keys: ["vitrine-demo-store-signups-v1", "vitrine-demo-own-store-v1", "vitrine-demo-profile-claims-v1", "vitrine-demo-city-manager-v1", "vitrine-demo-daily-v1", "vitrine-demo-activity-v1", "vitrine-demo-month-goal-v1", "vitrine-demo-week-goal-v1"] }
+];
+var DEVICE_DATA_SESSION_KEYS = ["vitrine_demo_whatsapp_number_v1"];
+
+function readStorageValue(storage, key) {
+  try { return storage ? storage.getItem(key) : null; } catch (storageError) { return null; }
+}
+
+function listStorageKeys(storage) {
+  var keys = [];
+  try { for (var index = 0; storage && index < storage.length; index += 1) { keys.push(storage.key(index)); } } catch (storageError) { return keys; }
+  return keys;
+}
+
+function isDeviceDataKey(key) {
+  return typeof key === "string" && DEVICE_DATA_LOCAL_PREFIXES.some(function (prefix) { return key.indexOf(prefix) === 0; });
+}
+
+/* One line per group, with whether something is stored now. */
+function summarizeDeviceData(localStorageLike, sessionStorageLike) {
+  var groups = DEVICE_DATA_GROUPS.map(function (group) {
+    var hasData = group.keys.some(function (key) { var value = readStorageValue(localStorageLike, key); return value !== null && value !== "" && value !== "[]"; });
+    return { groupKey: group.groupKey, label: group.label, detail: group.detail, hasData: hasData };
+  });
+  var hasTestNumber = DEVICE_DATA_SESSION_KEYS.some(function (key) { return readStorageValue(sessionStorageLike, key) !== null; });
+  groups.push({ groupKey: "testNumber", label: "WhatsApp de teste desta demonstração", detail: "O número que você digitou para receber a mensagem pronta. Fica só nesta aba e some ao fechá-la.", hasData: hasTestNumber });
+  return { groups: groups, hasAnyData: groups.some(function (group) { return group.hasData; }) };
+}
+
+/* groupKey "all" erases every key of the app, including ones no group knows (a later version's). Other sites' data is never touched. */
+function eraseDeviceData(localStorageLike, sessionStorageLike, groupKey) {
+  var localKeys;
+  var sessionKeys = [];
+  if (groupKey === "all") {
+    localKeys = listStorageKeys(localStorageLike).filter(isDeviceDataKey);
+    sessionKeys = DEVICE_DATA_SESSION_KEYS;
+  } else if (groupKey === "testNumber") {
+    localKeys = [];
+    sessionKeys = DEVICE_DATA_SESSION_KEYS;
+  } else {
+    var group = DEVICE_DATA_GROUPS.find(function (candidate) { return candidate.groupKey === groupKey; });
+    if (!group) { return { code: "ERROR_DATA_GROUP_UNKNOWN", removedCount: 0 }; }
+    localKeys = group.keys;
+  }
+  var removedCount = 0;
+  localKeys.forEach(function (key) { if (readStorageValue(localStorageLike, key) !== null) { try { localStorageLike.removeItem(key); removedCount += 1; } catch (storageError) { /* locked: leave it */ } } });
+  sessionKeys.forEach(function (key) { if (readStorageValue(sessionStorageLike, key) !== null) { try { sessionStorageLike.removeItem(key); removedCount += 1; } catch (storageError) { /* locked: leave it */ } } });
+  return { code: "SUCCESS_DATA_ERASED", removedCount: removedCount };
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { DEVICE_DATA_GROUPS: DEVICE_DATA_GROUPS, DEVICE_DATA_SESSION_KEYS: DEVICE_DATA_SESSION_KEYS, isDeviceDataKey: isDeviceDataKey,
+    summarizeDeviceData: summarizeDeviceData, eraseDeviceData: eraseDeviceData };
+}

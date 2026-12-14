@@ -46,6 +46,7 @@ function buildBusinessHeadHtml(business, openStatus) {
     '<span class="facade-window" aria-hidden="true">' + business.coverEmoji + "</span>" + buildDoorSignHtml(openStatus) + "</div>";
   return buildStoreHeroHtml(business, openStatus, coverHtml +
     '<div class="business-head"><h1 class="screen-title">' + escapeHtmlText(business.businessName) + "</h1>" +
+    (business.businessSlug === "seu-comercio-preview" ? "" : '<div class="store-save-row">' + buildSaveStoreButtonHtml(business) + "</div>") +
     '<ul class="store-facts">' + factRows.map(function (factRow) {
       return '<li class="store-fact">' + STORE_FACT_ICONS[factRow[0]] + "<span>" + escapeHtmlText(factRow[1]) + "</span></li>";
     }).join("") + "</ul></div>" +
@@ -254,6 +255,7 @@ function renderBusinessScreen(screenRootElement, businessSlug, sharedProductSlug
   wireMenuSectionTabs(screenRootElement);
   wireStoreHero(screenRootElement);
   wireStoreShareButton(screenRootElement, business);
+  wireSaveStoreButton(screenRootElement, business);
   wireStoreTrust(screenRootElement, business);
   wireCommunityReports(screenRootElement, business);
   wireProfileClaim(screenRootElement, business);
