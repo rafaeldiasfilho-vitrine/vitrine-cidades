@@ -66,6 +66,8 @@ function buildPatrolScenarios(demoData) {
     { scenarioId: "minhas-lojas-vazio", hash: "#/minhas-lojas", title: "Minhas lojas vazio" },
     { scenarioId: "minhas-lojas", hash: "#/minhas-lojas", title: "Minhas lojas com lojas salvas e pedido", setup: "savedStores" },
     { scenarioId: "entrar", hash: "#/entrar", title: "Entrar sem senha" },
+    { scenarioId: "ajuda", hash: "#/ajuda", title: "Como funciona (ajuda)" },
+    { scenarioId: "gestor-plantao", hash: "#/gestor/plantao", title: "Gestor edita a escala de plantão" },
     { scenarioId: "inicio-gestor-entrou", hash: "#/", title: "Início com o gestor logado (atalhos de gestor)", setup: "loginManager" },
     { scenarioId: "cadastro-assistido", hash: "#/cadastrar-loja", title: "Cadastro assistido pelo gestor", setup: "loginManager" },
     { scenarioId: "privacidade-vazio", hash: "#/privacidade", title: "Privacidade e meus dados (nada guardado)" },

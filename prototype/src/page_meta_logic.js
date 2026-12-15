@@ -18,7 +18,7 @@ function endWithPeriod(sentenceText) {
 }
 
 var PAGE_META_FIXED_TITLES = {
-  buscar: "Buscar", farmacias: "Farmácia de plantão", carrinho: "Sacola", "seu-comercio": "Seu comércio aqui", "cadastrar-loja": "Cadastrar minha loja", entrar: "Entrar", "meu-cadastro": "Meu cadastro", "editar-loja": "Editar minha loja", "minhas-lojas": "Minhas lojas", privacidade: "Privacidade e meus dados",
+  buscar: "Buscar", farmacias: "Farmácia de plantão", carrinho: "Sacola", "seu-comercio": "Seu comércio aqui", "cadastrar-loja": "Cadastrar minha loja", entrar: "Entrar", ajuda: "Como funciona", "meu-cadastro": "Meu cadastro", "editar-loja": "Editar minha loja", "minhas-lojas": "Minhas lojas", privacidade: "Privacidade e meus dados",
   divulgar: "Divulgar a loja", planos: "Planos", "o-que-voce-paga": "O que a loja paga", enviar: "Enviar pedidos", "meus-pedidos": "Meus pedidos", pedido: "Acompanhar pedido", sugerir: "Sugerir um estabelecimento", gestor: "Painel do gestor da cidade", painel: "Painel do comerciante", aparencia: "Aparência da loja", "pedido-gerado": "Pedido pronto"
 };
 

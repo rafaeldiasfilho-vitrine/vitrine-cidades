@@ -36,7 +36,7 @@ function buildDutyShareButtonHtml(dutyPharmacy, periodEndDate) {
 }
 
 function buildDutyTodayCardHtml() {
-  var todayDutyResult = findPharmacyOnDutyForDate(DEMO_PHARMACY_DUTY_ROSTER, new Date());
+  var todayDutyResult = findPharmacyOnDutyForDate(getActiveDutyRoster(), new Date());
   if (todayDutyResult.code !== "SUCCESS_DUTY_FOUND") {
     return '<div class="empty-state">' + escapeHtmlText(describeDutyCardError(todayDutyResult.code)) +
       " Não vamos chutar quem está de plantão: confirme por telefone com a sua farmácia.</div>";
@@ -55,14 +55,14 @@ function buildDutyTodayCardHtml() {
     "<br>Semana de " + formatDateRangeAsPt(todayDutyResult.periodStartDate, todayDutyResult.periodEndDate) + "</div>" +
     callButtonHtml + buildDutyShareButtonHtml(dutyPharmacy, todayDutyResult.periodEndDate) +
     '<button type="button" class="ghost-button" data-duty-card-open>Criar imagem para o status do WhatsApp</button>' +
-    '<p class="duty-source-note">' + escapeHtmlText(describeDutyRosterSource(DEMO_PHARMACY_DUTY_ROSTER)) + "</p>" +
+    '<p class="duty-source-note">' + escapeHtmlText(describeDutyRosterSource(getActiveDutyRoster())) + "</p>" +
     '<div class="report-error-line"><button type="button" class="report-error-button" data-report-error-slug="' + escapeHtmlText(dutyPharmacy.businessSlug) + '">A escala está errada? Informar erro</button></div>' + '<div style="display:flex; gap:8px; margin-top:12px">' +
     '<a class="ghost-button" href="' + buildGoogleMapsSearchLink(dutyPharmacy.addressLine) + '" target="_blank" rel="noopener">Como chegar</a>' +
     '<a class="ghost-button" href="#/loja/' + dutyPharmacy.businessSlug + '">Ver a farmácia</a></div></div>';
 }
 
 function buildUpcomingWeeksHtml() {
-  var upcomingResult = listUpcomingDutyPeriods(DEMO_PHARMACY_DUTY_ROSTER, new Date(), 4);
+  var upcomingResult = listUpcomingDutyPeriods(getActiveDutyRoster(), new Date(), 4);
   if (upcomingResult.code !== "SUCCESS_PERIODS_LISTED") { return ""; }
   var weekRows = upcomingResult.periods.map(function (dutyPeriod, periodIndex) {
     var dutyPharmacy = findDemoBusinessBySlug(dutyPeriod.pharmacySlug);
@@ -75,10 +75,10 @@ function buildUpcomingWeeksHtml() {
 
 function wireDutyTodayCard(screenRootElement) {
   var cardOpenButton = screenRootElement.querySelector("[data-duty-card-open]");
-  var todayDutyResult = findPharmacyOnDutyForDate(DEMO_PHARMACY_DUTY_ROSTER, new Date());
+  var todayDutyResult = findPharmacyOnDutyForDate(getActiveDutyRoster(), new Date());
   if (!cardOpenButton || todayDutyResult.code !== "SUCCESS_DUTY_FOUND") { return; }
   var dutyPharmacy = findDemoBusinessBySlug(todayDutyResult.pharmacySlug);
-  cardOpenButton.addEventListener("click", function () { openDutyCardSheet(DEMO_PHARMACY_DUTY_ROSTER, dutyPharmacy, cardOpenButton); });
+  cardOpenButton.addEventListener("click", function () { openDutyCardSheet(getActiveDutyRoster(), dutyPharmacy, cardOpenButton); });
   wireCommunityReports(screenRootElement, dutyPharmacy);
 }
 

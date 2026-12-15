@@ -13,7 +13,7 @@ function buildLoginPhoneStepHtml() {
   return '<form id="login-phone-form" class="login-form" novalidate><div class="field-group"><label class="field-label" for="login-phone">Seu WhatsApp (com DDD)</label>' +
     '<input id="login-phone" class="field-input" type="tel" inputmode="tel" autocomplete="tel" placeholder="(14) 99999-0000"></div>' +
     '<div class="field-error-text" id="login-error" role="alert"></div><button type="submit" class="primary-button">Receber código</button></form>' +
-    '<p class="muted-text login-help">Sem senha: você recebe um código de 6 números. Não tem loja ainda? <a class="signup-inline-link" href="#/cadastrar-loja">Cadastrar minha loja</a></p>' +
+    '<p class="muted-text login-help">Sem senha: você recebe um código de 6 números. Não tem loja ainda? <a class="signup-inline-link" href="#/cadastrar-loja">Cadastrar minha loja</a> · <a class="signup-inline-link" href="#/ajuda">Como funciona</a></p>' +
     '<p class="muted-text login-help">Para ver a demonstração do gestor, use o número <strong>(14) 99999-0000</strong>.</p>';
 }
 
