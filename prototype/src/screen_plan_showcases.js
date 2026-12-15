@@ -5,7 +5,7 @@
    Effects adapted from the owner's UI prompt library (vault 04-References/prompts): skincare product shelf, show QR code,
    custom video player (media-01). */
 
-var PUBLIC_STORE_BASE_URL = "https://rafaeldiasfilho.github.io/vitrine-cidades/";
+var PUBLIC_STORE_BASE_URL = "https://rafaeldiasfilho-vitrine.github.io/vitrine-cidades/";
 
 /* One short line for whoever is buying (Rafael 10/12, after Dona Lurdes): which plan this demo store shows, and a link that opens
    that same plan on "Planos". The "No Plus: ..." offer stays out of the store page; it lives on "Planos". */

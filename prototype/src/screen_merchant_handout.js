@@ -1,7 +1,7 @@
 "use strict";
 /* Printable counter handout with a QR code that opens the app. Demo only. */
 
-var PUBLIC_DEMO_APP_URL = "https://rafaeldiasfilho.github.io/vitrine-cidades/";
+var PUBLIC_DEMO_APP_URL = "https://rafaeldiasfilho-vitrine.github.io/vitrine-cidades/";
 
 function renderMerchantHandoutScreen(screenRootElement) {
   var appUrl = chooseHandoutAppUrl(window.location, PUBLIC_DEMO_APP_URL);
