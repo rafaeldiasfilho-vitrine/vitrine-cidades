@@ -66,6 +66,7 @@ const PATROL_SETUP_SCRIPTS = {
     saveOwnStoreToStorage(store);
   },
   signupRejected: function () { submitStoreSignup({ businessName: "Pastelaria da Ana", categorySlug: "lanchonetes", addressLine: "Rua das Flores, 120, Centro", whatsappText: "(17) 99123-4567", openDays: ["mon", "tue", "wed"], opensAt: "08:00", closesAt: "18:00", deliveryAvailable: false, pickupAvailable: true, ownerName: "Ana Souza", roleText: "Dono(a)", acceptsTerms: true }); submitStoreSignupDecision(loadStoreSignups().signups[0].signupId, "rejected", "incomplete"); },
+  loginManager: function () { saveLoginSession({ roleKey: "manager", phoneDigits: "14999990000", businessName: "", atMs: Date.now() }); },
   savedStores: function () {
     saveSavedStores(["lanchonete-do-trevo-demo", "sorveteria-geladinho-demo"]);
     var trevo = findDemoBusinessBySlug("lanchonete-do-trevo-demo");

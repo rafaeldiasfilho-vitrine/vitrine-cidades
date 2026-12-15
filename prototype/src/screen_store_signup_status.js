@@ -64,10 +64,10 @@ function renderStoreSignupStatusScreen(screenRootElement) {
 /* In #/gestor: new-shop requests waiting for a decision, with the reason picker for a refusal. */
 function buildSignupQueueHtml(storedSignups) {
   var signups = storedSignups.signups.slice().reverse();
-  var headingHtml = '<h2 class="section-heading">Cadastros de lojas novas</h2>';
-  if (signups.length === 0) { return headingHtml + '<div class="empty-state">Nenhum cadastro. Quando um comerciante enviar “Cadastrar minha loja”, ele aparece aqui.</div>'; }
+  var headingHtml = '<h2 class="section-heading" id="signup-queue">Cadastros de lojas novas</h2>';
+  if (signups.length === 0) { return headingHtml + '<div class="empty-state">Nenhum cadastro. Quando um comerciante enviar “Cadastrar minha loja”, ele aparece aqui.</div><a class="ghost-button" href="#/cadastrar-loja">Cadastrar loja com o comerciante</a>'; }
   var reasonOptions = STORE_SIGNUP_REJECT_REASONS.map(function (reason) { return '<option value="' + reason.reasonKey + '">' + escapeHtmlText(reason.reasonLabel) + "</option>"; }).join("");
-  return headingHtml + '<div class="owner-card manager-card">' + signups.map(function (signup) {
+  return headingHtml + '<a class="ghost-button" href="#/cadastrar-loja">Cadastrar loja com o comerciante</a><div class="owner-card manager-card">' + signups.map(function (signup) {
     var category = findDemoCategoryBySlug(signup.categorySlug);
     var chipKind = signup.statusKey === "approved" ? "fixed" : signup.statusKey === "rejected" ? "dismissed" : "open";
     var actionsHtml = signup.statusKey === "pending"
@@ -79,7 +79,7 @@ function buildSignupQueueHtml(storedSignups) {
       '<span class="manager-chip manager-chip-' + chipKind + '">' + escapeHtmlText(STORE_SIGNUP_STATUSES[signup.statusKey]) + "</span></div>" +
       '<p class="manager-meta">' + escapeHtmlText((category ? category.categoryName : "") + " · " + signup.addressLine) + "</p>" +
       '<p class="manager-meta">' + escapeHtmlText(signup.ownerName + " · " + signup.roleText + " · WhatsApp " + formatSignupWhatsappNumber(signup.whatsappNumber)) + "</p>" +
-      '<p class="manager-meta">Enviado em ' + formatManagerDateTime(signup.atMs) + "</p>" + actionsHtml + "</div>";
+      '<p class="manager-meta">Enviado em ' + formatManagerDateTime(signup.atMs) + (signup.assistedByName ? " · cadastro assistido pelo " + escapeHtmlText(signup.assistedByName) : "") + "</p>" + actionsHtml + "</div>";
   }).join("") + "</div>";
 }
 

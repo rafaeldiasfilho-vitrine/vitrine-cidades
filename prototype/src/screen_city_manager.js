@@ -109,7 +109,10 @@ function renderCityManagerScreen(screenRootElement) {
   var profileClaims = loadProfileClaims();
   var overview = buildCityManagerOverview(getAllDemoBusinesses(), DEMO_CATEGORIES, loadCommunityReports(), decisions,
     function (business) { return resolveProfileStatus(business, profileClaims); });
+  var justSentName = typeof MANAGER_SIGNUP_JUST_SENT === "string" ? MANAGER_SIGNUP_JUST_SENT : "";
+  MANAGER_SIGNUP_JUST_SENT = "";
   screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Painel do gestor da cidade</h1></div>' +
+    (justSentName ? '<p class="signup-resend-note" role="status">Cadastro de ' + escapeHtmlText(justSentName) + ' enviado. Ele está na fila “Cadastros de lojas novas”, logo abaixo, esperando aprovação.</p>' : "") +
     '<p class="owner-tiles-note">Demonstração: mostra só o que foi guardado neste aparelho. Na versão de verdade, vem de todos os moradores da cidade.</p>' +
     buildManagerTilesHtml(overview) +
     buildQueueSectionHtml("Relatos de informação incorreta", "error", overview.errorItems, "Nenhum aviso de erro recebido. Quando um morador tocar em “Informar erro”, ele aparece aqui.") +
@@ -118,6 +121,7 @@ function renderCityManagerScreen(screenRootElement) {
     buildManagerLogHtml(decisions) +
     '<div class="demo-footer-note">O gestor decide o que fazer com cada aviso. Nada muda no perfil do comércio sozinho, e cada decisão fica registrada com nome e hora.</div>';
   wireSignupQueue(screenRootElement, function () { renderCityManagerScreen(screenRootElement); });
+  if (justSentName) { var queueHeading = document.getElementById("signup-queue"); if (queueHeading) { queueHeading.scrollIntoView({ block: "start" }); } }
   screenRootElement.querySelectorAll("[data-claim-id]").forEach(function (claimButton) {
     claimButton.addEventListener("click", function () {
       submitProfileClaimDecision(claimButton.getAttribute("data-claim-id"), claimButton.getAttribute("data-claim-status"));

@@ -14,9 +14,9 @@ function saveStoreSignups(signups) {
   try { window.localStorage.setItem(STORE_SIGNUPS_STORAGE_KEY, JSON.stringify(signups)); } catch (storageError) { /* private mode: the demo goes on */ }
 }
 
-function submitStoreSignup(signupInput) {
+function submitStoreSignup(signupInput, assistedByName) {
   var result = addStoreSignup(loadStoreSignups(), signupInput,
-    { allowedCategorySlugs: DEMO_CATEGORIES.map(function (category) { return category.categorySlug; }), listedBusinesses: getAllDemoBusinesses() }, Date.now());
+    { allowedCategorySlugs: DEMO_CATEGORIES.map(function (category) { return category.categorySlug; }), listedBusinesses: getAllDemoBusinesses(), assistedByName: assistedByName || "" }, Date.now());
   if (result.code === "SUCCESS_SIGNUP_SAVED") { saveStoreSignups(result.signups); }
   return result;
 }

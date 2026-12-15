@@ -37,6 +37,20 @@ function buildOpenNowListHtml() {
 
 /* Simpler home (Rafael 12/12, "simples e direto"): search, plantão in one line, categories, the shops open now,
    what was left over today, and one way in for shop owners. */
+/* Shop tools stay out of the resident's home: they show up only after signing in (Rafael 14/12, "esconder atalhos"). */
+function buildHomeMerchantEntryHtml() {
+  var session = loadActiveLoginSession();
+  if (!session) {
+    return '<div class="home-merchant-entry"><a class="ghost-button home-merchant-button" href="#/seu-comercio">Tem um comércio? Coloque sua loja aqui</a>' +
+      '<p class="home-session-links">Já tem loja? <a href="#/entrar">Entrar</a></p></div>';
+  }
+  var toolLinks = session.roleKey === "manager"
+    ? '<a href="#/gestor">Painel do gestor</a> · <a href="#/cadastrar-loja">Cadastrar loja com o comerciante</a>'
+    : '<a href="#/dono">Painel do dono</a> · <a href="#/editar-loja">Meu cardápio</a> · <a href="#/planos">Planos</a> · <a href="#/divulgar">Folheto com QR</a> · <a href="#/o-que-voce-paga">O que a loja paga</a>';
+  return '<div class="home-merchant-entry"><p class="home-session-links home-session-line">Entrou como ' + (session.roleKey === "manager" ? "gestor" : escapeHtmlText(session.businessName)) +
+    '. <button type="button" class="home-sign-out-button" id="home-sign-out">Sair</button></p><p class="home-session-links">' + toolLinks + '</p></div>';
+}
+
 function renderHomeScreen(screenRootElement) {
   screenRootElement.innerHTML =
     '<header class="home-awning">' +
@@ -49,9 +63,10 @@ function renderHomeScreen(screenRootElement) {
     '<h2 class="section-heading">O que você procura?</h2>' + buildCategoryGridHtml() +
     buildOpenNowListHtml() + buildCityLeftoversHtml() +
     buildSuggestStoreLinkHtml("Não encontrou? Sugira um estabelecimento") +
-    '<p class="home-merchant-more home-resident-links"><a href="#/minhas-lojas">Minhas lojas</a> · <a href="#/meus-pedidos">Meus pedidos</a> · <a href="#/privacidade">Privacidade e meus dados</a></p>' +
-    '<div class="home-merchant-entry"><a class="ghost-button home-merchant-button" href="#/seu-comercio">Tem um comércio? Coloque sua loja aqui</a>' +
-    '<p class="home-merchant-more">Já tem loja? <a href="#/dono">Painel do dono</a> · <a href="#/planos">Planos</a> · <a href="#/divulgar">Folheto com QR</a> · <a href="#/o-que-voce-paga">O que a loja paga</a></p></div>' +
+    '<p class="home-session-links home-resident-links"><a href="#/minhas-lojas">Minhas lojas</a> · <a href="#/meus-pedidos">Meus pedidos</a> · <a href="#/privacidade">Privacidade e meus dados</a></p>' +
+    buildHomeMerchantEntryHtml() +
     '<div class="demo-footer-note">Demonstração com comércios, preços e telefones fictícios.</div></div>';
+  var signOutButton = document.getElementById("home-sign-out");
+  if (signOutButton) { signOutButton.addEventListener("click", function () { signOutOfDemo(); renderHomeScreen(screenRootElement); }); }
   wireCitySelector(screenRootElement);
 }
