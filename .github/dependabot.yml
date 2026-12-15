@@ -1,0 +1,9 @@
+# Avisa quando sair versão nova das ações usadas nos workflows (checkout, setup-node, upload-artifact).
+# O protótipo não tem package.json, então só há esse ecossistema para vigiar.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    target-branch: develop
