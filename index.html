@@ -31,6 +31,10 @@
 <link rel="icon" type="image/png" sizes="32x32" href="prototype/assets/icon-32.png">
 <link rel="apple-touch-icon" href="prototype/assets/apple-touch-icon.png">
 <!-- link-preview:end -->
+<script>
+  // Keep the hash (#/ajuda, #/loja/...) when sending the visitor to the prototype; the meta refresh below drops it.
+  window.location.replace("prototype/" + window.location.search + window.location.hash);
+</script>
 <meta http-equiv="refresh" content="0; url=prototype/">
 <style>body { font-family: system-ui, sans-serif; background: #FBFAF7; color: #26221B; padding: 24px 16px; }</style>
 </head>
