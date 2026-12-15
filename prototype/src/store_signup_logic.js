@@ -104,7 +104,7 @@ function addStoreSignup(storedSignups, signupInput, context, nowMs) {
   var takenSlugs = (safeContext.listedBusinesses || []).map(function (business) { return business.businessSlug; })
     .concat(signups.signups.map(function (signup) { return signup.businessSlug; }));
   var signupRecord = Object.assign({ signupId: "signup-" + nowMs, atMs: nowMs, statusKey: "pending", termsAcceptedAtMs: nowMs,
-    businessSlug: buildSignupBusinessSlug(validation.signup.businessName, takenSlugs), decidedByName: "", decidedAtMs: 0, rejectReasonKey: "" }, validation.signup);
+    businessSlug: buildSignupBusinessSlug(validation.signup.businessName, takenSlugs), decidedByName: "", decidedAtMs: 0, rejectReasonKey: "", assistedByName: cleanSignupText(safeContext.assistedByName, 60) }, validation.signup);
   signups.signups.push(signupRecord);
   return { code: "SUCCESS_SIGNUP_SAVED", signups: signups, signup: signupRecord };
 }

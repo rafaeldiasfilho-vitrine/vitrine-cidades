@@ -2,6 +2,8 @@
 /* #/cadastrar-loja: the merchant's way in (14/12). Form -> #/meu-cadastro (em análise, aprovado with first steps, or recusado).
    The prototype has no server: the request is saved on this device and the city manager decides in #/gestor. */
 
+/* Set after an assisted signup so #/gestor can say it arrived and jump to the queue. */
+var MANAGER_SIGNUP_JUST_SENT = "";
 var STORE_SIGNUP_ERROR_MESSAGES = {
   ERROR_SIGNUP_NAME_MISSING: { fieldId: "signup-name", text: "Escreva o nome do comércio." },
   ERROR_SIGNUP_CATEGORY_MISSING: { fieldId: "signup-category", text: "Escolha o tipo de comércio." },
@@ -94,18 +96,22 @@ function showStoreSignupError(resultCode, result) {
 }
 
 function renderStoreSignupScreen(screenRootElement) {
-  var latestSignup = findLatestSignupOnDevice(loadStoreSignups());
+  var session = loadActiveLoginSession();
+  var isAssisted = Boolean(session && session.roleKey === "manager");
+  var latestSignup = isAssisted ? null : findLatestSignupOnDevice(loadStoreSignups());
   if (latestSignup && latestSignup.statusKey === "pending") { window.location.hash = "#/meu-cadastro"; return; }
   var prefillSignup = latestSignup && latestSignup.statusKey === "rejected" && describeSignupNextStep(latestSignup.rejectReasonKey).nextStepKey === "resend" ? latestSignup : null;
   screenRootElement.innerHTML = '<div class="screen-header"><a class="back-button" href="#/seu-comercio" aria-label="Voltar">←</a><h1 class="screen-title">Cadastrar minha loja</h1></div>' +
     '<p class="muted-text" style="margin:0 16px 14px">Leva uns 2 minutos. O gestor da cidade confere o cadastro antes de a loja aparecer. Sem comissão, e o cliente paga direto a você.</p>' +
     (prefillSignup ? '<p class="signup-resend-note" role="status">Os dados do envio anterior estão preenchidos. Corrija o que o gestor apontou e confirme os termos de novo.</p>' : "") +
+    (isAssisted ? '<p class="signup-resend-note" role="status"><strong>Cadastro assistido.</strong> Preencha com o comerciante ao lado e peça para ele ler e aceitar os termos. O cadastro entra na fila com o seu nome e é aprovado como qualquer outro.</p>' : "") +
     buildStoreSignupFormHtml(prefillSignup) +
     '<div class="demo-footer-note">Demonstração: o cadastro fica só neste aparelho. Na versão de verdade ele chega ao gestor da cidade.</div>';
   document.getElementById("store-signup-form").addEventListener("submit", function (submitEvent) {
     submitEvent.preventDefault();
-    var result = submitStoreSignup(readStoreSignupForm());
+    var result = submitStoreSignup(readStoreSignupForm(), isAssisted ? "gestor da cidade" : "");
     if (result.code !== "SUCCESS_SIGNUP_SAVED") { showStoreSignupError(result.code, result); return; }
-    window.location.hash = "#/meu-cadastro";
+    if (isAssisted) { MANAGER_SIGNUP_JUST_SENT = result.signup.businessName; }
+    window.location.hash = isAssisted ? "#/gestor" : "#/meu-cadastro";
   });
 }

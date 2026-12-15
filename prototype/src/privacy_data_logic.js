@@ -10,7 +10,7 @@ var DEVICE_DATA_GROUPS = [
   { groupKey: "stores", label: "Lojas salvas", detail: "A lista de “Minhas lojas”.", keys: ["vitrine-demo-saved-stores-v1"] },
   { groupKey: "reports", label: "Avisos e sugestões que você enviou", detail: "Informar erro, sugerir loja e “tenho interesse”, sem nome nem telefone. Some em 30 dias.", keys: ["vitrine-demo-community-reports-v1"] },
   { groupKey: "merchant", label: "Cadastro e dados de comerciante ou gestor", detail: "Cadastro de loja, cardápio, pedidos de assumir perfil, decisões do gestor e números de teste do painel. Some em 90 dias.",
-    keys: ["vitrine-demo-store-signups-v1", "vitrine-demo-own-store-v1", "vitrine-demo-profile-claims-v1", "vitrine-demo-city-manager-v1", "vitrine-demo-daily-v1", "vitrine-demo-activity-v1", "vitrine-demo-month-goal-v1", "vitrine-demo-week-goal-v1"] }
+    keys: ["vitrine-demo-login-v1", "vitrine-demo-store-signups-v1", "vitrine-demo-own-store-v1", "vitrine-demo-profile-claims-v1", "vitrine-demo-city-manager-v1", "vitrine-demo-daily-v1", "vitrine-demo-activity-v1", "vitrine-demo-month-goal-v1", "vitrine-demo-week-goal-v1"] }
 ];
 var DEVICE_DATA_SESSION_KEYS = ["vitrine_demo_whatsapp_number_v1"];
 
