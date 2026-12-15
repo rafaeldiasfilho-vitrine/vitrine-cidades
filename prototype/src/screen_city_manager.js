@@ -115,6 +115,7 @@ function renderCityManagerScreen(screenRootElement) {
     (justSentName ? '<p class="signup-resend-note" role="status">Cadastro de ' + escapeHtmlText(justSentName) + ' enviado. Ele está na fila “Cadastros de lojas novas”, logo abaixo, esperando aprovação.</p>' : "") +
     '<p class="owner-tiles-note">Demonstração: mostra só o que foi guardado neste aparelho. Na versão de verdade, vem de todos os moradores da cidade.</p>' +
     buildManagerTilesHtml(overview) +
+    '<a class="ghost-button" href="#/gestor/plantao" style="margin:0 16px 12px">Editar a escala de plantão das farmácias</a>' +
     buildQueueSectionHtml("Relatos de informação incorreta", "error", overview.errorItems, "Nenhum aviso de erro recebido. Quando um morador tocar em “Informar erro”, ele aparece aqui.") +
     buildQueueSectionHtml("Sugestões de estabelecimentos", "suggestion", overview.suggestionItems, "Nenhuma sugestão recebida. Quando um morador usar “Sugira um estabelecimento”, ela aparece aqui.") +
     buildSignupQueueHtml(loadStoreSignups()) + buildClaimQueueHtml(profileClaims) + buildManagerCategoriesHtml(overview) + buildManagerSearchMissesHtml(overview) + buildManagerProfilesHtml(getAllDemoBusinesses(), profileClaims) +

@@ -32,7 +32,7 @@ function getBusinessOpenStatusNow(business) {
   var referenceDate = new Date();
   var openStatus = getBusinessOpenStatus(business.weeklyHours, referenceDate);
   if (Array.isArray(business.pharmacyProducts)) {
-    openStatus = applyDutyToOpenStatus(openStatus, business.businessSlug, DEMO_PHARMACY_DUTY_ROSTER, referenceDate);
+    openStatus = applyDutyToOpenStatus(openStatus, business.businessSlug, getActiveDutyRoster(), referenceDate);
   }
   openStatus.operating = resolveOperatingState(business, openStatus, readOperatingConfirmation(business.businessSlug), referenceDate);
   return openStatus;
@@ -316,6 +316,7 @@ function renderRouteScreen(screenRootElement, routeName, routeParam, routeExtra)
   else if (routeName === "meu-cadastro") { renderStoreSignupStatusScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "editar-loja") { renderOwnStoreEditorScreen(screenRootElement, routeParam); markActiveNavigationTab(""); }
   else if (routeName === "minhas-lojas") { renderMyStoresScreen(screenRootElement); markActiveNavigationTab(""); }
+  else if (routeName === "ajuda") { renderHelpScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "entrar") { renderLoginScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "privacidade") { renderPrivacyScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "divulgar") { renderMerchantHandoutScreen(screenRootElement); markActiveNavigationTab(""); }
@@ -326,6 +327,7 @@ function renderRouteScreen(screenRootElement, routeName, routeParam, routeExtra)
   else if (OWNER_DASHBOARD_ROUTE_NAMES.indexOf(routeName) !== -1) { renderOwnerDashboardScreen(screenRootElement, routeParam); markActiveNavigationTab(""); }
   else if (routeName === "pedido-gerado") { renderOrderMessageScreen(screenRootElement, routeParam); markActiveNavigationTab("cart"); }
   else if (routeName === "enviar") { renderOrderSendScreen(screenRootElement); markActiveNavigationTab("cart"); }
+  else if (routeName === "gestor" && routeParam === "plantao") { renderDutyRosterEditorScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "gestor") { renderCityManagerScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "sugerir") { renderSuggestStoreScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "meus-pedidos") { renderMyOrdersScreen(screenRootElement); markActiveNavigationTab("cart"); }

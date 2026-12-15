@@ -64,7 +64,7 @@ test("regression: the demo no longer wraps a rotation around forever, a date pas
 
 test("wiring: the duty screen shows the source, offers the card and 'informar erro' for the roster", () => {
   const dutyScreen = fs.readFileSync(path.join(__dirname, "../src/screen_pharmacy_duty.js"), "utf8");
-  assert.match(dutyScreen, /describeDutyRosterSource\(DEMO_PHARMACY_DUTY_ROSTER\)/);
+  assert.match(dutyScreen, /describeDutyRosterSource\(getActiveDutyRoster\(\)\)/);
   assert.match(dutyScreen, /data-duty-card-open/);
   assert.match(dutyScreen, /A escala está errada\? Informar erro/);
   assert.match(dutyScreen, /wireCommunityReports\(screenRootElement, dutyPharmacy\)/);
