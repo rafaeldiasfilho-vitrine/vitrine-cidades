@@ -11,7 +11,8 @@ function buildServiceListHtml(business) {
     var rows = serviceSection.services.map(function (service) {
       var price = describeServicePrice(service);
       var duration = describeServiceDuration(service);
-      return '<div class="service-row"><div class="service-row-text"><span class="service-row-name">' + escapeHtmlText(service.serviceName) + "</span>" +
+      var sampleThumbHtml = typeof buildServiceSampleThumbHtml === "function" ? buildServiceSampleThumbHtml(business, service) : "";
+      return '<div class="service-row' + (sampleThumbHtml ? " service-row-has-sample" : "") + '">' + sampleThumbHtml + '<div class="service-row-text"><span class="service-row-name">' + escapeHtmlText(service.serviceName) + "</span>" +
         '<span class="service-row-price service-price-' + price.priceKind + '">' + escapeHtmlText(price.priceText) + "</span>" +
         '<span class="menu-product-description">' + escapeHtmlText(service.serviceDescription) + (duration ? " · " + escapeHtmlText(duration) : "") + "</span>" +
         (buildServiceSheet(business, service.serviceSlug).code === "SUCCESS_SHEET_BUILT" ? '<button type="button" class="link-button service-detail-button" data-service-detail="' + escapeHtmlText(service.serviceSlug) + '" aria-label="Ver detalhes: ' + escapeHtmlText(service.serviceName) + '">Ver detalhes</button>' : "") +
@@ -25,7 +26,7 @@ function buildServiceListHtml(business) {
     return sectionsHtml + '<div class="demo-footer-note service-footer-note">O horário e o valor final são combinados com ' + escapeHtmlText(business.businessName) +
       ' pelo WhatsApp. O Vitrine não mostra horário livre nem cobra nada: o pedido é só um recado.</div>';
   }
-  return buildQuoteIntroHtml(business) + buildStoreProfileTopHtml(business) + buildStoreSampleDocumentsHtml(business) + sectionsHtml + buildWorkPhotosHtml(business) + buildStoreGoogleReviewsHtml(business) + buildStoreProfileBottomHtml(business) + buildStoreSocialLinksHtml(business) +
+  return buildQuoteIntroHtml(business) + buildStoreProfileTopHtml(business) + sectionsHtml + buildWorkPhotosHtml(business) + buildStoreGoogleReviewsHtml(business) + buildStoreProfileBottomHtml(business) + buildStoreSocialLinksHtml(business) +
     '<div class="demo-footer-note service-footer-note">O valor e o prazo são combinados com ' + escapeHtmlText(business.businessName) +
     ' pelo WhatsApp, depois de olharem o caso. O Vitrine não promete preço nem prazo e não cobra nada: o pedido é só um recado.</div>';
 }

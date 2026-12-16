@@ -28,21 +28,17 @@ function buildStoreProfileTopHtml(business) {
     buildProfileFoldHtml("Não sabe o que precisa?", "wizard-fold", wizardHtml);
 }
 
-/* "Como é o documento": a small cover of the fictional sample next to its text; a tap opens the cover and a sample page large.
-   The tag and the caption always say it is an example. */
-function buildStoreSampleDocumentsHtml(business) {
+/* The fictional sample of a document sits in the service's own row, just before the document's name: a small cover; a tap opens the
+   cover and a sample page large. A service without a sample (or a shop without a profile) gets nothing. */
+function buildServiceSampleThumbHtml(business, service) {
   var samples = listProfileSampleDocuments(business);
-  if (!samples.length) { return ""; }
-  return '<section class="menu-section profile-samples"><h2 class="section-heading">Como é o documento</h2>' +
-    '<p class="muted-text profile-samples-note">Exemplos ilustrativos: empresas, nomes e números inventados. Nenhum tem valor legal. Toque para ampliar.</p>' +
-    '<ul class="profile-sample-list">' + samples.map(function (sample, sampleIndex) {
-    return '<li class="profile-sample"><button type="button" class="profile-sample-button" data-sample-index="' + sampleIndex + '" aria-label="Ampliar: ' + escapeHtmlText(sample.title) + '">' +
-      '<img src="' + escapeHtmlText(sample.coverSrc || sample.src) + '" alt="" width="794" height="1123" loading="lazy"><span class="profile-sample-tag">Exemplo</span></button>' +
-      '<p class="profile-sample-title">' + escapeHtmlText(describeSampleCardLabel(sample.title)) + "</p></li>";
-  }).join("") + "</ul></section>";
+  var sampleIndex = samples.findIndex(function (sample) { return sample.serviceSlug === service.serviceSlug; });
+  if (sampleIndex < 0) { return ""; }
+  var sample = samples[sampleIndex];
+  return '<button type="button" class="profile-sample-button service-row-sample" data-sample-index="' + sampleIndex + '" aria-label="Ampliar: ' + escapeHtmlText(sample.title) + '">' +
+    '<img src="' + escapeHtmlText(sample.coverSrc || sample.src) + '" alt="" width="794" height="1123" loading="lazy"><span class="profile-sample-tag">Exemplo</span></button>';
 }
 
-/* Card label: the title without the leading "Exemplo de ", first letter upper-case ("regularização e habite-se" -> "Regularização e habite-se"). */
 function describeSampleCardLabel(title) {
   var label = String(title).replace(/^Exemplo de /, "");
   return label.charAt(0).toUpperCase() + label.slice(1);

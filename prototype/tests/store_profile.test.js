@@ -158,11 +158,25 @@ test("regressão: loja de orçamento sem perfil (oficina) monta a página sem er
   assert.doesNotThrow(() => sandbox.buildStoreProfileBottomHtml(GARAGE));
   assert.equal(sandbox.buildStoreProfileBottomHtml(GARAGE), "");
   assert.equal(sandbox.buildStoreProfileTopHtml(GARAGE), "");
-  assert.equal(sandbox.buildStoreSampleDocumentsHtml(GARAGE), "");
+  assert.equal(sandbox.buildServiceSampleThumbHtml(GARAGE, { serviceSlug: "pgr" }), "");
   assert.equal(sandbox.buildStoreProfileBottomHtml(null), "");
   assert.match(sandbox.buildStoreProfileBottomHtml(RD), /Aviso de vencimento/);
   assert.match(sandbox.buildStoreProfileTopHtml(RD), /Como funciona/);
-  assert.match(sandbox.buildStoreSampleDocumentsHtml(RD), /Como é o documento/);
-  assert.match(sandbox.buildStoreSampleDocumentsHtml(RD), /<p class="profile-sample-title">Regularização e habite-se<\/p>/, "rótulo do cartão sem 'Exemplo de' e com inicial maiúscula");
-  assert.equal((sandbox.buildStoreSampleDocumentsHtml(RD).match(/data-sample-index/g) || []).length, 11);
+  assert.match(sandbox.buildServiceSampleThumbHtml(RD, { serviceSlug: "pgr" }), /data-sample-index="0"/);
+  assert.equal(sandbox.buildServiceSampleThumbHtml(RD, { serviceSlug: "nao-existe" }), "");
+  assert.equal(sandbox.buildStoreSampleDocumentsHtml, undefined, "não existe mais o bloco de exemplos agrupados no topo");
+});
+
+/* Pedido do Rafael (16/12): os exemplos ficam junto de cada documento, antes do nome, e não todos juntos no começo da página. */
+test("regressão: o exemplo de cada documento vem antes do nome do serviço, na própria linha, e não agrupado no topo", () => {
+  const vm = require("node:vm");
+  const sandbox = { escapeHtmlText: (text) => String(text), console, document: {} };
+  vm.createContext(sandbox);
+  ["src/store_profile_logic.js", "src/screen_store_profile.js"].forEach((file) => vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), sandbox, { filename: file }));
+  const pageSource = fs.readFileSync(path.join(__dirname, "..", "src/screen_service_page.js"), "utf8");
+  assert.doesNotMatch(pageSource, /buildStoreSampleDocumentsHtml/, "a página não monta mais a fileira de exemplos no topo");
+  const slugs = P.listProfileSampleDocuments(RD).map((sample) => sample.serviceSlug);
+  const rowHtml = (slug) => sandbox.buildServiceSampleThumbHtml(RD, { serviceSlug: slug });
+  slugs.forEach((slug) => assert.equal((rowHtml(slug).match(/data-sample-index/g) || []).length, 1, "um exemplo para " + slug));
+  assert.match(pageSource, /sampleThumbHtml \+ '<div class="service-row-text">/, "a miniatura vem antes do bloco com o nome");
 });
