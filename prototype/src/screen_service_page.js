@@ -53,14 +53,46 @@ function buildWorkPhotosHtml(business) {
     }).join("") + '</ul><p class="photo-credits">' + escapeHtmlText(describeWorkPhotosCredit(business, photos)) + "</p></section>";
 }
 
-function openWorkPhotoSheet(photo, opener) {
+/* The big photo, with a counter and "Anterior"/"Próxima" (also ← →, and a swipe) so every work can be reached without closing the sheet. */
+function openWorkPhotoSheet(photos, startIndex, opener) {
+  var currentIndex = startIndex;
   var overlayElement = document.createElement("div");
   overlayElement.className = "sheet-overlay";
   overlayElement.innerHTML = '<div class="product-sheet work-photo-sheet" role="dialog" aria-modal="true" aria-labelledby="work-photo-title">' +
-    '<div class="sheet-head"><h2 class="sheet-title" id="work-photo-title" tabindex="-1">' + escapeHtmlText(photo.caption) + "</h2>" +
+    '<div class="sheet-head"><h2 class="sheet-title" id="work-photo-title" tabindex="-1"></h2>' +
     '<button type="button" class="sheet-close-button" id="work-photo-close" aria-label="Fechar">✕</button></div>' +
-    '<img class="work-photo-large" src="' + escapeHtmlText(photo.src) + '" alt="' + escapeHtmlText(photo.caption) + (photo.isDemoDrawing === false ? "" : " (desenho de demonstração)") + '" width="640" height="480"></div>';
-  wireSimpleSheet(overlayElement, "#work-photo-close", opener);
+    '<img class="work-photo-large" id="work-photo-image" alt="" width="640" height="480">' +
+    '<div class="work-photo-nav"><button type="button" class="ghost-button" id="work-photo-prev">‹ Anterior</button><span class="muted-text" id="work-photo-count" aria-live="polite"></span>' +
+    '<button type="button" class="ghost-button" id="work-photo-next">Próxima ›</button></div></div>';
+  var closeSheet = wireSimpleSheet(overlayElement, "#work-photo-close", opener);
+  var imageElement = overlayElement.querySelector("#work-photo-image");
+  function showPhoto(newIndex) {
+    currentIndex = (newIndex + photos.length) % photos.length;
+    var photo = photos[currentIndex];
+    overlayElement.querySelector("#work-photo-title").textContent = photo.caption;
+    imageElement.src = photo.src;
+    imageElement.alt = photo.caption + (photo.isDemoDrawing === false ? "" : " (desenho de demonstração)");
+    overlayElement.querySelector("#work-photo-count").textContent = (currentIndex + 1) + " de " + photos.length;
+  }
+  var hasMany = photos.length > 1;
+  overlayElement.querySelector(".work-photo-nav").hidden = !hasMany;
+  overlayElement.querySelector("#work-photo-prev").addEventListener("click", function () { showPhoto(currentIndex - 1); });
+  overlayElement.querySelector("#work-photo-next").addEventListener("click", function () { showPhoto(currentIndex + 1); });
+  function onArrowKey(keyEvent) {
+    if (!overlayElement.isConnected) { document.removeEventListener("keydown", onArrowKey); return; }
+    if (hasMany && keyEvent.key === "ArrowLeft") { showPhoto(currentIndex - 1); }
+    if (hasMany && keyEvent.key === "ArrowRight") { showPhoto(currentIndex + 1); }
+  }
+  document.addEventListener("keydown", onArrowKey);
+  var touchStartX = null;
+  imageElement.addEventListener("touchstart", function (touchEvent) { touchStartX = touchEvent.changedTouches[0].clientX; }, { passive: true });
+  imageElement.addEventListener("touchend", function (touchEvent) {
+    if (touchStartX === null || !hasMany) { return; }
+    var deltaX = touchEvent.changedTouches[0].clientX - touchStartX;
+    touchStartX = null;
+    if (Math.abs(deltaX) > 40) { showPhoto(currentIndex + (deltaX < 0 ? 1 : -1)); }
+  }, { passive: true });
+  showPhoto(startIndex);
   overlayElement.querySelector("#work-photo-title").focus();
 }
 
@@ -162,8 +194,8 @@ function wireServicePage(screenRootElement, business) {
   var photos = listAuthorizedWorkPhotos(business);
   screenRootElement.querySelectorAll("[data-work-photo]").forEach(function (photoButton) {
     photoButton.addEventListener("click", function () {
-      var photo = photos.find(function (candidate) { return candidate.photoSlug === photoButton.getAttribute("data-work-photo"); });
-      if (photo) { openWorkPhotoSheet(photo, photoButton); }
+      var photoIndex = photos.findIndex(function (candidate) { return candidate.photoSlug === photoButton.getAttribute("data-work-photo"); });
+      if (photoIndex >= 0) { openWorkPhotoSheet(photos, photoIndex, photoButton); }
     });
   });
 }

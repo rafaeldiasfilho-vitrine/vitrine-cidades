@@ -44,16 +44,36 @@ function describeSampleCardLabel(title) {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-function openSampleDocumentSheet(sample, opener) {
+/* The opened sample: the big pictures plus, beside them (below on a phone), the service's name, price line, description and its two
+   buttons, so the person can ask for a quote or read more right from the document. options.fromDetail hides "Saiba mais" when the
+   sample was opened from that very sheet. */
+function openSampleDocumentSheet(sample, opener, business, options) {
   var overlayElement = document.createElement("div");
   overlayElement.className = "sheet-overlay";
   var altText = escapeHtmlText(sample.title) + " (exemplo ilustrativo, dados inventados)";
-  overlayElement.innerHTML = '<div class="product-sheet profile-sheet" role="dialog" aria-modal="true" aria-labelledby="sample-sheet-title">' +
+  var service = business && sample.serviceSlug ? findServiceBySlug(business, sample.serviceSlug) : null;
+  var kindLabels = business ? describeServiceRequestKind(business) : { buttonLabel: "Pedir orçamento" };
+  var infoHtml = "";
+  if (service) {
+    var price = describeServicePrice(service);
+    var hasDetail = !(options && options.fromDetail) && buildServiceSheet(business, service.serviceSlug).code === "SUCCESS_SHEET_BUILT";
+    infoHtml = '<aside class="sample-sheet-info"><p class="sample-sheet-service">' + escapeHtmlText(service.serviceName) + '</p>' +
+      '<p class="sample-sheet-price">' + escapeHtmlText(price.priceText) + '</p>' +
+      '<p class="sample-sheet-description">' + escapeHtmlText(service.serviceDescription) + '</p>' +
+      '<div class="sample-sheet-actions"><button type="button" class="primary-button" id="sample-sheet-request" style="margin:0">' + escapeHtmlText(kindLabels.buttonLabel) + '</button>' +
+      (hasDetail ? '<button type="button" class="ghost-button" id="sample-sheet-more">Saiba mais</button>' : "") + '</div></aside>';
+  }
+  overlayElement.innerHTML = '<div class="product-sheet profile-sheet sample-sheet" role="dialog" aria-modal="true" aria-labelledby="sample-sheet-title">' +
     '<div class="sheet-head"><h2 class="sheet-title" id="sample-sheet-title" tabindex="-1">' + escapeHtmlText(sample.title) + '</h2><button type="button" class="sheet-close-button" id="sample-sheet-close" aria-label="Fechar">✕</button></div>' +
-    '<p class="muted-text">' + escapeHtmlText(sample.caption) + "</p>" +
+    '<div class="sample-sheet-layout">' + infoHtml + '<div class="sample-sheet-pictures"><p class="muted-text">' + escapeHtmlText(sample.caption) + "</p>" +
     (sample.coverSrc ? '<h3>Capa</h3><img class="profile-sample-large" src="' + escapeHtmlText(sample.coverSrc) + '" alt="Capa: ' + altText + '" width="794" height="1123">' : "") +
-    '<h3>Página de exemplo</h3><img class="profile-sample-large" src="' + escapeHtmlText(sample.src) + '" alt="Página: ' + altText + '" width="794" height="1123"></div>';
+    '<h3>Página de exemplo</h3><img class="profile-sample-large" src="' + escapeHtmlText(sample.src) + '" alt="Página: ' + altText + '" width="794" height="1123"></div></div></div>';
   wireSimpleSheet(overlayElement, "#sample-sheet-close", opener);
+  var closeButton = overlayElement.querySelector("#sample-sheet-close");
+  var requestButton = overlayElement.querySelector("#sample-sheet-request");
+  if (requestButton) { requestButton.addEventListener("click", function () { closeButton.click(); openServiceRequestSheet(business, service, opener); }); }
+  var moreButton = overlayElement.querySelector("#sample-sheet-more");
+  if (moreButton) { moreButton.addEventListener("click", function () { closeButton.click(); openServiceDetailSheet(business, service, opener); }); }
   overlayElement.querySelector("#sample-sheet-title").focus();
 }
 
@@ -123,7 +143,7 @@ function openServiceDetailSheet(business, service, opener) {
   var closeSheet = wireSimpleSheet(overlayElement, "#profile-sheet-close", opener);
   overlayElement.querySelector("#profile-sheet-request").addEventListener("click", function () { closeSheet(); openServiceRequestSheet(business, service, opener); });
   var sampleButton = overlayElement.querySelector("#profile-sheet-sample");
-  if (sampleButton) { sampleButton.addEventListener("click", function () { openSampleDocumentSheet(sampleForService, sampleButton); }); }
+  if (sampleButton) { sampleButton.addEventListener("click", function () { openSampleDocumentSheet(sampleForService, sampleButton, business, { fromDetail: true }); }); }
   overlayElement.querySelector("#profile-sheet-title").focus();
 }
 
@@ -187,7 +207,7 @@ function wireStoreProfile(screenRootElement, business) {
   });
   var samples = listProfileSampleDocuments(business);
   screenRootElement.querySelectorAll("[data-sample-index]").forEach(function (sampleButton) {
-    sampleButton.addEventListener("click", function () { openSampleDocumentSheet(samples[Number(sampleButton.getAttribute("data-sample-index"))], sampleButton); });
+    sampleButton.addEventListener("click", function () { openSampleDocumentSheet(samples[Number(sampleButton.getAttribute("data-sample-index"))], sampleButton, business); });
   });
   wireProfileWizard(screenRootElement, business);
   wireProfileReminder(screenRootElement, business);

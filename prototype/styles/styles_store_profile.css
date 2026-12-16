@@ -1,7 +1,7 @@
 /* Extra blocks of a real shop's page (RD Engenharia): steps, folds, service sheet, wizard, reviews' stars, who signs, guides. */
 .profile-steps { margin: 0; padding: 0 var(--space-4) 0 calc(var(--space-4) + 1.4em); display: grid; gap: var(--space-2); }
 .profile-steps li strong { display: block; }
-.profile-fold { margin: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-control); background: #FFFFFF; }
+.profile-fold { margin: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--card); }
 .profile-fold-summary { min-height: 44px; display: flex; align-items: center; padding: 0 var(--space-3); font-weight: 700; cursor: pointer; }
 .profile-fold-body { padding: 0 var(--space-3) var(--space-3); display: grid; gap: var(--space-2); }
 .profile-choice-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -38,11 +38,23 @@
 /* Sample cover in the service's own row, before the document's name */
 .service-row-has-sample { align-items: flex-start; }
 .service-row-has-sample .service-row-text { flex: 1; }
-.service-row-sample { flex: none; width: 64px; }
+.service-row-sample { flex: none; width: 120px; }
 @media (max-width: 600px) {
   /* narrow screens: the sample cover on top, right before the name, so the text keeps its width */
   .service-row-has-sample { flex-direction: column; align-items: stretch; }
-  .service-row-sample { width: 88px; }
+  .service-row-sample { width: 160px; align-self: center; }
   .service-row-has-sample .service-row-text { flex: none; }
   .service-row-has-sample .service-request-button { align-self: flex-start; }
+}
+
+/* Opened sample: pictures plus the service's own description and buttons */
+.sample-sheet-info { margin-bottom: var(--space-3); }
+.sample-sheet-service { margin: 0; font-weight: 800; font-family: var(--font-display); font-size: 1.125rem; }
+.sample-sheet-price { margin: var(--space-1) 0; font-weight: 700; color: var(--ink-soft); }
+.sample-sheet-description { margin: 0 0 var(--space-3); color: var(--ink); }
+.sample-sheet-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (min-width: 960px) {
+  .product-sheet.sample-sheet { max-width: 880px; }
+  .sample-sheet-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--space-4); align-items: start; }
+  .sample-sheet-info { position: sticky; top: 0; margin-bottom: 0; }
 }

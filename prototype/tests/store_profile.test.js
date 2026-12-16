@@ -180,3 +180,38 @@ test("regressão: o exemplo de cada documento vem antes do nome do serviço, na 
   slugs.forEach((slug) => assert.equal((rowHtml(slug).match(/data-sample-index/g) || []).length, 1, "um exemplo para " + slug));
   assert.match(pageSource, /sampleThumbHtml \+ '<div class="service-row-text">/, "a miniatura vem antes do bloco com o nome");
 });
+
+/* Revisão do Gustavo no PR 68 (16/12). */
+test("regressão: avaliações e redes não usam fundo branco fixo com texto claro (ilegível no modo escuro)", () => {
+  const css = fs.readFileSync(path.join(__dirname, "..", "styles/styles_trust_daily.css"), "utf8");
+  ["google-review", "social-link"].forEach((name) => {
+    const rule = css.split("\n").find((line) => line.startsWith("." + name + " {"));
+    assert.ok(rule, name);
+    assert.doesNotMatch(rule, /background:\s*#FFF/i, name + " segue o tema");
+    assert.match(rule, /background:\s*var\(--card\)/);
+    assert.match(rule, /color:\s*var\(--ink\)/);
+  });
+});
+
+test("regressão: a janela de 'Trabalhos feitos' deixa passar para as outras fotos (botões, setas e deslize)", () => {
+  const page = fs.readFileSync(path.join(__dirname, "..", "src/screen_service_page.js"), "utf8");
+  assert.match(page, /function openWorkPhotoSheet\(photos, startIndex, opener\)/);
+  assert.match(page, /work-photo-prev/);
+  assert.match(page, /work-photo-next/);
+  assert.match(page, /ArrowRight/);
+  assert.match(page, /touchend/);
+});
+
+test("exemplo aberto traz nome, descrição e os botões 'Pedir orçamento' e 'Saiba mais' do serviço", () => {
+  const screen = fs.readFileSync(path.join(__dirname, "..", "src/screen_store_profile.js"), "utf8");
+  assert.match(screen, /sample-sheet-description/);
+  assert.match(screen, /id="sample-sheet-request"/);
+  assert.match(screen, /id="sample-sheet-more">Saiba mais/);
+  assert.match(screen, /openSampleDocumentSheet\(samples\[Number\(sampleButton\.getAttribute\("data-sample-index"\)\)\], sampleButton, business\)/);
+});
+
+test("regressão: as dobras (Não sabe o que precisa?, Dúvidas...) seguem o tema em vez de fundo branco fixo", () => {
+  const css = fs.readFileSync(path.join(__dirname, "..", "styles/styles_store_profile.css"), "utf8");
+  const rule = css.split("\n").find((line) => line.startsWith(".profile-fold {"));
+  assert.match(rule, /background:\s*var\(--card\)/);
+});
