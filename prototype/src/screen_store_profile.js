@@ -28,36 +28,52 @@ function buildStoreProfileTopHtml(business) {
     buildProfileFoldHtml("Não sabe o que precisa?", "wizard-fold", wizardHtml);
 }
 
-/* "Como é o documento": a small cover of the fictional sample next to its text; a tap opens the cover and a sample page large.
-   The tag and the caption always say it is an example. */
-function buildStoreSampleDocumentsHtml(business) {
+/* The fictional sample of a document sits in the service's own row, just before the document's name: a small cover; a tap opens the
+   cover and a sample page large. A service without a sample (or a shop without a profile) gets nothing. */
+function buildServiceSampleThumbHtml(business, service) {
   var samples = listProfileSampleDocuments(business);
-  if (!samples.length) { return ""; }
-  return '<section class="menu-section profile-samples"><h2 class="section-heading">Como é o documento</h2>' +
-    '<p class="muted-text profile-samples-note">Exemplos ilustrativos: empresas, nomes e números inventados. Nenhum tem valor legal. Toque para ampliar.</p>' +
-    '<ul class="profile-sample-list">' + samples.map(function (sample, sampleIndex) {
-    return '<li class="profile-sample"><button type="button" class="profile-sample-button" data-sample-index="' + sampleIndex + '" aria-label="Ampliar: ' + escapeHtmlText(sample.title) + '">' +
-      '<img src="' + escapeHtmlText(sample.coverSrc || sample.src) + '" alt="" width="794" height="1123" loading="lazy"><span class="profile-sample-tag">Exemplo</span></button>' +
-      '<p class="profile-sample-title">' + escapeHtmlText(describeSampleCardLabel(sample.title)) + "</p></li>";
-  }).join("") + "</ul></section>";
+  var sampleIndex = samples.findIndex(function (sample) { return sample.serviceSlug === service.serviceSlug; });
+  if (sampleIndex < 0) { return ""; }
+  var sample = samples[sampleIndex];
+  return '<button type="button" class="profile-sample-button service-row-sample" data-sample-index="' + sampleIndex + '" aria-label="Ampliar: ' + escapeHtmlText(sample.title) + '">' +
+    '<img src="' + escapeHtmlText(sample.coverSrc || sample.src) + '" alt="" width="794" height="1123" loading="lazy"><span class="profile-sample-tag">Exemplo</span></button>';
 }
 
-/* Card label: the title without the leading "Exemplo de ", first letter upper-case ("regularização e habite-se" -> "Regularização e habite-se"). */
 function describeSampleCardLabel(title) {
   var label = String(title).replace(/^Exemplo de /, "");
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-function openSampleDocumentSheet(sample, opener) {
+/* The opened sample: the big pictures plus, beside them (below on a phone), the service's name, price line, description and its two
+   buttons, so the person can ask for a quote or read more right from the document. options.fromDetail hides "Saiba mais" when the
+   sample was opened from that very sheet. */
+function openSampleDocumentSheet(sample, opener, business, options) {
   var overlayElement = document.createElement("div");
   overlayElement.className = "sheet-overlay";
   var altText = escapeHtmlText(sample.title) + " (exemplo ilustrativo, dados inventados)";
-  overlayElement.innerHTML = '<div class="product-sheet profile-sheet" role="dialog" aria-modal="true" aria-labelledby="sample-sheet-title">' +
+  var service = business && sample.serviceSlug ? findServiceBySlug(business, sample.serviceSlug) : null;
+  var kindLabels = business ? describeServiceRequestKind(business) : { buttonLabel: "Pedir orçamento" };
+  var infoHtml = "";
+  if (service) {
+    var price = describeServicePrice(service);
+    var hasDetail = !(options && options.fromDetail) && buildServiceSheet(business, service.serviceSlug).code === "SUCCESS_SHEET_BUILT";
+    infoHtml = '<aside class="sample-sheet-info"><p class="sample-sheet-service">' + escapeHtmlText(service.serviceName) + '</p>' +
+      '<p class="sample-sheet-price">' + escapeHtmlText(price.priceText) + '</p>' +
+      '<p class="sample-sheet-description">' + escapeHtmlText(service.serviceDescription) + '</p>' +
+      '<div class="sample-sheet-actions"><button type="button" class="primary-button" id="sample-sheet-request" style="margin:0">' + escapeHtmlText(kindLabels.buttonLabel) + '</button>' +
+      (hasDetail ? '<button type="button" class="ghost-button" id="sample-sheet-more">Saiba mais</button>' : "") + '</div></aside>';
+  }
+  overlayElement.innerHTML = '<div class="product-sheet profile-sheet sample-sheet" role="dialog" aria-modal="true" aria-labelledby="sample-sheet-title">' +
     '<div class="sheet-head"><h2 class="sheet-title" id="sample-sheet-title" tabindex="-1">' + escapeHtmlText(sample.title) + '</h2><button type="button" class="sheet-close-button" id="sample-sheet-close" aria-label="Fechar">✕</button></div>' +
-    '<p class="muted-text">' + escapeHtmlText(sample.caption) + "</p>" +
+    '<div class="sample-sheet-layout">' + infoHtml + '<div class="sample-sheet-pictures"><p class="muted-text">' + escapeHtmlText(sample.caption) + "</p>" +
     (sample.coverSrc ? '<h3>Capa</h3><img class="profile-sample-large" src="' + escapeHtmlText(sample.coverSrc) + '" alt="Capa: ' + altText + '" width="794" height="1123">' : "") +
-    '<h3>Página de exemplo</h3><img class="profile-sample-large" src="' + escapeHtmlText(sample.src) + '" alt="Página: ' + altText + '" width="794" height="1123"></div>';
+    '<h3>Página de exemplo</h3><img class="profile-sample-large" src="' + escapeHtmlText(sample.src) + '" alt="Página: ' + altText + '" width="794" height="1123"></div></div></div>';
   wireSimpleSheet(overlayElement, "#sample-sheet-close", opener);
+  var closeButton = overlayElement.querySelector("#sample-sheet-close");
+  var requestButton = overlayElement.querySelector("#sample-sheet-request");
+  if (requestButton) { requestButton.addEventListener("click", function () { closeButton.click(); openServiceRequestSheet(business, service, opener); }); }
+  var moreButton = overlayElement.querySelector("#sample-sheet-more");
+  if (moreButton) { moreButton.addEventListener("click", function () { closeButton.click(); openServiceDetailSheet(business, service, opener); }); }
   overlayElement.querySelector("#sample-sheet-title").focus();
 }
 
@@ -127,7 +143,7 @@ function openServiceDetailSheet(business, service, opener) {
   var closeSheet = wireSimpleSheet(overlayElement, "#profile-sheet-close", opener);
   overlayElement.querySelector("#profile-sheet-request").addEventListener("click", function () { closeSheet(); openServiceRequestSheet(business, service, opener); });
   var sampleButton = overlayElement.querySelector("#profile-sheet-sample");
-  if (sampleButton) { sampleButton.addEventListener("click", function () { openSampleDocumentSheet(sampleForService, sampleButton); }); }
+  if (sampleButton) { sampleButton.addEventListener("click", function () { openSampleDocumentSheet(sampleForService, sampleButton, business, { fromDetail: true }); }); }
   overlayElement.querySelector("#profile-sheet-title").focus();
 }
 
@@ -191,7 +207,7 @@ function wireStoreProfile(screenRootElement, business) {
   });
   var samples = listProfileSampleDocuments(business);
   screenRootElement.querySelectorAll("[data-sample-index]").forEach(function (sampleButton) {
-    sampleButton.addEventListener("click", function () { openSampleDocumentSheet(samples[Number(sampleButton.getAttribute("data-sample-index"))], sampleButton); });
+    sampleButton.addEventListener("click", function () { openSampleDocumentSheet(samples[Number(sampleButton.getAttribute("data-sample-index"))], sampleButton, business); });
   });
   wireProfileWizard(screenRootElement, business);
   wireProfileReminder(screenRootElement, business);
