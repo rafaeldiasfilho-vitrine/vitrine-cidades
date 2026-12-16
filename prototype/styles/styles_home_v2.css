@@ -1,18 +1,15 @@
 /* Home "versão mais top" (design canvas, 16/12, test branch): petrol blue brand only on the home. Loaded after the neutral look. */
-.hv-home { --hv-brand: #0F5C6E; --hv-on-brand: #FFFFFF; --hv-soft: #E0EEF1; --hv-mode-bg: #E4E4DF; display: flex; flex-direction: column; min-height: 100%; }
+.hv-home { --hv-brand: #0F5C6E; --hv-on-brand: #FFFFFF; --hv-soft: #E0EEF1; display: flex; flex-direction: column; min-height: 100%; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .hv-home { --hv-brand: #5EB8CC; --hv-on-brand: #0F0F0F; --hv-soft: #12343C; --hv-mode-bg: #2A2A2A; }
+  :root:not([data-theme="light"]) .hv-home { --hv-brand: #5EB8CC; --hv-on-brand: #0F0F0F; --hv-soft: #12343C; }
 }
-:root[data-theme="dark"] .hv-home { --hv-brand: #5EB8CC; --hv-on-brand: #0F0F0F; --hv-soft: #12343C; --hv-mode-bg: #2A2A2A; }
+:root[data-theme="dark"] .hv-home { --hv-brand: #5EB8CC; --hv-on-brand: #0F0F0F; --hv-soft: #12343C; }
 
 .hv-head { padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 12px; background: var(--paper); }
 .hv-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .hv-head .city-selector-button { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid var(--hv-brand); background: var(--card); color: var(--hv-brand); font-weight: 700; font-size: 15px; }
 .hv-head .home-city-name { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: var(--ink); text-transform: none; }
-.hv-mode-line { margin: 2px 0 0; font-size: 14px; color: var(--ink-soft); }
-.hv-mode { display: flex; padding: 2px; border-radius: 24px; background: var(--hv-mode-bg); }
-.hv-mode-button { min-height: 44px; padding: 0 14px; border-radius: 22px; border: none; background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
-.hv-mode-button[aria-pressed="true"] { background: var(--hv-brand); color: var(--hv-on-brand); font-weight: 700; }
+.hv-subtitle { margin: 2px 0 0; font-size: 14px; color: var(--ink-soft); }
 .hv-search { display: flex; flex-direction: column; gap: 6px; }
 .hv-search label { font-size: 13px; font-weight: 600; }
 .hv-search-field { position: relative; display: block; }
@@ -30,13 +27,18 @@
 .hv-rail { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
 .hv-rail::-webkit-scrollbar { display: none; }
 
-.hv-duty { margin: 0 16px; padding: 10px 10px 10px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); display: flex; align-items: center; gap: 12px; }
-.hv-duty-icon { width: 36px; height: 36px; border-radius: 18px; background: #FBE9E7; color: #B3261E; display: flex; align-items: center; justify-content: center; flex: none; }
+.hv-duty { margin: 0 16px; padding: 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; align-items: stretch; gap: 8px; text-align: left; }
+.hv-duty-top { display: flex; align-items: center; gap: 12px; }
+.hv-duty-icon { width: 40px; height: 40px; border-radius: 20px; background: #FBE9E7; color: #D32F2F; display: flex; align-items: center; justify-content: center; flex: none; }
+.hv-duty-icon svg { fill: #D32F2F; stroke: none; }
 .hv-duty .duty-banner-link { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; color: var(--ink); text-decoration: none; }
-.hv-duty .duty-banner-name { font-size: 14px; font-weight: 700; }
-.hv-duty .duty-banner-label { font-size: 13px; color: var(--ink-soft); font-weight: 400; text-transform: none; letter-spacing: 0; }
-
-.hv-outline-button, .hv-duty .call-button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--hv-brand); background: var(--card); color: var(--hv-brand); font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; flex: none; box-shadow: none; }
+.hv-duty .duty-banner-label { font-size: 13px; color: #B3261E; font-weight: 700; text-transform: none; letter-spacing: 0; }
+.hv-duty .duty-banner-name { font-size: 16px; font-weight: 800; }
+.hv-duty-line { margin: 0; display: flex; justify-content: flex-start; align-items: flex-start; gap: 8px; font-size: 14px; color: var(--ink); }
+.hv-duty-line svg { flex: none; margin-top: 2px; color: var(--ink-soft); }
+.hv-duty-actions { display: flex; gap: 8px; margin-top: 4px; width: 100%; }
+.hv-duty-actions > * { flex: 1; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.hv-outline-button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--hv-brand); background: var(--card); color: var(--hv-brand); font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; flex: none; box-shadow: none; }
 .hv-solid-button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: none; background: var(--hv-brand); color: var(--hv-on-brand); font: inherit; font-size: 14px; font-weight: 700; flex: none; cursor: pointer; }
 .hv-link-button { min-height: 44px; border: none; background: none; color: var(--hv-brand); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; padding: 0 4px; }
 
@@ -49,7 +51,10 @@
 .hv-cat { flex: none; width: 76px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--ink); text-decoration: none; text-align: center; }
 .hv-cat-circle { width: 56px; height: 56px; box-sizing: border-box; border-radius: 28px; display: flex; align-items: center; justify-content: center; background: var(--card); color: var(--hv-brand); border: 1px solid var(--line); }
 .hv-cat svg { stroke-width: 1.8; }
-.hv-cat:hover .hv-cat-circle, .hv-cat:focus-visible .hv-cat-circle { background: var(--hv-brand); color: var(--hv-on-brand); border-color: transparent; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hv-duty-icon { background: #3A1C1A; } :root:not([data-theme="light"]) .hv-duty .duty-banner-label { color: #FF8A80; } }
+:root[data-theme="dark"] .hv-duty-icon { background: #3A1C1A; }
+:root[data-theme="dark"] .hv-duty .duty-banner-label { color: #FF8A80; }
+.hv-cat:hover .hv-cat-circle, .hv-cat:focus-visible .hv-cat-circle { border: 2px solid var(--hv-brand); }
 .hv-cat-name { font-size: 12px; font-weight: 500; line-height: 1.25; }
 
 .hv-offer-rail { gap: 12px; scroll-snap-type: x mandatory; scroll-padding: 0 16px; }
