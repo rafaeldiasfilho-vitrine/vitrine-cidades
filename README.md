@@ -4,7 +4,7 @@ Vitrine dos comércios de cidades pequenas em um só lugar: lanchonetes, comida 
 
 Este repositório tem o **protótipo clicável** usado para validar a ideia com comerciantes. Ainda não é o produto.
 
-**Abrir o protótipo:** https://rafaeldiasfilho.github.io/vitrine-cidades/
+**Abrir o protótipo:** https://rafaeldiasfilho-vitrine.github.io/vitrine-cidades/
 
 > Todos os comércios, preços e telefones são **fictícios**.
 

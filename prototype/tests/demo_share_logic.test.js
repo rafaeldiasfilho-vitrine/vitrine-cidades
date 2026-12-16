@@ -54,8 +54,8 @@ test("masked demo number shows only DDD and the last four digits", () => {
 test("bug handout QR pointed to a local address: local and private hosts fall back to the public demo", () => {
   const { chooseHandoutAppUrl } = require("../src/demo_share_logic.js");
   const publicUrl = "https://exemplo.test/app/";
-  assert.equal(chooseHandoutAppUrl({ protocol: "https:", hostname: "rafaeldiasfilho.github.io", origin: "https://rafaeldiasfilho.github.io", pathname: "/vitrine-cidades/prototype/" }, publicUrl),
-    "https://rafaeldiasfilho.github.io/vitrine-cidades/prototype/");
+  assert.equal(chooseHandoutAppUrl({ protocol: "https:", hostname: "rafaeldiasfilho-vitrine.github.io", origin: "https://rafaeldiasfilho-vitrine.github.io", pathname: "/vitrine-cidades/prototype/" }, publicUrl),
+    "https://rafaeldiasfilho-vitrine.github.io/vitrine-cidades/prototype/");
   [["http:", "127.0.0.1"], ["http:", "localhost"], ["http:", "192.168.0.10"], ["http:", "10.0.0.5"], ["http:", "172.20.1.1"], ["file:", ""]].forEach(([protocol, hostname]) => {
     assert.equal(chooseHandoutAppUrl({ protocol, hostname, origin: protocol + "//" + hostname, pathname: "/" }, publicUrl), publicUrl, hostname || protocol);
   });

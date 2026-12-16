@@ -25,7 +25,7 @@ test("a short link becomes a square matrix with finder, timing and dark-module p
 test("version grows with the text, and too long or empty text is rejected", () => {
   assert.equal(encodeQrCodeMatrix("a".repeat(14)).version, 1);
   assert.equal(encodeQrCodeMatrix("a".repeat(15)).version, 2);
-  assert.equal(encodeQrCodeMatrix("https://rafaeldiasfilho.github.io/vitrine-cidades/").version, 4);
+  assert.equal(encodeQrCodeMatrix("https://rafaeldiasfilho-vitrine.github.io/vitrine-cidades/").version, 4);
   assert.equal(encodeQrCodeMatrix("").code, "ERROR_EMPTY_TEXT");
   assert.equal(encodeQrCodeMatrix("a".repeat(300)).code, "ERROR_TEXT_TOO_LONG");
   assert.equal(encodeQrCodeMatrix(null).code, "ERROR_EMPTY_TEXT");
@@ -43,7 +43,7 @@ test("SVG has a quiet zone, one path of dark modules and an accessible label", (
 
 test("read-back: the format bits and the data codewords can be read out of the matrix again", () => {
   const codewordApi = require("../src/qr_code_logic.js");
-  const sampleText = "https://rafaeldiasfilho.github.io/vitrine-cidades/";
+  const sampleText = "https://rafaeldiasfilho-vitrine.github.io/vitrine-cidades/";
   const qrResult = encodeQrCodeMatrix(sampleText);
   const { size, modules, mask, version } = qrResult;
   let formatRead = 0;
@@ -86,7 +86,7 @@ function readCodewordsBack(qrResult) {
 
 test("read-back of placed codewords matches the encoded codewords (versions 1, 4 and 7)", () => {
   const codewordApi = require("../src/qr_code_logic.js");
-  ["abc", "https://rafaeldiasfilho.github.io/vitrine-cidades/", "x".repeat(110)].forEach((sampleText) => {
+  ["abc", "https://rafaeldiasfilho-vitrine.github.io/vitrine-cidades/", "x".repeat(110)].forEach((sampleText) => {
     const qrResult = encodeQrCodeMatrix(sampleText);
     const expected = codewordApi.addErrorCorrectionAndInterleave(
       codewordApi.buildDataCodewords(codewordApi.encodeTextAsUtf8Bytes(sampleText), qrResult.version), qrResult.version);
