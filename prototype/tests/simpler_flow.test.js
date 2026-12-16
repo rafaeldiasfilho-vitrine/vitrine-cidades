@@ -76,9 +76,11 @@ test("'Destaques da casa' replaces the wooden shelf: at most 3 plain cards, no p
 
 test("home: search on top, one list of shops open now, plantão in one line, one way in for shop owners", () => {
   const home = read("src/screen_home.js");
-  assert.match(home, /<a class="home-search-link" href="#\/buscar">/);
+  /* 16/12 "versão mais top": the search is a labelled field on the home that opens #/buscar/<termo>. */
+  assert.match(home, /<label for="hv-search-input">Buscar<\/label>/);
+  assert.match(home, /"#\/buscar\/" \+ encodeURIComponent\(trimmedQuery\)/);
   assert.doesNotMatch(home, /Destaques da cidade|open-now-rail|attachClotheslineSway|buildCityMomentsHtml\(|buildCityPicksHtml\(/);
-  assert.match(home, /'<h2 class="section-heading">Abertos agora<\/h2>' \+ buildStorefrontStreetHtml\(openBusinesses\)/);
+  assert.equal((home.match(/id="hv-open-title">Abertos agora</g) || []).length, 1, "one list of open shops");
   assert.match(home, /getBusinessOpenStatusNow\(business\)\.isOpenNow/, "duty pharmacies still count as open at night");
   assert.equal((home.match(/class="ghost-button/g) || []).length, 1, "five merchant buttons became one");
   assert.doesNotMatch(home.slice(home.indexOf("function buildDutyBannerHtml"), home.indexOf("function buildCategoryGridHtml")), /escala atualizada|toque para ver a semana/);
