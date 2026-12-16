@@ -79,10 +79,26 @@
 .hv-bag-count { min-width: 24px; height: 24px; border-radius: 12px; background: var(--hv-on-brand); color: var(--hv-brand); font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
 
 @media (min-width: 960px) {
-  .hv-head { padding: 32px 0 8px; }
+  /* Computer (Gustavo 16/12, "muito esticado"): one centred column, nothing stretched across the whole screen. */
+  .hv-home { width: 100%; max-width: 960px; margin: 0 auto; }
+  .hv-head { padding: 32px 0 8px; align-items: center; text-align: center; }
+  .hv-head-row { justify-content: center; }
   .hv-head .home-city-name { font-size: 48px; }
   .hv-search, .hv-bag-bar { display: none; } /* the top bar has the search field and the bag on a computer */
+  .hv-home .home-content { gap: 32px; }
   .hv-duty, .hv-reorder { margin: 0; }
+  .hv-duty { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) auto; grid-template-areas: "top line1 actions" "top line2 actions"; align-items: center; column-gap: 24px; row-gap: 4px; padding: 16px 20px; }
+  .hv-duty-top { grid-area: top; }
+  .hv-duty-line:nth-of-type(1) { grid-area: line1; }
+  .hv-duty-line:nth-of-type(2) { grid-area: line2; }
+  .hv-duty-actions { grid-area: actions; width: auto; margin: 0; }
+  .hv-duty-actions > * { flex: none; }
   .hv-rail, .hv-pad, .hv-section > .section-heading { padding-left: 0; padding-right: 0; }
-  .hv-store-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .hv-cat-rail, .hv-offer-rail { justify-content: center; flex-wrap: wrap; overflow: visible; gap: 16px; }
+  .hv-cat { width: 88px; }
+  .hv-section > .section-heading, .hv-section-head { justify-content: center; text-align: center; }
+  .hv-store-list { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 16px; }
+  .hv-store { width: calc((100% - 32px) / 3); box-sizing: border-box; }
+  .hv-home .home-merchant-entry { margin-left: auto; margin-right: auto; text-align: center; }
+  .hv-home .home-resident-links { text-align: center; }
 }
