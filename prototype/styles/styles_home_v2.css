@@ -58,7 +58,7 @@
 .hv-cat-name { font-size: 12px; font-weight: 500; line-height: 1.25; }
 
 .hv-offer-rail { gap: 12px; scroll-snap-type: x mandatory; scroll-padding: 0 16px; }
-.hv-offer { flex: none; width: 236px; scroll-snap-align: start; border-radius: 16px; background: var(--card); border: 1px solid var(--line); overflow: hidden; display: flex; flex-direction: column; }
+.hv-offer { flex: none; width: 264px; scroll-snap-align: start; border-radius: 16px; background: var(--card); border: 1px solid var(--line); overflow: hidden; display: flex; flex-direction: column; }
 .hv-offer-cover { height: 96px; position: relative; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: var(--ink); }
 .hv-offer-tag { position: absolute; top: 10px; left: 10px; padding: 3px 8px; border-radius: 6px; background: #111111; color: #FFFFFF; font-size: 12px; font-weight: 700; }
 .hv-offer-body { padding: 12px; gap: 8px; }
@@ -74,9 +74,9 @@
 .hv-store-name { font-size: 15px; font-weight: 700; }
 .hv-store-meta { font-size: 13px; color: var(--ink-soft); }
 
-.hv-bag-bar { position: sticky; bottom: calc(var(--nav-height, 80px) + 8px); margin: 0 16px 12px; min-height: 56px; box-sizing: border-box; border-radius: 14px; background: var(--hv-brand); color: var(--hv-on-brand); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 16px; font-weight: 700; text-decoration: none; z-index: 5; }
-.hv-bag-left { display: flex; align-items: center; gap: 10px; }
-.hv-bag-count { min-width: 24px; height: 24px; border-radius: 12px; background: var(--hv-on-brand); color: var(--hv-brand); font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+/* Resident links wrap as whole words, with no "·" left hanging at the end of a line. */
+.hv-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
 
 @media (min-width: 960px) {
   /* Computer (Gustavo 16/12, "muito esticado"): one centred column, nothing stretched across the whole screen. */
@@ -84,7 +84,7 @@
   .hv-head { padding: 32px 0 8px; align-items: center; text-align: center; }
   .hv-head-row { justify-content: center; }
   .hv-head .home-city-name { font-size: 48px; }
-  .hv-search, .hv-bag-bar { display: none; } /* the top bar has the search field and the bag on a computer */
+  .hv-search { display: none; } /* the top bar has the search field on a computer */
   .hv-home .home-content { gap: 32px; }
   .hv-duty, .hv-reorder { margin: 0; }
   .hv-duty { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) auto; grid-template-areas: "top line1 actions" "top line2 actions"; align-items: center; column-gap: 24px; row-gap: 4px; padding: 16px 20px; }
@@ -100,5 +100,5 @@
   .hv-store-list { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 16px; }
   .hv-store { width: calc((100% - 32px) / 3); box-sizing: border-box; }
   .hv-home .home-merchant-entry { margin-left: auto; margin-right: auto; text-align: center; }
-  .hv-home .home-resident-links { text-align: center; }
+  .hv-home .home-resident-links { justify-content: center; }
 }

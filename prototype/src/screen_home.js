@@ -1,6 +1,6 @@
 "use strict";
 /* Home, "versão mais top" of the design canvas (16/12, test branch only): search on top, plantão card with address and phone,
-   "Pedir de novo", categories with icons on a rail, offers of the day, open shops as whole links and the bag above the menu. */
+   "Pedir de novo", categories with icons on a rail, offers of the day and open shops as whole links. */
 
 var HOME_OPEN_LIST_LIMIT = 4;
 
@@ -104,9 +104,9 @@ function renderHomeScreen(screenRootElement) {
     '<div class="home-content">' +
     buildDutyBannerHtml() + buildHomeReorderHtml() + buildCategoryGridHtml() + buildHomeOffersHtml() + buildOpenNowListHtml() +
     buildSuggestStoreLinkHtml("Não encontrou? Sugira um estabelecimento") +
-    '<p class="home-session-links home-resident-links"><a href="#/minhas-lojas">Minhas lojas</a> · <a href="#/meus-pedidos">Meus pedidos</a> · <a href="#/privacidade">Privacidade e meus dados</a> · <a href="#/ajuda">Como funciona</a></p>' +
+    '<p class="home-session-links home-resident-links hv-links"><a href="#/minhas-lojas">Minhas lojas</a><a href="#/meus-pedidos">Meus pedidos</a><a href="#/privacidade">Privacidade e meus dados</a><a href="#/ajuda">Como funciona</a></p>' +
     buildHomeMerchantEntryHtml() +
-    '<div class="demo-footer-note">Demonstração com comércios, preços e telefones fictícios.</div></div>' + buildHomeBagBarHtml() + "</div>";
+    '<div class="demo-footer-note">Demonstração com comércios, preços e telefones fictícios.</div></div>' + "</div>";
   wireHomeScreen(screenRootElement);
 }
 

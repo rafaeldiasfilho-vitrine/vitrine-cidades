@@ -1,5 +1,6 @@
 "use strict";
-/* Home pieces of the "versão mais top" (16/12): "Pedir de novo", offers of the day (what was left over today) and the bag bar. */
+/* Home pieces of the "versão mais top" (16/12): "Pedir de novo" and offers of the day (what was left over today).
+   The bag bar is the app-wide "Ver sacola" bar (refreshCartBar), not a second one here. */
 
 /* Last finished app order whose items are still on today's menu: one tap puts them back in the bag (spec 7.5, never sends). */
 function findHomeReorderCandidate() {
@@ -48,12 +49,4 @@ function buildHomeOffersHtml() {
         '<span class="hv-store-meta">' + offer.quantityLeft + (offer.quantityLeft === 1 ? " sacola" : " sacolas") + " · até as " + escapeHtmlText(offerRow.offerResult.pickupUntilLabel) + "</span></span>" +
         '<a class="hv-outline-button" href="#/loja/' + escapeHtmlText(offerRow.business.businessSlug) + '" aria-label="Ver ' + escapeHtmlText(offer.contentText) + " na loja " + escapeHtmlText(offerRow.business.businessName) + '">Ver loja</a></span></span></article>';
     }).join("") + "</div></section>";
-}
-
-/* Bag with count and total right above the menu, only when something is in it. */
-function buildHomeBagBarHtml() {
-  var itemsCount = countCartItems(CURRENT_CART_STATE);
-  if (itemsCount === 0) { return ""; }
-  return '<a class="hv-bag-bar" href="#/carrinho"><span class="hv-bag-left"><span class="hv-bag-count">' + itemsCount + "</span>Ver sacola</span>" +
-    "<span>" + formatPriceCentsAsBRL(calculateCartSubtotalCents(CURRENT_CART_STATE)) + "</span></a>";
 }
