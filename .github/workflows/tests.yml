@@ -2,8 +2,12 @@ name: Testes
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
+
+# Token do CI só lê o código (o workflow não escreve nada no repositório).
+permissions:
+  contents: read
 
 jobs:
   unit:
