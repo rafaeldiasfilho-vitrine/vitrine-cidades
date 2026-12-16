@@ -215,3 +215,12 @@ test("regressão: as dobras (Não sabe o que precisa?, Dúvidas...) seguem o tem
   const rule = css.split("\n").find((line) => line.startsWith(".profile-fold {"));
   assert.match(rule, /background:\s*var\(--card\)/);
 });
+
+/* Captura do Rafael (16/12): no celular, em modo escuro, miniatura + texto + botão lado a lado deixavam o título cortado. */
+test("regressão: a linha do serviço com exemplo empilha sempre (capa, nome, descrição, botões), sem depender da largura da tela", () => {
+  const css = fs.readFileSync(path.join(__dirname, "..", "styles/styles_store_profile.css"), "utf8");
+  const rule = css.split("\n").find((line) => line.startsWith(".service-row-has-sample {"));
+  assert.match(rule, /flex-direction:\s*column/);
+  assert.match(css, /\.service-row-has-sample \.service-request-button \{ width: 100%; \}/);
+  assert.doesNotMatch(css, /@media \(max-width: 600px\)[^}]*service-row-has-sample/);
+});
