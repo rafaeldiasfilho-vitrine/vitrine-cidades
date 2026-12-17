@@ -20,7 +20,9 @@ test("revisor visita as telas fixas, cada categoria e cada loja com o painel do 
 });
 
 test("revisor roda no celular e no computador, nos dois temas, e só toca nos temas claros", () => {
-  const variantIds = patrolLogic.PATROL_VARIANTS.map((variant) => variant.variantId);
+  /* Notebook e tablet só rodam quando pedidos com --so (comparação antes/depois da web responsiva). */
+  const variantIds = patrolLogic.PATROL_VARIANTS.filter((variant) => !variant.onlyWhenAsked).map((variant) => variant.variantId);
+  assert.deepStrictEqual(patrolLogic.PATROL_VARIANTS.filter((variant) => variant.onlyWhenAsked).map((variant) => variant.viewport.width), [1024, 768]);
   assert.deepStrictEqual(variantIds, ["celular-claro", "celular-escuro", "computador-claro", "computador-escuro"]);
   assert.ok(patrolLogic.PATROL_VARIANTS.find((variant) => variant.variantId === "computador-claro").viewport.width >= 960);
   assert.deepStrictEqual(patrolLogic.PATROL_VARIANTS.filter((variant) => variant.clickEverything).map((variant) => variant.colorScheme), ["light", "light"]);
