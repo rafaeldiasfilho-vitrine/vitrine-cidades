@@ -13,6 +13,11 @@ Atualizado em 2026-12-04 (pacotes 1 a 6, correção do iPhone e pacote 7 de melh
 - PWA: `prototype/manifest.webmanifest` (nome igual ao `siteName` do `link_preview_config.json`, conferido por teste) e `prototype/sw.js` (rede primeiro, cópia só sem sinal; registra só em https).
 - Prévia do link (Open Graph/Twitter, ícones): o bloco entre `<!-- link-preview:start -->` e `<!-- link-preview:end -->` dos dois `index.html` é gerado por `prototype/tools/link_preview_sync.js` a partir de `prototype/link_preview_config.json`; nunca editar à mão. `tests/link_preview_logic.test.js` falha se o bloco e o config divergirem.
 
+## 1b. Regra web primeiro (Rafael, 17/12)
+- O Vitrine é uma página web responsiva: o computador é a base, o celular é uma adaptação feita depois. CSS novo nasce no layout web (sem media query) e só o que muda no celular entra em `@media (max-width: 959px)`; não escrever mais "celular por padrão e computador em `min-width: 960px`".
+- O CSS antigo ainda está no modelo invertido (celular na base, computador em `@media (min-width: 960px)`, 245 regras em 14 arquivos). A virada é feita tela por tela, não por script: um teste automático de inversão (38 pares exatos) já mudou o resultado em 768 e 1440 px.
+- Rede de segurança: `node tools/screen_patrol.js --so <variante> --sem-toques` agora também tira capturas de `notebook-claro` (1024) e `tablet-claro` (768); `python3 tools/compare_captures.py antes depois` aponta qualquer pixel que mudou. Toda virada de tela deve deixar o computador e o celular idênticos nessas capturas, ou explicar a diferença.
+
 ## 2. Contratos e assinaturas disponíveis
 Os contratos de dados (Comércio, Product, Farmácia, Rodízio, Carrinho) e as rotas por hash estão em `TECH_SPEC.md`. As funções de lógica devolvem `{ code: "SUCCESS_…" | "ERROR_…", … }` e recebem a data por parâmetro, nunca usam um `Date` interno.
 - `business_hours_logic.js`: `buildTodayHoursLabel(weeklyHours, referenceDate)`, `checkBusinessAcceptsOrderNow(weeklyHours, referenceDate)` (`ERROR_BUSINESS_CLOSED` com `nextOpeningLabel`), `getBusinessOpenStatus(weeklyHours, referenceDate)`, `buildNextOpeningLabel(weeklyHours, referenceDate)`, `findActiveTurnForMinute(weeklyHours, jsDayIndex, minuteOfDay)`, `parseClockTimeToMinutes(clockTimeText)`, `isTurnCrossingMidnight(turnPair)`

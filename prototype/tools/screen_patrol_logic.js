@@ -98,7 +98,10 @@ var PATROL_VARIANTS = [
   { variantId: "celular-claro", label: "Celular, claro", device: "iPhone 13", colorScheme: "light", clickEverything: true },
   { variantId: "celular-escuro", label: "Celular, escuro", device: "iPhone 13", colorScheme: "dark", clickEverything: false },
   { variantId: "computador-claro", label: "Computador, claro", viewport: { width: 1440, height: 900 }, colorScheme: "light", clickEverything: true },
-  { variantId: "computador-escuro", label: "Computador, escuro", viewport: { width: 1440, height: 900 }, colorScheme: "dark", clickEverything: false }
+  { variantId: "computador-escuro", label: "Computador, escuro", viewport: { width: 1440, height: 900 }, colorScheme: "dark", clickEverything: false },
+  /* Larguras do meio, só para a comparação antes/depois da web responsiva (pedir com --so; fora da rodada padrão). */
+  { variantId: "notebook-claro", label: "Notebook 1024, claro", viewport: { width: 1024, height: 768 }, colorScheme: "light", clickEverything: false, onlyWhenAsked: true },
+  { variantId: "tablet-claro", label: "Tablet 768, claro", viewport: { width: 768, height: 1024 }, colorScheme: "light", clickEverything: false, onlyWhenAsked: true }
 ];
 
 /* O mesmo botão aparece em várias telas (barra de baixo, voltar…): tocar uma vez por aparelho basta. */

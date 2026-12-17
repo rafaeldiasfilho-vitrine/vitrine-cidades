@@ -412,7 +412,7 @@ async function patrolVariant(browser, variant, scenarios, allFindings, runStats)
   await probeContext.close();
 
   const scenarios = patrolLogic.buildPatrolScenarios(demoData);
-  const variants = patrolLogic.PATROL_VARIANTS.filter((variant) => !onlyVariantId || variant.variantId === onlyVariantId);
+  const variants = patrolLogic.PATROL_VARIANTS.filter((variant) => onlyVariantId ? variant.variantId === onlyVariantId : !variant.onlyWhenAsked);
   const allFindings = [];
   const runStats = { clickCount: 0, screenshotCount: 0 };
   await Promise.all(variants.map((variant) => patrolVariant(browser, variant, scenarios, allFindings, runStats)));
