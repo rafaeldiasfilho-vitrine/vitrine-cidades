@@ -20,9 +20,9 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
   await page.clock.install({ time: new Date("2026-12-02T20:00:00-03:00") }); /* quarta, 20h: a lanchonete está aberta */
 
   await page.goto(indexUrl);
-  await page.waitForSelector(".storefront");
+  await page.waitForSelector(".hc-open-item");
   check("o navegador está no horário de Brasília (quarta, 20h)", await page.evaluate(() => new Date().getHours() === 20 && new Date().getDay() === 3));
-  check("início mostra as lojas", await page.locator(".storefront").count() > 2);
+  check("início mostra as lojas", await page.locator(".hc-open-item").count() > 2);
   check("no celular a página rola, não uma caixa", await page.evaluate(() => document.documentElement.scrollHeight > innerHeight &&
     getComputedStyle(document.querySelector(".phone-screen")).overflowY === "visible"));
 

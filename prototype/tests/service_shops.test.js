@@ -81,10 +81,10 @@ test("loja fechada: o aviso fala em pedir horário, não em montar pedido; farm�
 test("seletor de cidade: começa em Ibirá, a cidade atual está na lista, e o início mostra o botão", () => {
   assert.equal(DEMO_CITY_OPTIONS[0].cityName, "Ibirá");
   assert.ok(DEMO_CITY_OPTIONS.some((option) => option.citySlug === DEMO_CITY.citySlug && option.isAvailable === true));
-  assert.match(readProjectFile("src/screen_home.js"), /buildCitySelectorButtonHtml\(\)/);
+  assert.match(readProjectFile("src/screen_home_hero.js"), /buildCitySelectorButtonHtml\(\)/);
   assert.match(readProjectFile("src/screen_home.js"), /wireCitySelector\(screenRootElement\)/);
   const index = readProjectFile("index.html");
   ["data/demo_service_businesses_data", "src/service_request_logic", "src/screen_service_page", "src/screen_city_selector"].forEach((name) => assert.ok(index.includes(name + ".js"), name));
   assert.ok(index.indexOf("src/service_request_logic.js") < index.indexOf("src/screen_service_page.js"));
-  assert.ok(index.indexOf("src/screen_city_selector.js") < index.indexOf("src/screen_home.js"));
+  assert.ok(index.indexOf("src/screen_city_selector.js") < index.indexOf("src/screen_home_hero.js"));
 });
