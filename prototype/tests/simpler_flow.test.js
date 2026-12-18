@@ -29,8 +29,8 @@ test("the bar is in the page, refreshed with the cart badge, under the nav and a
   assert.match(read("src/app_router.js"), /refreshDesktopCartPanel\(\); \}\n  refreshCartBar\(\);/);
   const css = read("styles/styles_screens.css");
   assert.match(css, /\.cart-bar \{ position: fixed;[^}]*z-index: 29;/);
-  assert.match(css, /\.bottom-navigation \{ position: sticky; z-index: 30; \}/);
-  assert.match(css, /body\.has-cart-bar #screen-root \{ padding-bottom: 72px; \}/, "the bar never hides the last product");
+  assert.match(css, /\.bottom-navigation \{ position: sticky; z-index: 40; \}\n@media \(max-width: 959px\) \{ \.bottom-navigation \{ z-index: 30; \} \}/);
+  assert.match(css, /@media \(max-width: 959px\) \{ \.cart-bar \{ display: flex; \} body\.has-cart-bar #screen-root \{ padding-bottom: 72px; \} \}/, "on a phone the bar never hides the last product");
   assert.match(read("src/screen_business_page.js"), /if \(addedToastText\) \{ showToastMessage\(addedToastText\); \} else \{ popCartBar\(\); \}/);
 });
 
