@@ -1,18 +1,19 @@
 "use strict";
 /* On-duty pharmacy read from a confirmed roster with a named source. Pure functions. */
 
+var dutyClockApi = (typeof module !== "undefined" && module.exports) ? require("./city_clock_logic.js") : { getCityDateAtNoon: getCityDateAtNoon };
+
 var MILLISECONDS_PER_DAY = 86400000;
 
 function parseIsoDateAtNoon(isoDateText) {
-  if (typeof isoDateText !== "string") { return null; }
+  if (typeof isoDateText !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(isoDateText)) { return null; }
   var dateParts = isoDateText.split("-");
-  if (dateParts.length !== 3) { return null; }
   var yearValue = Number(dateParts[0]);
   var monthValue = Number(dateParts[1]);
   var dayValue = Number(dateParts[2]);
-  if (!Number.isInteger(yearValue) || !Number.isInteger(monthValue) || !Number.isInteger(dayValue)) { return null; }
   var parsedDate = new Date(yearValue, monthValue - 1, dayValue, 12, 0, 0);
-  if (Number.isNaN(parsedDate.getTime())) { return null; }
+  /* A day that does not exist (30 de fevereiro) rolls over into the next month: refuse it instead of moving the date. */
+  if (parsedDate.getFullYear() !== yearValue || parsedDate.getMonth() !== monthValue - 1 || parsedDate.getDate() !== dayValue) { return null; }
   return parsedDate;
 }
 
@@ -59,18 +60,25 @@ function checkDutyRosterIsUsable(dutyRoster, referenceDate) {
       typeof dutyRoster.responsibleName !== "string" || dutyRoster.responsibleName.trim() === "") { return "ERROR_ROSTER_WITHOUT_SOURCE"; }
   var updatedDate = parseIsoDateAtNoon(dutyRoster.updatedAtIso);
   if (!updatedDate) { return "ERROR_ROSTER_WITHOUT_UPDATE_DATE"; }
-  if (countDaysBetweenDates(updatedDate, referenceDate) > DUTY_ROSTER_MAX_AGE_DAYS) { return "ERROR_ROSTER_TOO_OLD"; }
+  var cityToday = dutyClockApi.getCityDateAtNoon(referenceDate);
+  if (!cityToday) { return "ERROR_INVALID_REFERENCE_DATE"; }
+  if (countDaysBetweenDates(updatedDate, cityToday) > DUTY_ROSTER_MAX_AGE_DAYS) { return "ERROR_ROSTER_TOO_OLD"; }
   return "";
 }
 
 function findPharmacyOnDutyForDate(dutyRoster, referenceDate) {
   var unusableCode = checkDutyRosterIsUsable(dutyRoster, referenceDate);
   if (unusableCode !== "") { return { code: unusableCode }; }
-  var referenceDay = normalizeDateToNoon(referenceDate).getTime();
-  var coveringEntry = readRosterEntries(dutyRoster).find(function (entry) {
+  var referenceDay = dutyClockApi.getCityDateAtNoon(referenceDate).getTime();
+  var coveringEntries = readRosterEntries(dutyRoster).filter(function (entry) {
     return entry.periodStartDate.getTime() <= referenceDay && referenceDay <= entry.periodEndDate.getTime();
   });
-  if (!coveringEntry) { return { code: "ERROR_NO_DUTY_FOR_DATE" }; }
+  if (coveringEntries.length === 0) { return { code: "ERROR_NO_DUTY_FOR_DATE" }; }
+  /* Two different pharmacies on the same day and no official rule to settle it: say so, never pick one. */
+  var coveringSlugs = coveringEntries.map(function (entry) { return entry.pharmacySlug; })
+    .filter(function (slug, slugIndex, allSlugs) { return allSlugs.indexOf(slug) === slugIndex; });
+  if (coveringSlugs.length > 1) { return { code: "ERROR_DUTY_ROSTER_CONFLICT", conflictingPharmacySlugs: coveringSlugs }; }
+  var coveringEntry = coveringEntries[0];
   return { code: "SUCCESS_DUTY_FOUND", pharmacySlug: coveringEntry.pharmacySlug,
     periodStartDate: coveringEntry.periodStartDate, periodEndDate: coveringEntry.periodEndDate };
 }
@@ -79,7 +87,7 @@ function findPharmacyOnDutyForDate(dutyRoster, referenceDate) {
 function listUpcomingDutyPeriods(dutyRoster, fromDate, periodsCount) {
   var todayResult = findPharmacyOnDutyForDate(dutyRoster, fromDate);
   if (todayResult.code !== "SUCCESS_DUTY_FOUND") { return { code: todayResult.code, periods: [] }; }
-  var fromDay = normalizeDateToNoon(fromDate).getTime();
+  var fromDay = dutyClockApi.getCityDateAtNoon(fromDate).getTime();
   var upcomingPeriods = readRosterEntries(dutyRoster).filter(function (entry) {
     return entry.periodEndDate.getTime() >= fromDay;
   }).slice(0, periodsCount).map(function (entry) {

@@ -168,7 +168,7 @@ test("bug sent order counted as delivered: sending no longer records the order; 
   const completeSource = sendSource.slice(sendSource.indexOf("function completeSendStep"), sendSource.indexOf("\n}\n", sendSource.indexOf("function completeSendStep")));
   assert.doesNotMatch(completeSource, /recordGeneratedOrderActivity|recordMerchantActivityEvent/);
   const inboxSource = fs.readFileSync(path.join(__dirname, "..", "src", "screen_owner_inbox.js"), "utf8");
-  assert.match(inboxSource, /if \(actionResult\.appOrder\.status === "completed"\) \{ recordCompletedAppOrderActivity\(business, actionResult\.appOrder\); \}/);
+  assert.match(inboxSource, /if \(actionResult\.appOrder\.status === "completed"\) \{\s*recordCompletedAppOrderActivity\(business, actionResult\.appOrder\);\s*renderOwnerDashboardScreen\(/);
   const recorderSource = inboxSource.slice(inboxSource.indexOf("function recordCompletedAppOrderActivity"), inboxSource.indexOf("\n}\n", inboxSource.indexOf("function recordCompletedAppOrderActivity")));
   assert.match(recorderSource, /buildActivityItemsFromAppOrder\(appOrder\)/);
   assert.doesNotMatch(recorderSource, /customerName|deliveryAddressLine/);

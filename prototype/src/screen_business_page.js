@@ -2,7 +2,7 @@
 /* Business page: cover, info, menu (food) or price list (pharmacy), product sheet. */
 
 function buildTodayHoursText(business) {
-  return buildTodayHoursLabel(business.weeklyHours, new Date());
+  return buildTodayHoursLabel(resolveEffectiveWeeklyHours(business, new Date()), new Date());
 }
 
 var STORE_FACT_ICONS = {

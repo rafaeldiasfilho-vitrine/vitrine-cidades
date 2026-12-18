@@ -3,14 +3,16 @@
    "fechado hoje", "feito hoje" on a product, and "Sobrou hoje" (the end-of-day bag). Pure, no DOM.
    Depends on parseClockTimeToMinutes (business_hours_logic.js). Not tied to a plan: plans are on hold (07/12). */
 
+/* The owner's marks are stamped with the city's day (Ibirá), whatever time zone the device is in. */
+var ownerDailyClockApi = (typeof module !== "undefined" && module.exports) ? require("./city_clock_logic.js") : { getCityClockParts: getCityClockParts };
+
 var WEEKDAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 var LEFTOVER_CONTENT_MAX_CHARS = 80;
 
 function formatLocalIsoDate(referenceDate) {
   if (!(referenceDate instanceof Date) || isNaN(referenceDate.getTime())) { return ""; }
-  var monthText = String(referenceDate.getMonth() + 1).padStart(2, "0");
-  var dayText = String(referenceDate.getDate()).padStart(2, "0");
-  return referenceDate.getFullYear() + "-" + monthText + "-" + dayText;
+  var cityParts = ownerDailyClockApi.getCityClockParts(referenceDate);
+  return cityParts.year + "-" + String(cityParts.month).padStart(2, "0") + "-" + String(cityParts.day).padStart(2, "0");
 }
 
 /* "Fechado hoje": a copy whose hours for today are empty, so every screen (cart included) sees the store closed
@@ -21,7 +23,7 @@ function applyClosedTodayToBusiness(business, closedOnIsoDate, referenceDate) {
   if (!closedOnIsoDate || closedOnIsoDate !== formatLocalIsoDate(referenceDate)) { return { code: "SUCCESS_NOT_CLOSED_TODAY", business: business }; }
   var originalHours = business.weeklyHoursBeforeClosedToday || business.weeklyHours;
   var todayHours = Object.assign({}, originalHours);
-  todayHours[WEEKDAY_KEYS[referenceDate.getDay()]] = [];
+  todayHours[WEEKDAY_KEYS[ownerDailyClockApi.getCityClockParts(referenceDate).weekday]] = [];
   return { code: "SUCCESS_CLOSED_TODAY", business: Object.assign({}, business, { weeklyHours: todayHours, weeklyHoursBeforeClosedToday: originalHours, closedTodayOn: closedOnIsoDate }) };
 }
 
@@ -74,7 +76,8 @@ function resolveLeftoverOffer(business, storedOffer, referenceDate, isOpenNow) {
     leftoverOffer.priceCents <= 0 || contentText.length < 3 || contentText.length > LEFTOVER_CONTENT_MAX_CHARS || pickupUntilMinutes === null) {
     return { code: "ERROR_INVALID_OFFER" };
   }
-  var nowMinutes = referenceDate.getHours() * 60 + referenceDate.getMinutes();
+  var cityNow = ownerDailyClockApi.getCityClockParts(referenceDate);
+  var nowMinutes = cityNow.hours * 60 + cityNow.minutes;
   if (nowMinutes >= pickupUntilMinutes) { return { code: "ERROR_OFFER_EXPIRED" }; }
   if (isOpenNow === false) { return { code: "ERROR_STORE_CLOSED", offer: leftoverOffer }; }
   var pickupUntilLabel = Math.floor(pickupUntilMinutes / 60) + "h" + (pickupUntilMinutes % 60 ? String(pickupUntilMinutes % 60).padStart(2, "0") : "");

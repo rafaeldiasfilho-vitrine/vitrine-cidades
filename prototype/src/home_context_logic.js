@@ -3,8 +3,9 @@
    now, the bag and the duty roster. Only real app data: no weather, nothing invented. Pharmacies never get a promo. */
 
 var homeContextApi = (typeof module !== "undefined" && module.exports)
-  ? Object.assign({}, require("./business_hours_logic.js"), require("./pharmacy_duty_logic.js"), require("./device_actions_logic.js"))
-  : { getBusinessOpenStatus: getBusinessOpenStatus, findPharmacyOnDutyForDate: findPharmacyOnDutyForDate, buildPharmacyCallAction: buildPharmacyCallAction };
+  ? Object.assign({}, require("./business_hours_logic.js"), require("./pharmacy_duty_logic.js"), require("./device_actions_logic.js"), require("./city_clock_logic.js"))
+  : { getBusinessOpenStatus: getBusinessOpenStatus, findPharmacyOnDutyForDate: findPharmacyOnDutyForDate, buildPharmacyCallAction: buildPharmacyCallAction,
+      getCityClockParts: getCityClockParts };
 
 var HOME_HIGHLIGHTS_MAX = 4;
 var HOME_WEEKEND_NIGHT_CATEGORIES = ["japonesa", "lanchonetes"];
@@ -33,7 +34,8 @@ function findHomeOfferProduct(business, productSlug) {
 }
 
 function formatHomeClockText(referenceDate) {
-  return String(referenceDate.getHours()).padStart(2, "0") + ":" + String(referenceDate.getMinutes()).padStart(2, "0");
+  var cityNow = homeContextApi.getCityClockParts(referenceDate); /* Ibirá's wall clock, whatever the visitor's time zone */
+  return String(cityNow.hours).padStart(2, "0") + ":" + String(cityNow.minutes).padStart(2, "0");
 }
 
 /* "R$ 18" for whole reais, "R$ 18,90" otherwise: short enough for the tilted tag. */
@@ -68,7 +70,8 @@ function buildOfferHighlight(kind, offer, reasonText, actionLabel) {
 }
 
 function pickMealHighlight(offers, referenceDate) {
-  var minuteOfDay = referenceDate.getHours() * 60 + referenceDate.getMinutes();
+  var cityNow = homeContextApi.getCityClockParts(referenceDate);
+  var minuteOfDay = cityNow.hours * 60 + cityNow.minutes;
   var mealName = null;
   if (minuteOfDay >= 11 * 60 && minuteOfDay < 14 * 60) { mealName = minuteOfDay < 12 * 60 ? "quase hora do almoço" : "hora do almoço"; }
   if (minuteOfDay >= 18 * 60 && minuteOfDay < 22 * 60) { mealName = minuteOfDay < 19 * 60 ? "quase hora do jantar" : "hora do jantar"; }
@@ -77,8 +80,9 @@ function pickMealHighlight(offers, referenceDate) {
 }
 
 function pickWeekendHighlight(offers, referenceDate, usedSlugs) {
-  var weekday = referenceDate.getDay();
-  if ((weekday !== 5 && weekday !== 6) || referenceDate.getHours() < 18) { return null; }
+  var cityNow = homeContextApi.getCityClockParts(referenceDate);
+  var weekday = cityNow.weekday;
+  if ((weekday !== 5 && weekday !== 6) || cityNow.hours < 18) { return null; }
   var offer = offers.find(function (candidate) {
     return HOME_WEEKEND_NIGHT_CATEGORIES.indexOf(candidate.categorySlug) !== -1 && usedSlugs.indexOf(candidate.businessSlug) === -1;
   });

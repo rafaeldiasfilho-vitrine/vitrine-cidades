@@ -3,6 +3,8 @@
    Moments of the day pick shops by category; the on-duty pharmacy has its own moment.
    Pure, no DOM. */
 
+var cityMomentsClockApi = (typeof module !== "undefined" && module.exports) ? require("./city_clock_logic.js") : { getCityClockParts: getCityClockParts };
+
 var CITY_MOMENTS = [
   { momentSlug: "almoco", momentLabel: "Almoço", fromClock: "10:30", toClock: "14:30", categorySlugs: ["comida-caseira", "japonesa"] },
   { momentSlug: "tarde", momentLabel: "Doce pra tarde", fromClock: "14:30", toClock: "18:00", categorySlugs: ["sorveterias", "comida-caseira"] },
@@ -17,7 +19,9 @@ function findCityMoment(momentSlug) {
 /* The moment for this clock time; before 10:30 (and after midnight) the on-duty pharmacy is what matters. */
 function pickCurrentMomentSlug(referenceDate) {
   if (!(referenceDate instanceof Date)) { return "plantao"; }
-  var nowMinutes = referenceDate.getHours() * 60 + referenceDate.getMinutes();
+  var cityNow = cityMomentsClockApi.getCityClockParts(referenceDate);
+  if (!cityNow) { return "plantao"; }
+  var nowMinutes = cityNow.hours * 60 + cityNow.minutes;
   var currentMoment = CITY_MOMENTS.find(function (cityMoment) {
     if (!cityMoment.fromClock) { return false; }
     return nowMinutes >= parseClockTimeToMinutes(cityMoment.fromClock) && nowMinutes < parseClockTimeToMinutes(cityMoment.toClock);

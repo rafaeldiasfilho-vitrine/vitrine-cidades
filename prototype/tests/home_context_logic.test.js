@@ -2,6 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { pickHomeHighlights, listDailyOffers } = require("../src/home_context_logic.js");
+const { cityDate } = require("./city_time_helper.js"); /* Ibirá time, whatever the machine's time zone */
 
 const EVERY_DAY = (turns) => ({ sun: turns, mon: turns, tue: turns, wed: turns, thu: turns, fri: turns, sat: turns });
 
@@ -30,7 +31,7 @@ const sentenceOf = (highlight) => highlight.sentenceParts.map((p) => p.text).joi
 
 test("lunch time shows the open food shop offer with the time in the reason", () => {
   // 2026-12-02 is a Wednesday, 11:52
-  const result = pickHomeHighlights([LUNCH_SHOP, NIGHT_SHOP, PHARMACY], ROSTER, EMPTY_CART, new Date(2026, 11, 2, 11, 52));
+  const result = pickHomeHighlights([LUNCH_SHOP, NIGHT_SHOP, PHARMACY], ROSTER, EMPTY_CART, cityDate(2026, 11, 2, 11, 52));
   assert.equal(result.code, "SUCCESS_HIGHLIGHTS_PICKED");
   assert.deepEqual(kindsOf(result), ["meal", "duty"]);
   const meal = result.highlights[0];
@@ -44,7 +45,7 @@ test("lunch time shows the open food shop offer with the time in the reason", ()
 
 test("dinner time picks a shop open at night", () => {
   // 2026-12-02 is a Wednesday, 19:30
-  const result = pickHomeHighlights([LUNCH_SHOP, NIGHT_SHOP, PHARMACY], ROSTER, EMPTY_CART, new Date(2026, 11, 2, 19, 30));
+  const result = pickHomeHighlights([LUNCH_SHOP, NIGHT_SHOP, PHARMACY], ROSTER, EMPTY_CART, cityDate(2026, 11, 2, 19, 30));
   assert.deepEqual(kindsOf(result), ["meal", "duty"]);
   assert.equal(result.highlights[0].reasonText, "19:30 · hora do jantar");
   assert.equal(result.highlights[0].businessSlug, "trevo");
@@ -52,7 +53,7 @@ test("dinner time picks a shop open at night", () => {
 
 test("friday night adds a japonesa or lanchonetes offer from a different shop", () => {
   // 2026-12-04 is a Friday, 20:10
-  const result = pickHomeHighlights([NIGHT_SHOP, NIGHT_SUSHI, PHARMACY], ROSTER, EMPTY_CART, new Date(2026, 11, 4, 20, 10));
+  const result = pickHomeHighlights([NIGHT_SHOP, NIGHT_SUSHI, PHARMACY], ROSTER, EMPTY_CART, cityDate(2026, 11, 4, 20, 10));
   assert.deepEqual(kindsOf(result), ["meal", "weekend", "duty"]);
   assert.equal(result.highlights[1].reasonText, "20:10 · sexta à noite");
   assert.equal(result.highlights[1].actionLabel, "Ver oferta");
@@ -61,22 +62,22 @@ test("friday night adds a japonesa or lanchonetes offer from a different shop", 
 
 test("saturday night counts too, but not a weekday night", () => {
   // 2026-12-05 is a Saturday, 18:05; 2026-12-02 is a Wednesday
-  const saturday = pickHomeHighlights([NIGHT_SHOP, NIGHT_SUSHI, PHARMACY], ROSTER, EMPTY_CART, new Date(2026, 11, 5, 18, 5));
+  const saturday = pickHomeHighlights([NIGHT_SHOP, NIGHT_SUSHI, PHARMACY], ROSTER, EMPTY_CART, cityDate(2026, 11, 5, 18, 5));
   assert.equal(saturday.highlights[1].reasonText, "18:05 · sábado à noite");
-  const wednesday = pickHomeHighlights([NIGHT_SHOP, NIGHT_SUSHI, PHARMACY], ROSTER, EMPTY_CART, new Date(2026, 11, 2, 20, 10));
+  const wednesday = pickHomeHighlights([NIGHT_SHOP, NIGHT_SUSHI, PHARMACY], ROSTER, EMPTY_CART, cityDate(2026, 11, 2, 20, 10));
   assert.ok(!kindsOf(wednesday).includes("weekend"));
 });
 
 test("a closed shop never gets an offer highlight", () => {
   // 2026-12-02 is a Wednesday, 12:30: the night shop is closed
-  const result = pickHomeHighlights([NIGHT_SHOP, PHARMACY], ROSTER, EMPTY_CART, new Date(2026, 11, 2, 12, 30));
+  const result = pickHomeHighlights([NIGHT_SHOP, PHARMACY], ROSTER, EMPTY_CART, cityDate(2026, 11, 2, 12, 30));
   assert.deepEqual(kindsOf(result), ["duty"]);
 });
 
 test("a bag waiting on a closed shop says when it opens", () => {
   // 2026-12-02 is a Wednesday, 12:30
   const cart = { items: [{ businessSlug: "trevo", productSlug: "prato", quantity: 1 }] };
-  const result = pickHomeHighlights([NIGHT_SHOP, PHARMACY], ROSTER, cart, new Date(2026, 11, 2, 12, 30));
+  const result = pickHomeHighlights([NIGHT_SHOP, PHARMACY], ROSTER, cart, cityDate(2026, 11, 2, 12, 30));
   assert.deepEqual(kindsOf(result), ["bag", "duty"]);
   assert.equal(sentenceOf(result.highlights[0]), "Sua sacola espera a Loja trevo abrir às 18:00");
   assert.equal(result.highlights[0].actionRoute, "#/carrinho");
@@ -86,14 +87,14 @@ test("a sold-out or missing offer product is skipped", () => {
   // 2026-12-02 is a Wednesday, 12:00
   const soldOut = buildFoodShop("a", "comida-caseira", EVERY_DAY([["11:00", "15:00"]]), { productSlug: "esgotado", fromCents: 1000, toCents: 900 });
   const missing = buildFoodShop("b", "comida-caseira", EVERY_DAY([["11:00", "15:00"]]), { productSlug: "nao-existe", fromCents: 1000, toCents: 900 });
-  const date = new Date(2026, 11, 2, 12, 0);
+  const date = cityDate(2026, 11, 2, 12, 0);
   assert.deepEqual(listDailyOffers([soldOut, missing], date).offers, []);
   assert.deepEqual(kindsOf(pickHomeHighlights([soldOut, missing, PHARMACY], ROSTER, EMPTY_CART, date)), ["duty"]);
 });
 
 test("a pharmacy never gets a promotion, only the duty highlight with a call", () => {
   // 2026-12-02 is a Wednesday, 12:00
-  const date = new Date(2026, 11, 2, 12, 0);
+  const date = cityDate(2026, 11, 2, 12, 0);
   assert.deepEqual(listDailyOffers([PHARMACY], date).offers, []);
   const result = pickHomeHighlights([PHARMACY], ROSTER, EMPTY_CART, date);
   assert.deepEqual(kindsOf(result), ["duty"]);
@@ -104,7 +105,7 @@ test("a pharmacy never gets a promotion, only the duty highlight with a call", (
 
 test("empty list or bad input returns no highlights and no offers", () => {
   // 2026-12-02 is a Wednesday, 12:00
-  const date = new Date(2026, 11, 2, 12, 0);
+  const date = cityDate(2026, 11, 2, 12, 0);
   assert.deepEqual(pickHomeHighlights([], ROSTER, EMPTY_CART, date), { code: "SUCCESS_HIGHLIGHTS_PICKED", highlights: [] });
   assert.equal(pickHomeHighlights(null, ROSTER, EMPTY_CART, date).code, "ERROR_INVALID_INPUT");
   assert.equal(listDailyOffers([], new Date("bad")).code, "ERROR_INVALID_INPUT");
@@ -113,14 +114,14 @@ test("empty list or bad input returns no highlights and no offers", () => {
 test("never more than 4 highlights, duty kept last", () => {
   // 2026-12-04 is a Friday, 20:10
   const cart = { items: [{ businessSlug: "caseira", productSlug: "prato", quantity: 1 }] };
-  const result = pickHomeHighlights([LUNCH_SHOP, NIGHT_SHOP, NIGHT_SUSHI, PHARMACY], ROSTER, cart, new Date(2026, 11, 4, 20, 10));
+  const result = pickHomeHighlights([LUNCH_SHOP, NIGHT_SHOP, NIGHT_SUSHI, PHARMACY], ROSTER, cart, cityDate(2026, 11, 4, 20, 10));
   assert.ok(result.highlights.length <= 4);
   assert.equal(result.highlights[result.highlights.length - 1].kind, "duty");
 });
 
 test("daily offers list open shops with old and new price", () => {
   // 2026-12-02 is a Wednesday, 20:00
-  const result = listDailyOffers([LUNCH_SHOP, NIGHT_SHOP, NIGHT_SUSHI], new Date(2026, 11, 2, 20, 0));
+  const result = listDailyOffers([LUNCH_SHOP, NIGHT_SHOP, NIGHT_SUSHI], cityDate(2026, 11, 2, 20, 0));
   assert.equal(result.code, "SUCCESS_OFFERS_LISTED");
   assert.deepEqual(result.offers.map((o) => o.businessSlug), ["trevo", "hana"]);
   assert.equal(result.offers[0].productName, "Prato feito");
@@ -131,7 +132,7 @@ test("daily offers list open shops with old and new price", () => {
 test("the sample data has daily offers that point to real products", () => {
   const { DEMO_FOOD_BUSINESSES } = require("../data/demo_food_businesses_data.js");
   // 2026-12-02 is a Wednesday, 20:00 (the smoke flow clock)
-  const offers = listDailyOffers(DEMO_FOOD_BUSINESSES, new Date(2026, 11, 2, 20, 0)).offers;
+  const offers = listDailyOffers(DEMO_FOOD_BUSINESSES, cityDate(2026, 11, 2, 20, 0)).offers;
   assert.ok(offers.length >= 2);
 });
 
