@@ -49,7 +49,9 @@ function formatDutyRosterIsoDate(anyDate) {
 }
 
 /* Demo only: the roster counts as updated on the latest Monday, so the demo does not age into "roster too old". */
-function findLatestMondayIso(anyDate) {
+function findLatestMondayIso(rawDate) {
+  /* The city's calendar day, not the visitor's: src/city_clock_logic.js loads first in the page. */
+  var anyDate = (typeof getCityDateAtNoon === "function" && getCityDateAtNoon(rawDate)) || rawDate;
   var daysSinceMonday = (anyDate.getDay() + 6) % 7;
   return formatDutyRosterIsoDate(new Date(anyDate.getFullYear(), anyDate.getMonth(), anyDate.getDate() - daysSinceMonday, 12, 0, 0));
 }

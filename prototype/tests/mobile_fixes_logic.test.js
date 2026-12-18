@@ -1,6 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { cityDate } = require("./city_time_helper.js");
 const { createEmptyCheckoutDraft, updateCheckoutDraft, pickDraftPaymentMethod } = require("../src/checkout_draft_logic.js");
 const { applyDutyToOpenStatus } = require("../src/pharmacy_duty_logic.js");
 const { getBusinessOpenStatus } = require("../src/business_hours_logic.js");
@@ -44,7 +45,7 @@ const DAYTIME_HOURS = { sun: [], mon: [["08:00", "18:00"]], tue: [["08:00", "18:
 // 2026-12-04, bug: at night the on-duty pharmacy showed "fechado", the one moment people look for it.
 // Root cause: the open/closed chip only read the weekly hours and ignored the duty rotation.
 test("bug duty pharmacy showed closed at night: the week's duty pharmacy reads as open on duty", () => {
-  const thursdayNight = new Date(2026, 10, 12, 23, 30);
+  const thursdayNight = cityDate(2026, 10, 12, 23, 30);
   const hoursStatus = getBusinessOpenStatus(DAYTIME_HOURS, thursdayNight);
   assert.equal(hoursStatus.isOpenNow, false);
   const dutyStatus = applyDutyToOpenStatus(hoursStatus, "pharmacy-a", SAMPLE_ROTATION, thursdayNight);
@@ -53,10 +54,10 @@ test("bug duty pharmacy showed closed at night: the week's duty pharmacy reads a
 });
 
 test("duty status: other pharmacies stay closed at night, open ones are untouched, bad rotation changes nothing", () => {
-  const thursdayNight = new Date(2026, 10, 12, 23, 30);
+  const thursdayNight = cityDate(2026, 10, 12, 23, 30);
   const hoursStatus = getBusinessOpenStatus(DAYTIME_HOURS, thursdayNight);
   assert.equal(applyDutyToOpenStatus(hoursStatus, "pharmacy-b", SAMPLE_ROTATION, thursdayNight).isOpenNow, false);
-  const thursdayNoon = new Date(2026, 10, 12, 12, 0);
+  const thursdayNoon = cityDate(2026, 10, 12, 12, 0);
   const openStatus = getBusinessOpenStatus(DAYTIME_HOURS, thursdayNoon);
   assert.equal(applyDutyToOpenStatus(openStatus, "pharmacy-a", SAMPLE_ROTATION, thursdayNoon), openStatus);
   assert.equal(applyDutyToOpenStatus(hoursStatus, "pharmacy-a", null, thursdayNight), hoursStatus);

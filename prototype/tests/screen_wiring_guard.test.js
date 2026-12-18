@@ -10,7 +10,8 @@ function readProjectFile(relativePath) { return fs.readFileSync(path.join(__dirn
 
 test("bug closed business accepted orders: checkout screen asks the hours helper on render and on click", () => {
   const checkoutSource = readProjectFile("src/screen_cart_checkout.js");
-  assert.match(checkoutSource, /function readOrderAcceptance\(business\) \{\s*return checkBusinessAcceptsOrderNow\(/);
+  assert.match(checkoutSource, /function readOrderAcceptance\(business\) \{\s*return checkOrderAvailability\(business, CURRENT_CART_STATE\.items\)/);
+  assert.match(checkoutSource, /function checkOrderAvailability\(business, items\) \{\s*var acceptance = checkBusinessAcceptsOrderToday\(business, new Date\(\)\)/);
   const clickSource = checkoutSource.slice(checkoutSource.indexOf("function handleGenerateOrderClick"));
   assert.match(clickSource, /readOrderAcceptance\(cartEntry\.business\)/);
   assert.match(checkoutSource.slice(checkoutSource.indexOf("function buildCartStoreCardHtml")), /readOrderAcceptance\(business\)/);
@@ -68,7 +69,7 @@ test("bug delivery mode carried over: checkout resolves the mode for the current
 
 test("bug business page crashed on a malformed turn: business page uses buildTodayHoursLabel", () => {
   const businessSource = readProjectFile("src/screen_business_page.js");
-  assert.match(businessSource, /buildTodayHoursLabel\(business\.weeklyHours, new Date\(\)\)/);
+  assert.match(businessSource, /buildTodayHoursLabel\(resolveEffectiveWeeklyHours\(business, new Date\(\)\), new Date\(\)\)/);
   assert.doesNotMatch(businessSource, /turn\[0\] \+ " às "/);
 });
 

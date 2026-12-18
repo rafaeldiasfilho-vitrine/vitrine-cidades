@@ -37,7 +37,9 @@ function buildOrderSendBatch(batchInput) {
     if (!business) { return { code: "ERROR_UNKNOWN_BUSINESS", businessSlug: cartGroup.businessSlug }; }
     var acceptance = acceptsNowBySlug[business.businessSlug] || { accepts: false };
     if (!acceptance.accepts) {
-      heldStores.push({ businessSlug: business.businessSlug, businessName: business.businessName, nextOpeningLabel: acceptance.nextOpeningLabel || "" });
+      var held = { businessSlug: business.businessSlug, businessName: business.businessName, nextOpeningLabel: acceptance.nextOpeningLabel || "" };
+      if (acceptance.reason) { held.reason = acceptance.reason; }
+      heldStores.push(held);
       continue;
     }
     var storeChoice = storeChoices[business.businessSlug] || {};

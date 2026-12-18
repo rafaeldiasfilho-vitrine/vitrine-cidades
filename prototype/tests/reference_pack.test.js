@@ -3,6 +3,7 @@
    Logic is tested directly; screen wiring is guarded by reading the source. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { cityDate } = require("./city_time_helper.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const { describeDeliveryFee, compareRollingValues, calculateCartTotalCents } = require("../src/cart_logic.js");
@@ -49,7 +50,7 @@ test("rolling total direction: up when it grows, down when it shrinks, nothing w
 });
 
 test("encomenda: earliest ready day comes from the longest notice in the cart", () => {
-  const friday = new Date(2026, 11, 4, 10, 0);
+  const friday = cityDate(2026, 11, 4, 10, 0);
   const result = buildEarliestOrderDateText([{ orderOnlyMinDays: 2 }, { orderOnlyMinDays: 3 }, {}], friday);
   assert.deepEqual(result, { code: "SUCCESS_EARLIEST_DATE_BUILT", noticeDays: 3, earliestDateText: "seg. 07/12" });
   assert.equal(buildEarliestOrderDateText([{ quantity: 1 }], friday).earliestDateText, "");
@@ -57,29 +58,29 @@ test("encomenda: earliest ready day comes from the longest notice in the cart", 
 });
 
 test("encomenda: earliest day crosses the month correctly", () => {
-  assert.equal(buildEarliestOrderDateText([{ orderOnlyMinDays: 2 }], new Date(2026, 11, 30)).earliestDateText, "sex. 01/01");
+  assert.equal(buildEarliestOrderDateText([{ orderOnlyMinDays: 2 }], cityDate(2026, 11, 30)).earliestDateText, "sex. 01/01");
 });
 
 test("bug encomenda hint promised a Sunday when the shop is closed on Sundays: closed days move to the next open day", () => {
   const weeklyHours = { sun: [], mon: [["08:00", "17:00"]], sat: [["08:00", "12:00"]] };
-  const friday = new Date(2026, 11, 4, 10, 0);
+  const friday = cityDate(2026, 11, 4, 10, 0);
   assert.equal(buildEarliestOrderDateText([{ orderOnlyMinDays: 2 }], friday, weeklyHours).earliestDateText, "seg. 07/12");
   assert.equal(buildEarliestOrderDateText([{ orderOnlyMinDays: 1 }], friday, weeklyHours).earliestDateText, "sáb. 05/12");
 });
 
 test("door sign: last half hour says 'fecha em N min' and marks closing soon", () => {
   const weeklyHours = { fri: [["18:00", "23:00"]] };
-  const status = getBusinessOpenStatus(weeklyHours, new Date(2026, 11, 4, 22, 40));
+  const status = getBusinessOpenStatus(weeklyHours, cityDate(2026, 11, 4, 22, 40));
   assert.equal(status.closesInMinutes, 20);
   assert.deepEqual(buildDoorSignContent(status), { signVariant: "open", signTitle: "Aberto", signDetail: "fecha em 20 min", isClosingSoon: true });
-  const earlier = getBusinessOpenStatus(weeklyHours, new Date(2026, 11, 4, 21, 0));
+  const earlier = getBusinessOpenStatus(weeklyHours, cityDate(2026, 11, 4, 21, 0));
   assert.equal(buildDoorSignContent(earlier).signDetail, "fecha às 23:00");
 });
 
 test("door sign: closing-soon minutes are right for a turn that crosses midnight", () => {
   const weeklyHours = { fri: [["18:00", "00:30"]] };
-  assert.equal(getBusinessOpenStatus(weeklyHours, new Date(2026, 11, 4, 23, 50)).closesInMinutes, 40);
-  assert.equal(getBusinessOpenStatus(weeklyHours, new Date(2026, 11, 5, 0, 10)).closesInMinutes, 20);
+  assert.equal(getBusinessOpenStatus(weeklyHours, cityDate(2026, 11, 4, 23, 50)).closesInMinutes, 40);
+  assert.equal(getBusinessOpenStatus(weeklyHours, cityDate(2026, 11, 5, 0, 10)).closesInMinutes, 20);
 });
 
 test("door sign: duty pharmacy never shows a closing countdown", () => {

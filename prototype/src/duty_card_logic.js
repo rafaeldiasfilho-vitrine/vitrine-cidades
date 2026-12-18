@@ -16,7 +16,8 @@ var DUTY_CARD_ERROR_MESSAGES = {
   ERROR_ROSTER_WITHOUT_SOURCE: "A escala não diz de onde veio nem quem a atualizou.",
   ERROR_ROSTER_WITHOUT_UPDATE_DATE: "A escala não tem a data da última atualização.",
   ERROR_ROSTER_TOO_OLD: "A escala está desatualizada.",
-  ERROR_NO_DUTY_FOR_DATE: "A escala não cobre o dia de hoje."
+  ERROR_NO_DUTY_FOR_DATE: "A escala não cobre o dia de hoje.",
+  ERROR_DUTY_ROSTER_CONFLICT: "Duas farmácias aparecem de plantão no mesmo dia, então a escala precisa de confirmação."
 };
 
 function describeDutyCardError(errorCode) {
