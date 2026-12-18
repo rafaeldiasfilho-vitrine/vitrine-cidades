@@ -115,9 +115,11 @@ test("index.html loads the desktop pieces in order and the top bar has brand, se
 });
 
 test("bug top bar and slip vanished while the product window was open: body keeps overflow visible on a computer", () => {
-  const desktopCss = readProjectFile("styles/styles_desktop.css");
-  assert.match(desktopCss, /body\.sheet-open \{ overflow: visible; overflow-x: clip; \}\n  body\.sheet-open \.phone-screen \{ overflow: visible; \}/);
-  assert.match(readProjectFile("styles/styles_base.css"), /html:has\(body\.sheet-open\) \{ overflow: hidden; \}/);
+  /* Web first (17/12): the web rule is the base; only the phone frame, below 960 px, hides the overflow. */
+  const baseCss = readProjectFile("styles/styles_base.css");
+  assert.match(baseCss, /\nbody\.sheet-open \{ overflow: visible; overflow-x: clip; \}/);
+  assert.match(baseCss, /@media \(max-width: 959px\) \{[^@]*body\.sheet-open, body\.sheet-open \.phone-screen \{ overflow: hidden; \}/);
+  assert.match(baseCss, /html:has\(body\.sheet-open\) \{ overflow: hidden; \}/);
 });
 
 test("screen change cross-fades only on a computer, with motion allowed, the API present and a real hash change", () => {
@@ -145,4 +147,16 @@ test("computer footer: town name filled from the data, both link columns, and hi
     assert.ok(indexSource.slice(indexSource.indexOf('<footer class="site-footer')).includes(routeHref), routeHref);
   }
   assert.match(readProjectFile("src/app_router.js"), /querySelectorAll\("\[data-city-wordmark\]"\)/);
+});
+
+// 2026-12-17 web first: the shell (frame, top bar, "Ver sacola" bar) is web in the base rules; the phone is the adaptation below 960 px.
+test("web first: base rules are the web shell and the phone frame and bottom tabs only live below 960 px", () => {
+  const baseCss = readProjectFile("styles/styles_base.css");
+  assert.match(baseCss, /\n\.phone-shell \{[^}]*max-width: none;[^}]*border-radius: 0;/);
+  assert.match(baseCss, /\n\.bottom-navigation \{\n  position: sticky; top: 0;/);
+  assert.match(baseCss, /@media \(max-width: 959px\) \{\n  \.page-backdrop \{[^\n]*padding: 28px 16px;/);
+  assert.match(baseCss, /@media \(max-width: 959px\) \{\n  \.bottom-navigation \{\n    top: auto; bottom: 0;/);
+  assert.match(readProjectFile("styles/styles_screens.css"), /\.cart-bar \{ position: fixed;[^}]*display: none;/);
+  const desktopCss = readProjectFile("styles/styles_desktop.css");
+  ["\\.phone-shell \\{", "\\.page-backdrop \\{", "\\.bottom-navigation \\{"].forEach((selector) => assert.doesNotMatch(desktopCss, new RegExp("\\n  " + selector), selector + " moved to the base"));
 });

@@ -338,7 +338,8 @@
 /* Bottom navigation: one sliding pill. */
 /* z-index 30: above everything in the page (section tabs 4, cart bar 5, showcase arrows 2), below sheets and dialogs (50+).
    Bug 2026-12-04: on iPhone the orbit arrows drew over the nav once the page itself scrolled. */
-.bottom-navigation { position: sticky; z-index: 30; }
+.bottom-navigation { position: sticky; z-index: 40; }
+@media (max-width: 959px) { .bottom-navigation { z-index: 30; } }
 .nav-pill { position: absolute; top: 10px; left: 0; width: 56px; height: 30px; border-radius: var(--radius-pill); background: var(--nav-active-bg); opacity: 0; pointer-events: none; }
 .nav-has-active .nav-pill { opacity: 1; }
 .bottom-navigation.nav-pill-ready .nav-tab[aria-current="page"] svg { background: transparent; }
@@ -361,18 +362,18 @@
 /* "Ver sacola" bar (12/12): above the tabs while the bag has something; z-index 29 keeps it under the nav and the sheets.
    The page gets room at the bottom so the bar never hides the last product. Computer: the slip beside the menu does this job. */
 .cart-bar { position: fixed; left: var(--space-3); right: var(--space-3); bottom: calc(var(--nav-height, 80px) + var(--space-2)); z-index: 29;
-  display: flex; align-items: center; gap: var(--space-2); min-height: 52px; padding: 0 var(--space-4); border-radius: var(--radius-control);
+  display: none; align-items: center; gap: var(--space-2); min-height: 52px; padding: 0 var(--space-4); border-radius: var(--radius-control);
   background: var(--awning); color: var(--on-awning); font-weight: 700; font-size: 16px; text-decoration: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .22); }
 .cart-bar[hidden] { display: none; }
 .cart-bar-tucked { transform: translateY(calc(100% + var(--space-3))); opacity: 0; pointer-events: none; visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) { .cart-bar { transition: transform 200ms ease-out, opacity 200ms ease-out, visibility 200ms; } }
 .cart-bar-label { flex: 1; }
 .cart-bar:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
-body.has-cart-bar #screen-root { padding-bottom: 72px; }
+body.has-cart-bar #screen-root { padding-bottom: 0; }
+@media (max-width: 959px) { .cart-bar { display: flex; } body.has-cart-bar #screen-root { padding-bottom: 72px; } } /* the bar is a phone piece: on the web the slip beside the menu does this job */
 @keyframes cart-bar-pop { 0% { transform: translateY(12px); opacity: .4; } 100% { transform: none; opacity: 1; } }
 .cart-bar-pop { animation: cart-bar-pop 260ms ease-out; }
 @media (prefers-reduced-motion: reduce) { .cart-bar-pop { animation: none; } }
-@media (min-width: 960px) { .cart-bar { display: none; } body.has-cart-bar #screen-root { padding-bottom: 0; } }
 
 /* "Sobre a loja" (12/12): what tells about the shop waits after the menu, closed, one tap to open. */
 .store-about { margin: var(--space-5, 24px) var(--space-4) 0; border-top: 1px solid var(--line); }
