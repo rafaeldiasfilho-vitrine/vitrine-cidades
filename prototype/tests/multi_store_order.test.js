@@ -273,3 +273,44 @@ test("bug comanda text faded in the dark theme: the paper fixes its own text col
   const receiptRule = css.slice(css.indexOf(".send-step.receipt {"), css.indexOf("}", css.indexOf(".send-step.receipt {")));
   ["--ink-soft", "--accent-text", "--open-green"].forEach((variableName) => assert.match(receiptRule, new RegExp(variableName + ": #")));
 });
+
+test("bug 18/12: a WhatsApp step is marked by the customer, never by opening or copying (confirmedBy)", () => {
+  const { buildOrderSendBatch, markBatchStepSent, summarizeBatchProgress } = require("../src/order_send_batch_logic.js");
+  const built = buildOrderSendBatch({
+    cartState: { items: [
+      { businessSlug: "trevo", productSlug: "x", productName: "X", quantity: 1, unitPriceCents: 1000, selectedAddons: [] },
+      { businessSlug: "geladinho", productSlug: "c", productName: "C", quantity: 1, unitPriceCents: 500, selectedAddons: [] }] },
+    businesses: [{ businessSlug: "trevo", businessName: "Trevo", paymentMethods: ["Pix"], deliveryFeeCents: 0 }, { businessSlug: "geladinho", businessName: "Geladinho", paymentMethods: ["Pix"], deliveryFeeCents: 0 }],
+    cityName: "Teste", acceptsNowBySlug: { trevo: { accepts: true }, geladinho: { accepts: true } },
+    customer: { customerName: "Ana", deliveryAddressLine: "Rua A, 10" },
+    storeChoices: { trevo: { deliveryMode: "pickup", paymentMethodName: "Pix" }, geladinho: { deliveryMode: "pickup", paymentMethodName: "Pix" } }
+  });
+  assert.equal(built.code, "SUCCESS_BATCH_BUILT");
+  assert.equal(summarizeBatchProgress(built.batch).sentCount, 0, "a new batch has nothing sent");
+  const marked = markBatchStepSent(built.batch, "geladinho", "whatsapp", 1000, null);
+  assert.equal(marked.code, "SUCCESS_STEP_SENT");
+  assert.equal(marked.batch.steps.find((step) => step.businessSlug === "geladinho").confirmedBy, "customer");
+  assert.equal(marked.batch.steps.find((step) => step.businessSlug === "trevo").status, "pending", "only that store is marked");
+  assert.equal(summarizeBatchProgress(marked.batch).sentCount, 1);
+});
+
+test("bug 18/12: opening or copying the WhatsApp message does not complete the store (wiring guard)", () => {
+  const messageScreen = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "src", "screen_order_message.js"), "utf8");
+  const sendLinkBlock = messageScreen.slice(messageScreen.indexOf("var sendLinkElement"), messageScreen.indexOf("var markSentButton"));
+  assert.equal(sendLinkBlock.indexOf("completeSendStep"), -1, "the link click must not call completeSendStep");
+  const copyBlock = messageScreen.slice(messageScreen.indexOf('getElementById("copy-message-button")'), messageScreen.indexOf("var markSentButton"));
+  assert.equal(copyBlock.indexOf("completeSendStep"), -1, "copy must not call completeSendStep");
+  assert.match(messageScreen, /Abrir WhatsApp com a mensagem/);
+  assert.match(messageScreen, /Já enviei pelo WhatsApp/);
+  assert.equal((messageScreen.match(/completeSendStep\(/g) || []).length, 1, "only the confirmation button completes a WhatsApp step");
+});
+
+test("bug 18/12: the final summary separates app orders from what the customer marked in WhatsApp (wiring guard)", () => {
+  const sendScreen = fs.readFileSync(path.join(__dirname, "..", "src", "screen_order_send.js"), "utf8");
+  assert.equal(sendScreen.indexOf("Pelo app, cada loja recebeu"), -1);
+  assert.match(sendScreen, /No WhatsApp: você marcou/);
+  assert.match(sendScreen, /Pelo app: /);
+  const messageScreen = fs.readFileSync(path.join(__dirname, "..", "src", "screen_order_message.js"), "utf8");
+  assert.match(messageScreen, /Não dá para abrir o WhatsApp agora/);
+  assert.match(messageScreen, /clickEvent\.preventDefault\(\)/);
+});

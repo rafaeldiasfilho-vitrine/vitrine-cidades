@@ -66,7 +66,7 @@ test("the bag screen and the send step ask the availability check before reviewi
   const send = read("screen_order_send.js");
   assert.match(send, /function requireAvailableStep\(step\)/);
   assert.match(send, /if \(!requireAvailableStep\(findSendStep\(businessSlug\)\)\) \{ return; \}/);
-  assert.match(read("screen_order_message.js"), /if \(!requireAvailableStep\(sendStep\)\) \{ return; \}/);
+  assert.match(read("screen_order_message.js"), /var blockReason = getSendStepBlockReason\(sendStep\);/);
 });
 
 test("bug delivered order did not move the dashboard total: marking delivered counts once and redraws the dashboard", () => {

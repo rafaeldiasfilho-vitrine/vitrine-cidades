@@ -109,7 +109,9 @@ function markBatchStepSent(batch, businessSlug, channel, nowMs, appOrderId) {
   if (currentStep.sentChannel === "app") { return { code: "ERROR_ALREADY_SENT_BY_APP", batch: batch }; }
   if (channel === "app" && !currentStep.canUseApp) { return { code: "ERROR_APP_NOT_AVAILABLE", batch: batch }; }
   var wasSent = currentStep.status === "sent" || currentStep.statusBeforeSending === "sent";
-  var updatedStep = Object.assign({}, currentStep, { status: "sent", statusBeforeSending: null, sentChannel: channel, sentAtMs: nowMs, appOrderId: channel === "app" ? appOrderId || null : null });
+  var updatedStep = Object.assign({}, currentStep, { status: "sent", statusBeforeSending: null, sentChannel: channel, sentAtMs: nowMs, appOrderId: channel === "app" ? appOrderId || null : null,
+    /* A WhatsApp step is marked by the customer ("Já enviei"): the app cannot see WhatsApp, so it is never "received by the store". */
+    confirmedBy: channel === "whatsapp" ? "customer" : "app" });
   var updatedSteps = batch.steps.slice();
   updatedSteps[stepIndex] = updatedStep;
   return { code: wasSent ? "SUCCESS_STEP_RESENT" : "SUCCESS_STEP_SENT", batch: Object.assign({}, batch, { steps: updatedSteps }) };
