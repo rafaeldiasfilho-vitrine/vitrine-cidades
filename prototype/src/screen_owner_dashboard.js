@@ -671,7 +671,7 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
 
   screenRootElement.innerHTML = '<div class="owner-dashboard">' + buildOwnerHeaderHtml(business) +
     '<div class="owner-grid">' +
-    '<div class="owner-col-today">' + buildOwnerInboxHtml(business) + buildOwnerCommunityCardHtml(business) + buildCashTapeHtml(business, history, referenceDate) +
+    '<div class="owner-col-today">' + buildOwnerInboxHtml(business) + buildOwnerTablesHtml(business) + buildOwnerCommunityCardHtml(business) + buildCashTapeHtml(business, history, referenceDate) +
     (access.canSetWeekGoal ? buildWeekGoalHtml(business, history, referenceDate) : "") + (access.canSeeTrends ? buildMonthGoalHtml(business, history, referenceDate) : "") +
     (access.canSeeReports ? buildOwnerTipsHtml(history) : "") + "</div>" +
     '<div class="owner-col-period"><div class="owner-period-head"><div><h2 class="owner-section-title">Últimos ' + OWNER_DASHBOARD_PERIOD_DAYS + ' dias</h2><p class="owner-period-hint">até ontem, dia fechado</p></div>' + buildPeriodSwitchHtml(access) + "</div>" +
@@ -706,7 +706,8 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
   }
 
   wireOwnerInbox(business);
-  if (!isRerender) { watchAppOrdersFromOtherTabs(function () { refreshOwnerInbox(business); }); }
+  wireOwnerTables(business);
+  if (!isRerender) { watchAppOrdersFromOtherTabs(function () { refreshOwnerInbox(business); }); watchTableStateFromOtherTabs(function () { refreshOwnerTables(business); }); }
   document.getElementById("owner-business-select").addEventListener("change", function (changeEvent) {
     MERCHANT_PANEL_BUSINESS_SLUG = changeEvent.target.value;
     OWNER_DASHBOARD_HISTORY_STATE = { searchText: "", shownCount: 15 };
