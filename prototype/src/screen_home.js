@@ -63,7 +63,7 @@ function renderHomeScreen(screenRootElement) {
     '<h2 class="section-heading">O que você procura?</h2>' + buildCategoryGridHtml() +
     buildOpenNowListHtml() + buildCityLeftoversHtml() +
     buildSuggestStoreLinkHtml("Não encontrou? Sugira um estabelecimento") +
-    '<p class="home-session-links home-resident-links"><a href="#/minhas-lojas">Minhas lojas</a> · <a href="#/meus-pedidos">Meus pedidos</a> · <a href="#/privacidade">Privacidade e meus dados</a> · <a href="#/ajuda">Como funciona</a></p>' +
+    '<p class="home-session-links home-resident-links"><a href="#/minhas-lojas">Minhas lojas</a> · <a href="#/meus-pedidos">Meus pedidos</a> · <a href="#/cartoes">Cartões na wallet</a> · <a href="#/privacidade">Privacidade e meus dados</a> · <a href="#/ajuda">Como funciona</a></p>' +
     buildHomeMerchantEntryHtml() +
     '<div class="demo-footer-note">Demonstração com comércios, preços e telefones fictícios.</div></div>';
   var signOutButton = document.getElementById("home-sign-out");
