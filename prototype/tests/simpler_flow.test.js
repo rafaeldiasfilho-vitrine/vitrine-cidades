@@ -74,14 +74,17 @@ test("'Destaques da casa' replaces the wooden shelf: at most 3 plain cards, no p
   assert.doesNotMatch(css, /shelf-plank|shelf-glass-shine|shelf-settle|shelf-shine/);
 });
 
-test("home: search on top, one list of shops open now, plantão in one line, one way in for shop owners", () => {
+test("home (início contextual 17/12): labelled search, one list of shops open now, duty-aware, one way in for shop owners", () => {
   const home = read("src/screen_home.js");
-  assert.match(home, /<a class="home-search-link" href="#\/buscar">/);
-  assert.doesNotMatch(home, /Destaques da cidade|open-now-rail|attachClotheslineSway|buildCityMomentsHtml\(|buildCityPicksHtml\(/);
-  assert.match(home, /'<h2 class="section-heading">Abertos agora<\/h2>' \+ buildStorefrontStreetHtml\(openBusinesses\)/);
-  assert.match(home, /getBusinessOpenStatusNow\(business\)\.isOpenNow/, "duty pharmacies still count as open at night");
+  const sections = read("src/screen_home_sections.js");
+  assert.match(home, /<label class="hc-search-label" for="hc-search-input">Buscar<\/label>/);
+  assert.match(home, /placeholder="Loja ou prato"/);
+  assert.match(home, /"#\/buscar\/" \+ encodeURIComponent\(trimmedQuery\)/);
+  assert.doesNotMatch(home + sections, /Destaques da cidade|open-now-rail|attachClotheslineSway|buildCityMomentsHtml\(|buildCityPicksHtml\(/);
+  assert.equal((sections.match(/id="hc-open-title">Abertos agora</g) || []).length, 1, "one list of open shops");
+  assert.match(sections, /getBusinessOpenStatusNow\(business\)\.isOpenNow/, "duty pharmacies still count as open at night");
   assert.equal((home.match(/class="ghost-button/g) || []).length, 1, "five merchant buttons became one");
-  assert.doesNotMatch(home.slice(home.indexOf("function buildDutyBannerHtml"), home.indexOf("function buildCategoryGridHtml")), /escala atualizada|toque para ver a semana/);
+  assert.doesNotMatch(home.slice(home.indexOf("function buildHomeDutySideHtml"), home.indexOf("function buildHomeBagSideHtml")), /escala atualizada|toque para ver a semana/);
 });
 
 test("bag: the LGPD notice is one line with 'Saiba mais', and the full notice is still there", () => {

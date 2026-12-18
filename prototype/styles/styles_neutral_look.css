@@ -1,5 +1,7 @@
 /* Visual neutro (Especificação Mestra v1.1, seção 8): fundo #F7F7F5, botão preto, fonte Inter, cor só na capa da loja.
    Aprovado por Rafael em 09/12. Claro e escuro (o escuro neutro veio em 11/12, no fim do arquivo). Carregado por último: troca os tokens de styles_base.css. */
+/* Cor da marca (início contextual, 17/12): só a marca; os neutros acima e abaixo não mudam. Claro aqui, escuro nos blocos escuros. */
+:root { --brand: #0F5C6E; --brand-soft: #E0EEF1; --on-brand: #FFFFFF; --shortcut-bg: #ECECE8; }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --ink: #111111;
@@ -55,6 +57,7 @@
     --sign-open-bg: #F2F2F0; --sign-closed-bg: #000000; --sign-cord: #A9A9A3;
     --stripe-light: #E6E6E2; --tag-string: #A9A9A3; --tag-paper: #EDEDE8;
     --wa-green: #45D483;
+    --brand: #5BB8CC; --brand-soft: #12313A; --on-brand: #111111; --shortcut-bg: #242422;
     --tile-snack-bg: #1A1A1A; --tile-snack-line: #2C2C2A; --tile-homemade-bg: #1A1A1A; --tile-homemade-line: #2C2C2A;
     --tile-icecream-bg: #1A1A1A; --tile-icecream-line: #2C2C2A; --tile-japanese-bg: #1A1A1A; --tile-japanese-line: #2C2C2A;
     --tile-pharmacy-bg: #1A1A1A; --tile-pharmacy-line: #2C2C2A;
@@ -81,6 +84,7 @@
   --sign-open-bg: #F2F2F0; --sign-closed-bg: #000000; --sign-cord: #A9A9A3;
   --stripe-light: #E6E6E2; --tag-string: #A9A9A3; --tag-paper: #EDEDE8;
   --wa-green: #45D483;
+  --brand: #5BB8CC; --brand-soft: #12313A; --on-brand: #111111; --shortcut-bg: #242422;
   --tile-snack-bg: #1A1A1A; --tile-snack-line: #2C2C2A; --tile-homemade-bg: #1A1A1A; --tile-homemade-line: #2C2C2A;
   --tile-icecream-bg: #1A1A1A; --tile-icecream-line: #2C2C2A; --tile-japanese-bg: #1A1A1A; --tile-japanese-line: #2C2C2A;
   --tile-pharmacy-bg: #1A1A1A; --tile-pharmacy-line: #2C2C2A;

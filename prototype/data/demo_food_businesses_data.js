@@ -26,6 +26,7 @@ var DEMO_FOOD_BUSINESSES = [
     deliveryFeeCents: 500,
     avgPrepMinutes: 40,
     isHighlighted: true,
+    dailyOffer: { productSlug: "x-salada", fromCents: 2200, toCents: 1800 }, /* optional: home "Ofertas do dia" */
     weeklyHours: {
       sun: [["18:00", "23:30"]], mon: [], tue: [["18:00", "23:30"]], wed: [["18:00", "23:30"]],
       thu: [["18:00", "23:30"]], fri: [["18:00", "00:30"]], sat: [["18:00", "00:30"]]
@@ -74,6 +75,7 @@ var DEMO_FOOD_BUSINESSES = [
     deliveryFeeCents: 0,
     avgPrepMinutes: 0,
     isHighlighted: true,
+    dailyOffer: { productSlug: "marmita-do-dia", fromCents: 2200, toCents: 1800 }, /* optional: home "Ofertas do dia" */
     weeklyHours: {
       sun: [], mon: [["08:00", "17:00"]], tue: [["08:00", "17:00"]], wed: [["08:00", "17:00"]],
       thu: [["08:00", "17:00"]], fri: [["08:00", "17:00"]], sat: [["08:00", "12:00"]]
@@ -113,6 +115,7 @@ var DEMO_FOOD_BUSINESSES = [
     deliveryFeeCents: null, /* taxa combinada por bairro no WhatsApp: the screens say "a combinar", never R$ 0,00 */
     avgPrepMinutes: 25,
     isHighlighted: false,
+    dailyOffer: { productSlug: "acai-500", fromCents: 2000, toCents: 1600 }, /* optional: home "Ofertas do dia" */
     weeklyHours: {
       sun: [["13:00", "22:00"]], mon: [["13:00", "22:00"]], tue: [["13:00", "22:00"]], wed: [["13:00", "22:00"]],
       thu: [["13:00", "22:00"]], fri: [["13:00", "23:00"]], sat: [["13:00", "23:00"]]
@@ -160,6 +163,7 @@ var DEMO_FOOD_BUSINESSES = [
     deliveryFeeCents: 700,
     avgPrepMinutes: 45,
     isHighlighted: true,
+    dailyOffer: { productSlug: "combinado-hana", fromCents: 7900, toCents: 6900 }, /* optional: home "Ofertas do dia" */
     weeklyHours: {
       sun: [["11:30", "14:30"], ["18:00", "23:00"]], mon: [], tue: [["18:00", "23:00"]], wed: [["18:00", "23:00"]],
       thu: [["18:00", "23:00"]], fri: [["18:00", "23:30"]], sat: [["11:30", "14:30"], ["18:00", "23:30"]]

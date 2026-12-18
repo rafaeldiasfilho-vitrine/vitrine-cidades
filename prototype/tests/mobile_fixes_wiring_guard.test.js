@@ -25,7 +25,7 @@ test("bug cart erased the form on quantity change: checkout fields are refilled 
 
 test("bug duty pharmacy showed closed at night: chips, open-now rail and store page use the duty-aware status", () => {
   assert.match(readProjectFile("src/app_router.js"), /applyDutyToOpenStatus\(openStatus, business\.businessSlug, getActiveDutyRoster\(\)/);
-  assert.match(readProjectFile("src/screen_home.js"), /getBusinessOpenStatusNow\(business\)\.isOpenNow/);
+  assert.match(readProjectFile("src/screen_home_sections.js"), /getBusinessOpenStatusNow\(business\)\.isOpenNow/);
   assert.match(readProjectFile("src/screen_business_page.js"), /var openStatus = getBusinessOpenStatusNow\(business\)/);
   assert.match(readProjectFile("src/app_router.js"), /function buildOpenStatusChipHtml\(business\) \{\n  var openStatus = getBusinessOpenStatusNow\(business\)/);
 });
