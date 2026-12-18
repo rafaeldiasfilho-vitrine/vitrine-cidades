@@ -331,6 +331,8 @@ function renderRouteScreen(screenRootElement, routeName, routeParam, routeExtra)
   else if (routeName === "gestor") { renderCityManagerScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "sugerir") { renderSuggestStoreScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "meus-pedidos") { renderMyOrdersScreen(screenRootElement); markActiveNavigationTab("cart"); }
+  else if (routeName === "mesa") { renderTableMenuScreen(screenRootElement, routeParam, routeExtra); markActiveNavigationTab(""); }
+  else if (routeName === "garcom") { renderWaiterScreen(screenRootElement, routeParam); markActiveNavigationTab(""); }
   else if (routeName === "pedido") { renderAppOrderTrackScreen(screenRootElement, routeParam); markActiveNavigationTab("cart"); }
   else { renderHomeScreen(screenRootElement); markActiveNavigationTab("home"); }
 }

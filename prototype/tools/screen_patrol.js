@@ -94,6 +94,21 @@ const PATROL_SETUP_SCRIPTS = {
       saveAppOrder(appOrder);
     });
   },
+  tableOrders: function () {
+    /* Pedidos de mesa no Trevo: um atrasado (mesa 7), um a caminho (mesa 5), um entregue (mesa 3) e um chamado da mesa 9. */
+    var trevo = findDemoBusinessBySlug("lanchonete-do-trevo-demo");
+    var products = trevo.menuSections[0].products;
+    var nowMs = Date.now();
+    function tableOrderAt(tableNumber, orderCode, ageMs, actionNames) {
+      var tableOrder = buildTableOrder(trevo, tableNumber, [{ productSlug: products[0].productSlug, quantity: 2 }], "sem cebola", nowMs - ageMs, orderCode).tableOrder;
+      actionNames.forEach(function (actionName) { tableOrder = applyTableOrderAction(tableOrder, actionName, nowMs - ageMs + 60000, "Ana").tableOrder; });
+      saveTableOrder(tableOrder);
+    }
+    tableOrderAt(7, "TAAA", 11 * 60000, []);
+    tableOrderAt(5, "TAAB", 3 * 60000, ["pickup"]);
+    tableOrderAt(3, "TAAC", 6 * 60000, ["deliver"]);
+    saveTableCall(buildTableCall(trevo, 9, "bill", [], nowMs - 2 * 60000, "TCAA").tableCall);
+  },
   generatedOrder: function () {
     LAST_GENERATED_ORDER = { messageText: "Olá! Pedido de teste do revisor.\nNome: Ana\n1x X-salada", businessName: "Lanchonete do Trevo", whatsappNumber: "5517990000001" };
   }
