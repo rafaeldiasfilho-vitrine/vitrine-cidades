@@ -4,11 +4,23 @@
    abrir o painel não confirma nada. Sem confirmação há 7 dias a loja volta a "horário habitual, confirme no WhatsApp".
    Pure, no DOM. Depends on parseClockTimeToMinutes (business_hours_logic.js) when it runs in the browser. */
 
+/* "Today" is the city's day (Ibirá, America/Sao_Paulo), never the visitor's: every mark the owner leaves
+   (confirmado hoje, fechado hoje, hours of the day, recess) is stamped and read on that calendar. */
+var operatingClockApi = (typeof module !== "undefined" && module.exports) ? require("./city_clock_logic.js") : { getCityClockParts: getCityClockParts };
+var operatingHoursApi = (typeof module !== "undefined" && module.exports) ? require("./business_hours_logic.js") :
+  { checkBusinessAcceptsOrderNow: checkBusinessAcceptsOrderNow, buildNextOpeningLabel: buildNextOpeningLabel };
+var OPERATING_WEEKDAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
 var OPERATING_CONFIRMATION_STALE_DAYS = 7;
 
 function formatOperatingIsoDate(referenceDate) {
   if (!(referenceDate instanceof Date) || isNaN(referenceDate.getTime())) { return ""; }
-  return referenceDate.getFullYear() + "-" + String(referenceDate.getMonth() + 1).padStart(2, "0") + "-" + String(referenceDate.getDate()).padStart(2, "0");
+  var cityParts = operatingClockApi.getCityClockParts(referenceDate);
+  return cityParts.year + "-" + String(cityParts.month).padStart(2, "0") + "-" + String(cityParts.day).padStart(2, "0");
+}
+
+function readOperatingWeekdayKey(referenceDate) {
+  return OPERATING_WEEKDAY_KEYS[operatingClockApi.getCityClockParts(referenceDate).weekday];
 }
 
 function isOperatingIsoDate(isoText) {
@@ -21,8 +33,9 @@ function countDaysBetweenIsoDates(fromIso, toIso) {
 }
 
 function formatOperatingClock(timestampMs) {
-  var instant = new Date(timestampMs);
-  return String(instant.getHours()).padStart(2, "0") + ":" + String(instant.getMinutes()).padStart(2, "0");
+  var cityParts = operatingClockApi.getCityClockParts(new Date(timestampMs));
+  if (!cityParts) { return ""; }
+  return String(cityParts.hours).padStart(2, "0") + ":" + String(cityParts.minutes).padStart(2, "0");
 }
 
 /* confirmation = { isoDate, atMs } the owner left on the last tap, or null. */
@@ -61,7 +74,7 @@ function buildOperatingConfirmation(business, referenceDate, nowMs) {
   if (business.closedTodayOn === todayIso || (isOperatingIsoDate(business.vacationUntil) && business.vacationUntil >= todayIso)) {
     return { code: "ERROR_CLOSED_TODAY" };
   }
-  var todayTurns = business.weeklyHours[["sun", "mon", "tue", "wed", "thu", "fri", "sat"][referenceDate.getDay()]];
+  var todayTurns = business.weeklyHours[readOperatingWeekdayKey(referenceDate)];
   if (!Array.isArray(todayTurns) || todayTurns.length === 0) { return { code: "ERROR_NO_HOURS_TODAY" }; }
   return { code: "SUCCESS_CONFIRMED", confirmation: { isoDate: todayIso, atMs: nowMs } };
 }
@@ -75,7 +88,7 @@ function applyTodayHoursToBusiness(business, openClock, closeClock, referenceDat
   if (openMinutes === closeMinutes) { return { code: "ERROR_EMPTY_TURN" }; }
   var originalHours = business.weeklyHoursBeforeClosedToday || business.weeklyHours;
   var todayHours = Object.assign({}, originalHours);
-  todayHours[["sun", "mon", "tue", "wed", "thu", "fri", "sat"][referenceDate.getDay()]] = [[openClock, closeClock]];
+  todayHours[readOperatingWeekdayKey(referenceDate)] = [[openClock, closeClock]];
   return { code: "SUCCESS_TODAY_HOURS_SET", business: Object.assign({}, business, { weeklyHours: todayHours, weeklyHoursBeforeClosedToday: originalHours, todayHoursOn: formatOperatingIsoDate(referenceDate) }) };
 }
 
@@ -87,12 +100,53 @@ function applyVacationToBusiness(business, untilIso, referenceDate) {
   if (untilIso < todayIso) { return { code: "ERROR_VACATION_DATE_PAST" }; }
   var originalHours = business.weeklyHoursBeforeClosedToday || business.weeklyHours;
   var todayHours = Object.assign({}, originalHours);
-  todayHours[["sun", "mon", "tue", "wed", "thu", "fri", "sat"][referenceDate.getDay()]] = [];
+  todayHours[readOperatingWeekdayKey(referenceDate)] = [];
   return { code: "SUCCESS_VACATION_SET", business: Object.assign({}, business, { weeklyHours: todayHours, weeklyHoursBeforeClosedToday: originalHours, vacationUntil: untilIso }) };
 }
 
+/* The hours that count right now. The owner's marks are copied into weeklyHours for the day they were made, so a copy
+   made on another day must not count: recess blocks every day up to its last day, "fechado hoje" and "hoje só das
+   10h às 14h" only on their own day, and after that the real hours (weeklyHoursBeforeClosedToday) are back. */
+function describeOperatingException(business, referenceDate) {
+  if (!business || !business.weeklyHours || !operatingClockApi.getCityClockParts(referenceDate)) { return null; }
+  var todayIso = formatOperatingIsoDate(referenceDate);
+  if (isOperatingIsoDate(business.vacationUntil) && business.vacationUntil >= todayIso) { return { kind: "vacation", untilIso: business.vacationUntil }; }
+  if (business.closedTodayOn === todayIso) { return { kind: "closed_today" }; }
+  if (business.todayHoursOn === todayIso) { return { kind: "hours_today" }; }
+  return null;
+}
+
+function resolveEffectiveWeeklyHours(business, referenceDate) {
+  if (!business || !business.weeklyHours) { return business ? business.weeklyHours : null; }
+  var activeException = describeOperatingException(business, referenceDate);
+  var originalHours = business.weeklyHoursBeforeClosedToday || business.weeklyHours;
+  if (activeException && (activeException.kind === "vacation" || activeException.kind === "closed_today")) {
+    var closedHours = Object.assign({}, originalHours);
+    closedHours[readOperatingWeekdayKey(referenceDate)] = [];
+    return closedHours;
+  }
+  if (activeException && activeException.kind === "hours_today") { return business.weeklyHours; }
+  return originalHours;
+}
+
+/* The one answer for "can this store take an order now", used by the checkout; the hours part is the shared hours logic. */
+function checkBusinessAcceptsOrderToday(business, referenceDate) {
+  if (!business || !business.weeklyHours) { return { code: "ERROR_MISSING_WEEKLY_HOURS", nextOpeningLabel: null }; }
+  var acceptance = operatingHoursApi.checkBusinessAcceptsOrderNow(resolveEffectiveWeeklyHours(business, referenceDate), referenceDate);
+  var activeException = describeOperatingException(business, referenceDate);
+  if (acceptance.code === "ERROR_BUSINESS_CLOSED" && activeException && activeException.kind === "vacation") {
+    var untilParts = activeException.untilIso.split("-");
+    return { code: "ERROR_BUSINESS_CLOSED", nextOpeningLabel: "recesso até " + untilParts[2] + "/" + untilParts[1], closedReason: "vacation" };
+  }
+  if (acceptance.code === "ERROR_BUSINESS_CLOSED" && activeException && activeException.kind === "closed_today") {
+    return Object.assign({}, acceptance, { closedReason: "closed_today" });
+  }
+  return acceptance;
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { OPERATING_CONFIRMATION_STALE_DAYS: OPERATING_CONFIRMATION_STALE_DAYS, resolveOperatingState: resolveOperatingState,
+  module.exports = { resolveEffectiveWeeklyHours: resolveEffectiveWeeklyHours, checkBusinessAcceptsOrderToday: checkBusinessAcceptsOrderToday,
+    describeOperatingException: describeOperatingException, OPERATING_CONFIRMATION_STALE_DAYS: OPERATING_CONFIRMATION_STALE_DAYS, resolveOperatingState: resolveOperatingState,
     buildOperatingConfirmation: buildOperatingConfirmation, applyTodayHoursToBusiness: applyTodayHoursToBusiness,
     applyVacationToBusiness: applyVacationToBusiness, countDaysBetweenIsoDates: countDaysBetweenIsoDates };
 }

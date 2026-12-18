@@ -14,6 +14,7 @@ var CHECKOUT_DRAFT_KEYS_BY_FIELD_ID = {
 var ORDER_AVAILABILITY_TIMER_ID = null;
 
 function buildClosedNoticeText(cartBusiness, orderAcceptance) {
+  if (orderAcceptance.reason) { return orderAcceptance.reason; }
   return cartBusiness.businessName + " está fechado agora" +
     (orderAcceptance.nextOpeningLabel ? " (" + orderAcceptance.nextOpeningLabel + ")" : "") +
     ". O pedido dessa loja fica guardado na sacola para você enviar quando ela abrir; as outras seguem.";
@@ -36,7 +37,19 @@ function readCartBusinesses() {
 }
 
 function readOrderAcceptance(business) {
-  return checkBusinessAcceptsOrderNow(business.weeklyHours, new Date());
+  return checkOrderAvailability(business, CURRENT_CART_STATE.items);
+}
+
+// Keep the entire store order together. Other stores in the bag can still proceed.
+// Hours and the owner's exceptions (recess, "fechado hoje") come from the city-dated check; then sold-out items.
+function checkOrderAvailability(business, items) {
+  var acceptance = checkBusinessAcceptsOrderToday(business, new Date());
+  if (acceptance.code !== "SUCCESS_BUSINESS_ACCEPTS_ORDER") { return acceptance; }
+  var availability = checkCartItemsAvailable(business, items, findMenuProductBySlug);
+  if (availability.code !== "SUCCESS_ITEMS_AVAILABLE") {
+    return { code: availability.code, nextOpeningLabel: null, reason: availability.reason };
+  }
+  return { code: "SUCCESS_BUSINESS_ACCEPTS_ORDER", nextOpeningLabel: null };
 }
 
 function readStoreChoice(business) {
@@ -241,7 +254,10 @@ function countOpenCartStores(cartEntries) {
 
 function buildSendButtonLabel(cartEntries) {
   var openCount = countOpenCartStores(cartEntries);
-  if (openCount === 0) { return "Lojas fechadas agora"; }
+  if (openCount === 0) {
+    var hasUnavailableItem = cartEntries.some(function (entry) { return readOrderAcceptance(entry.business).code === "ERROR_PRODUCT_SOLD_OUT"; });
+    return hasUnavailableItem ? "Revise os itens indisponíveis" : "Lojas fechadas agora";
+  }
   return openCount > 1 ? "Revisar e enviar (" + openCount + " lojas)" : "Revisar e enviar";
 }
 
@@ -393,7 +409,7 @@ function handleGenerateOrderClick(cartEntries) {
   var storeChoices = {};
   cartEntries.forEach(function (cartEntry) {
     var orderAcceptance = readOrderAcceptance(cartEntry.business);
-    acceptsNowBySlug[cartEntry.business.businessSlug] = { accepts: orderAcceptance.code === "SUCCESS_BUSINESS_ACCEPTS_ORDER", nextOpeningLabel: orderAcceptance.nextOpeningLabel };
+    acceptsNowBySlug[cartEntry.business.businessSlug] = { accepts: orderAcceptance.code === "SUCCESS_BUSINESS_ACCEPTS_ORDER", nextOpeningLabel: orderAcceptance.nextOpeningLabel, reason: orderAcceptance.reason };
     storeChoices[cartEntry.business.businessSlug] = readStoreChoice(cartEntry.business);
   });
   var customer = readCheckoutCustomer();

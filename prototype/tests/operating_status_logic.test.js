@@ -2,20 +2,21 @@
 /* Horário confiável (Especificação Mestra v1.1, seção 6): cinco estados, confirmação explícita, 7 dias, recesso. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { cityDate } = require("./city_time_helper.js");
 Object.assign(global, require("../src/business_hours_logic.js"));
 const op = require("../src/operating_status_logic.js");
 const daily = require("../src/owner_daily_logic.js");
 
 /* 2026-12-07 is a Monday. */
-const MONDAY_NOON = new Date(2026, 11, 7, 12, 0);
-const MONDAY_NIGHT = new Date(2026, 11, 7, 23, 30);
+const MONDAY_NOON = cityDate(2026, 11, 7, 12, 0);
+const MONDAY_NIGHT = cityDate(2026, 11, 7, 23, 30);
 const TODAY = "2026-12-07";
 const HOURS = { sun: [], mon: [["08:00", "20:00"]], tue: [["08:00", "20:00"]], wed: [], thu: [], fri: [], sat: [] };
 const STORE = { businessSlug: "loja", weeklyHours: HOURS };
 const stateFor = (business, confirmation, now) => op.resolveOperatingState(business, getBusinessOpenStatus(business.weeklyHours, now), confirmation, now);
 
 test("aberto pelo horário e confirmado hoje vira 'confirmado hoje', com a hora da confirmação", () => {
-  const confirmedAt = new Date(2026, 11, 7, 9, 5).getTime();
+  const confirmedAt = cityDate(2026, 11, 7, 9, 5).getTime();
   const state = stateFor(STORE, { isoDate: TODAY, atMs: confirmedAt }, MONDAY_NOON);
   assert.equal(state.stateKind, "confirmed_open");
   assert.match(state.chipText, /confirmado hoje/);
@@ -53,7 +54,7 @@ test("fechado hoje por aviso do dono e recesso são 'fechado excepcionalmente', 
   const vacationState = stateFor(vacation.business, null, MONDAY_NOON);
   assert.equal(vacationState.stateKind, "closed_exceptional");
   assert.equal(vacationState.chipText, "recesso até 15/12");
-  const afterVacation = stateFor(vacation.business, null, new Date(2026, 11, 16, 12, 0));
+  const afterVacation = stateFor(vacation.business, null, cityDate(2026, 11, 16, 12, 0));
   assert.notEqual(afterVacation.stateKind, "closed_exceptional");
 });
 
@@ -69,7 +70,7 @@ test("farmácia de plantão mantém 'de plantão' (a escala é outra fonte)", ()
 test("confirmar: só em dia com horário e loja não fechada por aviso", () => {
   const ok = op.buildOperatingConfirmation(STORE, MONDAY_NOON, 123);
   assert.deepEqual(ok, { code: "SUCCESS_CONFIRMED", confirmation: { isoDate: TODAY, atMs: 123 } });
-  assert.equal(op.buildOperatingConfirmation(STORE, new Date(2026, 11, 9, 12, 0), 1).code, "ERROR_NO_HOURS_TODAY");
+  assert.equal(op.buildOperatingConfirmation(STORE, cityDate(2026, 11, 9, 12, 0), 1).code, "ERROR_NO_HOURS_TODAY");
   const closed = daily.applyClosedTodayToBusiness(STORE, TODAY, MONDAY_NOON).business;
   assert.equal(op.buildOperatingConfirmation(closed, MONDAY_NOON, 1).code, "ERROR_CLOSED_TODAY");
   assert.equal(op.buildOperatingConfirmation(null, MONDAY_NOON, 1).code, "ERROR_MISSING_BUSINESS");
@@ -81,7 +82,7 @@ test("horário só de hoje: troca o turno de hoje e guarda o horário de verdade
   assert.deepEqual(result.business.weeklyHours.mon, [["10:00", "14:00"]]);
   assert.deepEqual(result.business.weeklyHours.tue, HOURS.tue);
   assert.deepEqual(result.business.weeklyHoursBeforeClosedToday.mon, HOURS.mon);
-  assert.equal(getBusinessOpenStatus(result.business.weeklyHours, new Date(2026, 11, 7, 15, 0)).isOpenNow, false);
+  assert.equal(getBusinessOpenStatus(result.business.weeklyHours, cityDate(2026, 11, 7, 15, 0)).isOpenNow, false);
   assert.equal(op.applyTodayHoursToBusiness(STORE, "10:00", "10:00", MONDAY_NOON).code, "ERROR_EMPTY_TURN");
   assert.equal(op.applyTodayHoursToBusiness(STORE, "25:00", "14:00", MONDAY_NOON).code, "ERROR_INVALID_CLOCK");
   assert.equal(op.applyTodayHoursToBusiness(STORE, "", "", MONDAY_NOON).code, "ERROR_INVALID_CLOCK");

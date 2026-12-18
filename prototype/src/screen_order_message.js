@@ -35,6 +35,7 @@ function renderOrderMessageScreen(screenRootElement, routeParam) {
   dropStaleOrderSendBatch();
   var sendStep = routeParam ? findSendStep(routeParam) : null;
   if (routeParam && !sendStep) { window.location.hash = ORDER_SEND_BATCH ? "#/enviar" : "#/carrinho"; return; }
+  if (!requireAvailableStep(sendStep)) { return; }
   if (sendStep) { LAST_GENERATED_ORDER = { messageText: sendStep.messageText, businessName: sendStep.businessName, businessSlug: sendStep.businessSlug }; }
   if (!LAST_GENERATED_ORDER) { window.location.hash = ORDER_SEND_BATCH ? "#/enviar" : "#/carrinho"; return; }
   var isBatchStep = Boolean(sendStep);

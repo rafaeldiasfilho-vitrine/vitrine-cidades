@@ -47,7 +47,7 @@ function buildOperatingOwnerCardHtml(business) {
   var confirmation = readOperatingConfirmation(business.businessSlug);
   var isConfirmedToday = Boolean(confirmation) && confirmation.isoDate === formatLocalIsoDate(new Date());
   var canConfirm = operating.stateKind !== "closed_exceptional" && operating.stateKind !== "unavailable";
-  var currentTurn = ((business.weeklyHours || {})[WEEKDAY_KEYS[new Date().getDay()]] || [])[0] || ["08:00", "18:00"];
+  var currentTurn = ((business.weeklyHours || {})[WEEKDAY_KEYS[getCityClockParts(new Date()).weekday]] || [])[0] || ["08:00", "18:00"];
   var stateLine = {
     confirmed_open: "Confirmado hoje: os clientes veem \"aberto · confirmado hoje\".",
     usual_unconfirmed: "Ainda não confirmado hoje: os clientes veem só o horário habitual.",

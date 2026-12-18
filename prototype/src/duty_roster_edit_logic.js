@@ -71,7 +71,11 @@ function confirmDutyRoster(dutyRoster, nowMs) {
 /* Says what residents see right now, in plain words, for the editor's status line. */
 function describeDutyRosterStatus(dutyRoster, nowMs) {
   var problem = dutyEditDeps.checkDutyRosterIsUsable(dutyRoster, new Date(nowMs));
-  if (problem === "" && dutyEditDeps.findPharmacyOnDutyForDate(dutyRoster, new Date(nowMs)).code !== "SUCCESS_DUTY_FOUND") {
+  var todayResult = problem === "" ? dutyEditDeps.findPharmacyOnDutyForDate(dutyRoster, new Date(nowMs)) : null;
+  if (todayResult && todayResult.code === "ERROR_DUTY_ROSTER_CONFLICT") {
+    return { isShown: false, text: "Duas farmácias cobrem o dia de hoje. Corrija os períodos e confirme de novo: o app não escolhe sozinho." };
+  }
+  if (todayResult && todayResult.code !== "SUCCESS_DUTY_FOUND") {
     return { isShown: false, text: "Nenhum período cobre o dia de hoje. Adicione o período desta semana e confirme de novo." };
   }
   if (problem === "") { return { isShown: true, text: "Confirmada: os moradores veem esta escala." }; }

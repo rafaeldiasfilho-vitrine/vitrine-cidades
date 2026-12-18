@@ -123,8 +123,13 @@ function wireOwnerInbox(business) {
     INBOX_CANCEL_OPEN_CODE = "";
     if (actionResult.code !== "SUCCESS_ACTION_APPLIED") { showToastMessage("Esse pedido já mudou. Veja como está agora."); refreshOwnerInbox(business, orderCode); return; }
     saveAppOrder(actionResult.appOrder);
-    if (actionResult.appOrder.status === "completed") { recordCompletedAppOrderActivity(business, actionResult.appOrder); }
-    refreshOwnerInbox(business, orderCode);
+    if (actionResult.appOrder.status === "completed") {
+      recordCompletedAppOrderActivity(business, actionResult.appOrder);
+      renderOwnerDashboardScreen(document.getElementById("screen-root"), business.businessSlug, true);
+      document.querySelector("#owner-inbox .owner-card-title").focus({ preventScroll: true });
+    } else {
+      refreshOwnerInbox(business, orderCode);
+    }
     showToastMessage("Pedido " + orderCode + ": " + describeInboxStatus(actionResult.appOrder).toLowerCase() + ". O cliente já vê no app.");
   });
 }

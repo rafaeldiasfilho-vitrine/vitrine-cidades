@@ -1,6 +1,8 @@
 "use strict";
 /* Pure open/closed logic. Dates always arrive as parameters (testable). */
 
+var businessHoursClockApi = (typeof module !== "undefined" && module.exports) ? require("./city_clock_logic.js") : { getCityClockParts: getCityClockParts };
+
 var WEEKDAY_KEYS_BY_JS_DAY = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 var WEEKDAY_NAMES_PT_BY_JS_DAY = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
@@ -62,10 +64,12 @@ function findActiveTurnForMinute(weeklyHours, jsDayIndex, minuteOfDay) {
 }
 
 function buildNextOpeningLabel(weeklyHours, referenceDate) {
-  var minuteNow = referenceDate.getHours() * 60 + referenceDate.getMinutes();
+  var cityNow = businessHoursClockApi.getCityClockParts(referenceDate);
+  if (!cityNow) { return null; }
+  var minuteNow = cityNow.hours * 60 + cityNow.minutes;
   var dayOffset;
   for (dayOffset = 0; dayOffset <= 7; dayOffset += 1) {
-    var jsDayIndex = (referenceDate.getDay() + dayOffset) % 7;
+    var jsDayIndex = (cityNow.weekday + dayOffset) % 7;
     var dayTurns = readValidTurnsForDay(weeklyHours, WEEKDAY_KEYS_BY_JS_DAY[jsDayIndex]);
     var bestOpenText = null;
     var bestOpenMinutes = null;
@@ -91,8 +95,10 @@ function getBusinessOpenStatus(weeklyHours, referenceDate) {
   if (!weeklyHours || typeof weeklyHours !== "object") {
     return { code: "ERROR_MISSING_WEEKLY_HOURS", isOpenNow: false, nextOpeningLabel: null, closesLabel: null };
   }
-  var minuteOfDay = referenceDate.getHours() * 60 + referenceDate.getMinutes();
-  var activeTurn = findActiveTurnForMinute(weeklyHours, referenceDate.getDay(), minuteOfDay);
+  var cityNow = businessHoursClockApi.getCityClockParts(referenceDate);
+  if (!cityNow) { return { code: "ERROR_INVALID_REFERENCE_DATE", isOpenNow: false, nextOpeningLabel: null, closesLabel: null }; }
+  var minuteOfDay = cityNow.hours * 60 + cityNow.minutes;
+  var activeTurn = findActiveTurnForMinute(weeklyHours, cityNow.weekday, minuteOfDay);
   if (activeTurn) {
     return { code: "SUCCESS_OPEN", isOpenNow: true, nextOpeningLabel: null, closesLabel: "fecha às " + activeTurn.closesLabel,
       closesInMinutes: activeTurn.closesInMinutes };
@@ -102,7 +108,9 @@ function getBusinessOpenStatus(weeklyHours, referenceDate) {
 
 function buildTodayHoursLabel(weeklyHours, referenceDate) {
   if (!weeklyHours || typeof weeklyHours !== "object") { return "hoje: fechado"; }
-  var todayTurns = readValidTurnsForDay(weeklyHours, WEEKDAY_KEYS_BY_JS_DAY[referenceDate.getDay()]);
+  var cityToday = businessHoursClockApi.getCityClockParts(referenceDate);
+  if (!cityToday) { return "hoje: fechado"; }
+  var todayTurns = readValidTurnsForDay(weeklyHours, WEEKDAY_KEYS_BY_JS_DAY[cityToday.weekday]);
   if (todayTurns.length === 0) { return "hoje: fechado"; }
   return "hoje: " + todayTurns.map(function (turnPair) { return turnPair[0] + " às " + turnPair[1]; }).join(" e ");
 }

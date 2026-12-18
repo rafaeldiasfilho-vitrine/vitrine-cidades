@@ -1,6 +1,8 @@
 "use strict";
 /* Checkout form choices. Pure: returns option data; the screen turns it into HTML. */
 
+var checkoutClockApi = (typeof module !== "undefined" && module.exports) ? require("./city_clock_logic.js") : { getCityDateAtNoon: getCityDateAtNoon };
+
 var PAYMENT_PLACEHOLDER_LABEL = "Escolha como vai pagar";
 
 function buildPaymentOptionList(paymentMethods) {
@@ -51,7 +53,9 @@ function buildEarliestOrderDateText(cartItems, referenceDate, weeklyHours) {
     return Math.max(longest, noticeDays);
   }, 0);
   if (longestNoticeDays <= 0) { return { code: "SUCCESS_NO_ORDER_ONLY_ITEM", noticeDays: 0, earliestDateText: "" }; }
-  var readyDate = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate() + longestNoticeDays);
+  var cityToday = checkoutClockApi.getCityDateAtNoon(referenceDate);
+  if (!cityToday) { return { code: "ERROR_INVALID_REFERENCE_DATE", noticeDays: longestNoticeDays, earliestDateText: "" }; }
+  var readyDate = new Date(cityToday.getFullYear(), cityToday.getMonth(), cityToday.getDate() + longestNoticeDays);
   /* With the shop's hours, a closed day (e.g. Sunday) moves to the next day that has a turn. */
   if (weeklyHours && typeof weeklyHours === "object") {
     for (var skippedDays = 0; skippedDays < 7; skippedDays += 1) {
@@ -65,7 +69,22 @@ function buildEarliestOrderDateText(cartItems, referenceDate, weeklyHours) {
     earliestDateText: SHORT_WEEKDAY_NAMES_PT[readyDate.getDay()] + " " + dayText };
 }
 
+/* A product that sold out (or left the menu) after it went into the bag keeps that store's order from going out; the
+   bag is not touched and the other stores go on. findProductBySlug(business, productSlug) is passed in so this stays pure. */
+function checkCartItemsAvailable(business, cartItems, findProductBySlug) {
+  var storeItems = (Array.isArray(cartItems) ? cartItems : []).filter(function (cartItem) {
+    return cartItem && business && cartItem.businessSlug === business.businessSlug;
+  });
+  var unavailableItem = storeItems.find(function (cartItem) {
+    var currentProduct = findProductBySlug(business, cartItem.productSlug);
+    return !currentProduct || currentProduct.soldOut === true;
+  });
+  if (!unavailableItem) { return { code: "SUCCESS_ITEMS_AVAILABLE" }; }
+  return { code: "ERROR_PRODUCT_SOLD_OUT", productSlug: unavailableItem.productSlug,
+    reason: unavailableItem.productName + " está esgotado ou saiu do cardápio. Retire o item para continuar." };
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { buildPaymentOptionList: buildPaymentOptionList, resolveDeliveryModeForBusiness: resolveDeliveryModeForBusiness,
+  module.exports = { checkCartItemsAvailable: checkCartItemsAvailable, buildPaymentOptionList: buildPaymentOptionList, resolveDeliveryModeForBusiness: resolveDeliveryModeForBusiness,
     buildOrderPrivacyNoticeText: buildOrderPrivacyNoticeText, buildEarliestOrderDateText: buildEarliestOrderDateText };
 }

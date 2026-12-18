@@ -1,6 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { cityDate } = require("./city_time_helper.js");
 const L = require("../src/pharmacy_duty_logic.js");
 const { findPharmacyOnDutyForDate, listUpcomingDutyPeriods, describeDutyRosterSource, checkDutyRosterIsUsable, buildDutyEndDayLabel, formatDutyPeriodLabel } = L;
 
@@ -14,21 +15,21 @@ const SAMPLE_ROSTER = {
 };
 
 test("duty is whoever the roster says for that day, with both ends of the period included", () => {
-  assert.equal(findPharmacyOnDutyForDate(SAMPLE_ROSTER, new Date(2026, 10, 9, 8, 0)).pharmacySlug, "pharmacy-a");
-  assert.equal(findPharmacyOnDutyForDate(SAMPLE_ROSTER, new Date(2026, 10, 15, 23, 59)).pharmacySlug, "pharmacy-a");
-  const secondWeek = findPharmacyOnDutyForDate(SAMPLE_ROSTER, new Date(2026, 10, 16, 0, 5));
+  assert.equal(findPharmacyOnDutyForDate(SAMPLE_ROSTER, cityDate(2026, 10, 9, 8, 0)).pharmacySlug, "pharmacy-a");
+  assert.equal(findPharmacyOnDutyForDate(SAMPLE_ROSTER, cityDate(2026, 10, 15, 23, 59)).pharmacySlug, "pharmacy-a");
+  const secondWeek = findPharmacyOnDutyForDate(SAMPLE_ROSTER, cityDate(2026, 10, 16, 0, 5));
   assert.equal(secondWeek.code, "SUCCESS_DUTY_FOUND");
   assert.equal(secondWeek.pharmacySlug, "pharmacy-b");
   assert.equal(secondWeek.periodEndDate.getDate(), 22);
 });
 
 test("the app never infers: a day the roster does not cover has no duty pharmacy", () => {
-  assert.equal(findPharmacyOnDutyForDate(SAMPLE_ROSTER, new Date(2026, 10, 30, 9, 0)).code, "ERROR_NO_DUTY_FOR_DATE");
-  assert.equal(findPharmacyOnDutyForDate(SAMPLE_ROSTER, new Date(2026, 10, 2, 9, 0)).code, "ERROR_NO_DUTY_FOR_DATE");
+  assert.equal(findPharmacyOnDutyForDate(SAMPLE_ROSTER, cityDate(2026, 10, 30, 9, 0)).code, "ERROR_NO_DUTY_FOR_DATE");
+  assert.equal(findPharmacyOnDutyForDate(SAMPLE_ROSTER, cityDate(2026, 10, 2, 9, 0)).code, "ERROR_NO_DUTY_FOR_DATE");
 });
 
 test("an unconfirmed roster, one without source or update date, or an old one is never shown as current", () => {
-  const today = new Date(2026, 10, 12, 9, 0);
+  const today = cityDate(2026, 10, 12, 9, 0);
   assert.equal(findPharmacyOnDutyForDate(Object.assign({}, SAMPLE_ROSTER, { isConfirmed: false }), today).code, "ERROR_ROSTER_NOT_CONFIRMED");
   assert.equal(findPharmacyOnDutyForDate(Object.assign({}, SAMPLE_ROSTER, { sourceLabel: " " }), today).code, "ERROR_ROSTER_WITHOUT_SOURCE");
   assert.equal(findPharmacyOnDutyForDate(Object.assign({}, SAMPLE_ROSTER, { responsibleName: "" }), today).code, "ERROR_ROSTER_WITHOUT_SOURCE");
@@ -45,11 +46,11 @@ test("missing or broken rosters return error codes", () => {
 });
 
 test("upcoming periods start with the current one, keep date order and stop where the roster ends", () => {
-  const listResult = listUpcomingDutyPeriods(SAMPLE_ROSTER, new Date(2026, 10, 12, 9, 0), 4);
+  const listResult = listUpcomingDutyPeriods(SAMPLE_ROSTER, cityDate(2026, 10, 12, 9, 0), 4);
   assert.equal(listResult.code, "SUCCESS_PERIODS_LISTED");
   assert.deepEqual(listResult.periods.map((period) => period.pharmacySlug), ["pharmacy-a", "pharmacy-b", "pharmacy-c"]);
-  assert.equal(listUpcomingDutyPeriods(SAMPLE_ROSTER, new Date(2026, 10, 12, 9, 0), 2).periods.length, 2);
-  assert.equal(listUpcomingDutyPeriods(SAMPLE_ROSTER, new Date(2026, 11, 20, 9, 0), 4).periods.length, 0);
+  assert.equal(listUpcomingDutyPeriods(SAMPLE_ROSTER, cityDate(2026, 10, 12, 9, 0), 2).periods.length, 2);
+  assert.equal(listUpcomingDutyPeriods(SAMPLE_ROSTER, cityDate(2026, 11, 20, 9, 0), 4).periods.length, 0);
 });
 
 test("source line names the source, the date of the last update and who updated it", () => {

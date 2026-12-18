@@ -2,6 +2,7 @@
 /* Research of 07/12: price seal, trust facts, "fechado hoje", owner tags, "Sobrou hoje", moments of the day. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { cityDate } = require("./city_time_helper.js");
 const fs = require("node:fs");
 const path = require("node:path");
 Object.assign(global, require("../src/business_hours_logic.js"));
@@ -13,9 +14,9 @@ const { DEMO_PHARMACIES } = require("../data/demo_pharmacy_data.js");
 const { DEMO_CITY_PICKS } = require("../data/demo_city_data.js");
 
 /* 2026-12-07 is a Monday (getDay() === 1). */
-const MONDAY_NOON = new Date(2026, 11, 7, 12, 0);
-const MONDAY_EVENING = new Date(2026, 11, 7, 19, 0);
-const TUESDAY_NOON = new Date(2026, 11, 8, 12, 0);
+const MONDAY_NOON = cityDate(2026, 11, 7, 12, 0);
+const MONDAY_EVENING = cityDate(2026, 11, 7, 19, 0);
+const TUESDAY_NOON = cityDate(2026, 11, 8, 12, 0);
 const TREVO = DEMO_FOOD_BUSINESSES.find((business) => business.businessSlug === "lanchonete-do-trevo-demo");
 const DONA_CIDA = DEMO_FOOD_BUSINESSES.find((business) => business.businessSlug === "doces-da-dona-cida-demo");
 const GELADINHO = DEMO_FOOD_BUSINESSES.find((business) => business.businessSlug === "sorveteria-geladinho-demo");
@@ -124,7 +125,7 @@ test("takeOneLeftoverBag never goes below zero; the message says what, price and
 test("city moments: clock picks the moment; plantão before 10:30; open shops first", () => {
   assert.equal(moments.pickCurrentMomentSlug(MONDAY_NOON), "almoco");
   assert.equal(moments.pickCurrentMomentSlug(MONDAY_EVENING), "noite");
-  assert.equal(moments.pickCurrentMomentSlug(new Date(2026, 11, 7, 7, 0)), "plantao");
+  assert.equal(moments.pickCurrentMomentSlug(cityDate(2026, 11, 7, 7, 0)), "plantao");
   const statusOf = (business) => ({ isOpenNow: business.businessSlug === "sushi-hana-demo" });
   const night = moments.listMomentBusinesses("noite", DEMO_FOOD_BUSINESSES, statusOf);
   assert.equal(night.businesses[0].businessSlug, "sushi-hana-demo");

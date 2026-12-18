@@ -49,6 +49,21 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
   await page.waitForSelector("#checkout-name-input");
   check("sacola separa as duas lojas", await page.locator(".cart-store").count() === 2 &&
     /Revisar e enviar \(2 lojas\)/.test(await page.locator("#generate-order-button").innerText()));
+  await page.goto(indexUrl + "#/painel");
+  await page.selectOption("#panel-business-select", "lanchonete-do-trevo-demo");
+  await page.check('[data-sold-out-slug="x-salada"]');
+  await page.goto(indexUrl + "#/carrinho");
+  await page.fill("#checkout-name-input", "Ana");
+  await page.fill("#checkout-address-input", "Rua A, 10");
+  await page.selectOption("#checkout-payment-select-sorveteria-geladinho-demo", { index: 1 });
+  await page.click("#generate-order-button");
+  await page.waitForSelector(".send-step");
+  check("item esgotado fica guardado e a outra loja segue sozinha",
+    await page.locator(".send-step").count() === 1 && await page.locator('[data-send-app="sorveteria-geladinho-demo"]').count() === 1 &&
+    /X-salada.*esgotado/.test(await page.locator(".send-held").innerText()));
+  await page.goto(indexUrl + "#/painel");
+  await page.uncheck('[data-sold-out-slug="x-salada"]');
+  await page.goto(indexUrl + "#/carrinho");
   await page.fill("#checkout-name-input", "Ana");
   await page.fill("#checkout-address-input", "Rua A, 10");
   await page.fill("#checkout-when-input-sorveteria-geladinho-demo", "agora");
@@ -98,7 +113,25 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
 
   await page.goto(indexUrl + "#/dono/lanchonete-do-trevo-demo");
   await page.waitForSelector("#owner-inbox");
+  /* Valor exato do caixa: lido antes da entrega, logo depois (sem recarregar) e depois da recarga; o pedido conta uma vez só. */
+  const readCashTape = async () => page.evaluate(() => {
+    const totalText = document.querySelector(".cash-tape .tape-total .visually-hidden").textContent /* o outro número do total anima de 0 até o valor */;
+    const countText = document.querySelectorAll(".cash-tape .tape-subtotal")[1].textContent;
+    return { totalCents: Math.round(Number(totalText.replace(/[^\d,]/g, "").replace(",", ".")) * 100), orders: Number(countText.match(/^(\d+)/)[1]),
+      testRows: document.querySelectorAll(".cash-tape .test-tag").length, savedOrders: loadAppOrders().length };
+  });
+  const tapeBefore = await readCashTape();
+  const deliveredCents = await page.evaluate(() => loadAppOrders()[0].totalCents);
   for (const actionName of ["prepare", "dispatch", "finish"]) { await page.locator('#owner-inbox [data-inbox-action="' + actionName + '"]').click(); }
+  check("entrega atualiza a fita sem recarregar", await page.locator(".cash-tape .test-tag").count() === 1);
+  const tapeAfter = await readCashTape();
+  check("caixa sobe exatamente o total do pedido logo após a entrega (" + deliveredCents + " centavos)",
+    deliveredCents > 0 && tapeAfter.totalCents === tapeBefore.totalCents + deliveredCents && tapeAfter.orders === tapeBefore.orders + 1);
+  await page.reload();
+  await page.waitForSelector(".cash-tape");
+  const tapeReloaded = await readCashTape();
+  check("depois da recarga o caixa tem o mesmo valor, sem duplicar o pedido",
+    tapeReloaded.totalCents === tapeAfter.totalCents && tapeReloaded.orders === tapeAfter.orders && tapeReloaded.testRows === 1 && tapeReloaded.savedOrders === 1);
   check("dono marca até 'Entregue'", await page.locator('#owner-inbox .inbox-order[data-status="completed"]').count() === 1);
   await page.goto(indexUrl + "#/pedido/" + await page.evaluate(() => loadAppOrders()[0].orderCode));
   await page.waitForSelector("#track-reorder-button");
@@ -192,6 +225,40 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
   await page.click("#retail-make");
   check("varejo: a pergunta fica pronta com tamanho e cor", /Pergunta pela Vitrine[\s\S]*Tamanho: M[\s\S]*Cor: Preta/.test(await page.locator(".service-message-preview").innerText()));
   await page.click("#retail-close");
+
+  /* Reuse the reordered sandwich. Hash navigation keeps the same document across midnight. */
+  await page.goto(indexUrl + "#/painel");
+  await page.selectOption("#panel-business-select", "lanchonete-do-trevo-demo");
+  const soldOut = '[data-sold-out-slug="x-salada"]';
+  await page.check(soldOut);
+  await page.goto(indexUrl + "#/carrinho");
+  const review = page.locator("#generate-order-button");
+  check("esgotado depois de entrar na sacola bloqueia revisão e explica o motivo",
+    await review.isDisabled() && /X-salada.*esgotado/i.test(await page.locator(".cart-store-closed").first().innerText()));
+  await page.goto(indexUrl + "#/painel");
+  await page.uncheck(soldOut);
+  await page.goto(indexUrl + "#/carrinho");
+  check("reativar libera o mesmo item", await review.isEnabled());
+  await page.goto(indexUrl + "#/painel");
+  await page.fill("#operating-vacation-input", "05122026");
+  await page.click('#operating-vacation-form button[type="submit"]');
+  await page.clock.setFixedTime(new Date("2026-12-03T20:00:00-03:00"));
+  await page.goto(indexUrl + "#/loja/lanchonete-do-trevo-demo");
+  const closedSign = await page.locator(".brand-status-closed .brand-status-title").filter({ hasText: /fechado/i }).count() > 0;
+  await page.click('.nav-tab[href="#/carrinho"]');
+  check("recesso no dia seguinte fecha fachada e sacola sem recarga",
+    closedSign && await review.isDisabled() && /recesso até 05\/12/.test(await page.locator(".cart-store").first().innerText()));
+  await page.reload();
+  check("recesso mantém bloqueio após recarga", await review.isDisabled());
+  await page.clock.setFixedTime(new Date("2026-12-05T20:00:00-03:00"));
+  await page.goto(indexUrl + "#/painel");
+  await page.goto(indexUrl + "#/carrinho");
+  check("último dia de recesso ainda bloqueia", await review.isDisabled());
+  await page.clock.setFixedTime(new Date("2026-12-06T20:00:00-03:00"));
+  await page.goto(indexUrl + "#/painel");
+  await page.goto(indexUrl + "#/carrinho");
+  check("fim do recesso libera no horário normal", await review.isEnabled());
+
 
   /* Computador (1440 px): sem moldura de celular, barra em cima, comanda ao lado do cardápio, carrinho em duas colunas. */
   const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...BRAZIL_CONTEXT });

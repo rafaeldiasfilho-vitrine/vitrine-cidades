@@ -119,6 +119,7 @@ function buildPendingStepHtml(sendStep, stepNumber, totalCount, isNextStep) {
 function buildHeldStoresHtml(heldStores) {
   if (!heldStores || heldStores.length === 0) { return ""; }
   return '<div class="closed-notice send-held">' + heldStores.map(function (heldStore) {
+    if (heldStore.reason) { return escapeHtmlText(heldStore.businessName + " — " + heldStore.reason); }
     return escapeHtmlText(heldStore.businessName) + " está fechado" + (heldStore.nextOpeningLabel ? " (" + escapeHtmlText(heldStore.nextOpeningLabel) + ")" : "") +
       ": o pedido dessa loja continua guardado na sacola.";
   }).join("<br>") + "</div>";
@@ -127,8 +128,18 @@ function buildHeldStoresHtml(heldStores) {
 /* "Pedir pelo app": Enviando… (locked) → Enviado ✓ → the comanda shows as sent and the next one is up. */
 var SEND_FEEDBACK_DELAY_MS = 650;
 
+function requireAvailableStep(step) {
+  if (!step || step.status === "sent") { return true; }
+  var business = findDemoBusinessBySlug(step.businessSlug);
+  if (business && checkOrderAvailability(business, step.items).code === "SUCCESS_BUSINESS_ACCEPTS_ORDER") { return true; }
+  window.location.hash = "#/carrinho";
+  showToastMessage("A disponibilidade mudou. Confira a sacola.");
+  return false;
+}
+
 function handleSendByAppClick(screenRootElement, sendButton) {
   var businessSlug = sendButton.getAttribute("data-send-app");
+  if (!requireAvailableStep(findSendStep(businessSlug))) { return; }
   var lockResult = beginSendStepByApp(businessSlug);
   if (lockResult.code !== "SUCCESS_STEP_SENDING") { return; } /* already sending or sent: the second tap does nothing */
   var stepElement = sendButton.closest(".send-step");
