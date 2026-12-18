@@ -41,3 +41,6 @@ jobs:
       - name: Rodar o fluxo
         working-directory: prototype
         run: node tools/smoke_flow.js
+      - name: Rodar a regressão do turno noturno com recarga
+        working-directory: prototype
+        run: node tools/overnight_reload_flow.js
