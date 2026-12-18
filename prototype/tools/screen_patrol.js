@@ -241,6 +241,8 @@ async function createVariantContext(browser, variant) {
   contextOptions.timezoneId = "America/Sao_Paulo";
   contextOptions.reducedMotion = "reduce"; /* capturas estáveis; o movimento tem testes próprios */
   const context = await browser.newContext(contextOptions);
+  /* Fontes do Google ficam fora: carregar ou falhar em tempos diferentes mexia nas capturas e escondia diferenças reais. */
+  await context.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
   /* Nada sai para a internet: WhatsApp, compartilhar e janelas novas viram registros. */
   await context.addInitScript(() => {
     window.__patrolOpenedUrls = [];

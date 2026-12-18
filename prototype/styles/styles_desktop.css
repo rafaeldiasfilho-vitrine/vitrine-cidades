@@ -16,40 +16,15 @@
   .spotlight-tier-pro .spotlight-title { font-size: 38px; }
   .spotlight-tier-pro .spotlight-buy { margin-top: auto; padding-top: 22px; }
   .spotlight-card.spotlight-tier-plus { max-width: 480px; }
-  :root { --desktop-content-width: 1180px; --desktop-gutter: 32px; --side-slip-width: 340px; }
-  body { overflow-x: clip; }
   /* Bug guard: with a window open, overflow hidden on body and .phone-screen made them the scroller and the sticky top bar and order
      slip jumped back to the top of the page. Only the page (html) stops scrolling here. */
-  body.sheet-open { overflow: visible; overflow-x: clip; }
-  body.sheet-open .phone-screen { overflow: visible; }
   .desktop-only { display: revert; }
   .phone-only-text { display: none; }
 
   /* No phone frame: the page itself scrolls (readAppScrollRoot() then returns null, like on a phone). */
-  .page-backdrop { display: block; min-height: 100vh; padding: 0; background: var(--paper); }
-  .phone-shell { max-width: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; background: var(--paper); }
-  .phone-screen { height: auto; min-height: 100vh; overflow: visible; overscroll-behavior: auto; }
   #screen-root { width: min(var(--desktop-content-width), 100% - 2 * var(--desktop-gutter)); margin: 0 auto; padding-bottom: var(--space-6); }
-  .backdrop-caption { display: none; } /* the site footer below says it */
 
-  /* Top bar: the bottom tabs move up, next to the town name and a search field, under a striped valance. */
-  .bottom-navigation {
-    order: -1; position: sticky; top: 0; bottom: auto; z-index: 40; align-items: center; gap: var(--space-2);
-    padding: 22px max(var(--desktop-gutter), (100% - var(--desktop-content-width)) / 2) 12px;
-    border-top: 0; border-bottom: 1px solid var(--line); box-shadow: 0 6px 18px rgba(27, 24, 56, 0.06);
-    /* Frosted bar (adapted from the progressive-blur prompt, one layer: the menu blurs as it passes under it). */
-    background: color-mix(in srgb, var(--card) 84%, transparent);
-    -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
-  }
-  .bottom-navigation::before {
-    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px;
-    background: repeating-linear-gradient(90deg, var(--awning) 0 22px, var(--stripe-light) 22px 44px);
-  }
-  .bottom-navigation::after {
-    content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 6px; pointer-events: none;
-    background: radial-gradient(circle at 11px 0, var(--awning) 5.5px, transparent 6px) 0 0 / 44px 6px repeat-x;
-  }
-  .nav-pill { display: none; }
+  /* Top bar pieces (nav-brand, search, merchant pill) live here; the bar itself, its tabs and badge are in styles_base.css. */
   .nav-brand {
     flex: none; margin-right: var(--space-3); font-family: var(--font-display); font-stretch: var(--sign-stretch);
     font-size: 24px; font-weight: 800; letter-spacing: -0.2px; color: var(--accent-text); white-space: nowrap;
@@ -65,15 +40,8 @@
     background: var(--awning); color: var(--on-awning); display: inline-flex; align-items: center; justify-content: center;
   }
   .nav-search-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
-  .nav-tab {
-    flex: none; flex-direction: row; gap: 6px; padding: 8px 14px; min-height: 44px; align-items: center;
-    font-size: var(--text-body); border-radius: var(--radius-pill);
-  }
-  .nav-tab svg, .bottom-navigation.nav-pill-ready .nav-tab[aria-current="page"] svg { width: 22px; height: 22px; padding: 0; background: transparent; }
-  .nav-tab[aria-current="page"] { background: var(--nav-active-bg); color: var(--accent-text); }
   .nav-tab:hover { color: var(--ink); background: var(--notice-bg); }
   .nav-tab[aria-current="page"]:hover { background: var(--nav-active-bg); }
-  .nav-cart-badge { position: static; margin-left: 2px; order: 3; }
   /* "Para comerciantes" as a pill whose label steps aside for an arrow on hover (adapted from the button-02
      pill-arrow prompt; CSS only). With the keyboard the arrow shows at once. */
   .nav-merchant-link { flex: none; margin-left: var(--space-2); position: relative; display: flex; align-items: center; height: 44px; font-weight: 700; color: var(--on-awning); white-space: nowrap; }
@@ -230,8 +198,6 @@
   .sheet-overlay { align-items: center; }
   .product-sheet { max-width: 520px; border-radius: 20px; padding: 24px; max-height: 88vh; overflow-y: auto; }
 
-  .toast-message { bottom: 28px; }
-  html { scroll-padding-top: calc(var(--nav-height) + 16px); scroll-padding-bottom: 0; }
 }
 
 /* Small laptop windows: the search field already does what the "Buscar" tab does, so the tab gives it room. */
