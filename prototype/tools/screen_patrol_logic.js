@@ -75,6 +75,7 @@ function buildPatrolScenarios(demoData) {
     { scenarioId: "divulgar", hash: "#/divulgar", title: "Divulgar (folheto)" },
     { scenarioId: "planos", hash: "#/planos", title: "Planos" },
     { scenarioId: "o-que-a-loja-paga", hash: "#/o-que-voce-paga", title: "O que a loja paga" },
+    { scenarioId: "cartoes-wallet", hash: "#/cartoes", title: "Cartões na wallet" },
     { scenarioId: "painel", hash: "#/painel", title: "Painel do comerciante" },
     { scenarioId: "aparencia", hash: "#/aparencia", title: "Aparência da loja" },
     { scenarioId: "administrador", hash: "#/administrador", title: "Administrador" },
