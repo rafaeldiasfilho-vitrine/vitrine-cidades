@@ -41,3 +41,6 @@ jobs:
       - name: Rodar o fluxo
         working-directory: prototype
         run: node tools/smoke_flow.js
+      - name: Rodar o envio pela sacola (WhatsApp x app, celular e computador)
+        working-directory: prototype
+        run: node tools/whatsapp_send_flow.js
