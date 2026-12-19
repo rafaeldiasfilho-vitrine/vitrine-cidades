@@ -305,6 +305,8 @@ function renderCurrentRoute(routeChangeEvent) {
 }
 
 function renderRouteScreen(screenRootElement, routeName, routeParam, routeExtra) {
+  /* Demos (carteira, mesa, garçom) só no endereço de apresentação aprovado: a barreira é aqui, no ponto comum de todas as rotas. */
+  if (isDemoRouteName(routeName) && !isDemoEnvironmentHere()) { renderDemoUnavailableScreen(screenRootElement, routeName, routeParam); markActiveNavigationTab(""); return; }
   if (routeName === "") { renderHomeScreen(screenRootElement); markActiveNavigationTab("home"); }
   else if (routeName === "categoria") { renderCategoryScreen(screenRootElement, routeParam); markActiveNavigationTab("home"); }
   else if (routeName === "loja") { renderBusinessScreen(screenRootElement, routeParam, routeExtra); markActiveNavigationTab("home"); }
@@ -357,6 +359,7 @@ document.addEventListener("click", function (clickEvent) {
 window.addEventListener("DOMContentLoaded", function () {
   document.documentElement.classList.toggle("plans-archived", arePlanScreensArchived());
   loadCartStateFromStorage();
+  document.querySelectorAll("[data-demo-only]").forEach(function (demoOnlyElement) { demoOnlyElement.hidden = !isDemoEnvironmentHere(); });
   wireDesktopTopBar();
   renderCurrentRoute();
 });

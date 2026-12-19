@@ -1,7 +1,7 @@
 "use strict";
 /* Offline fallback, network first: online you always get the newest files (no stale app after a deploy);
    with no signal the app opens from the copy saved on the last visit. Pages only: file:// never registers it. */
-var OFFLINE_CACHE_NAME = "vitrine-offline-v1";
+var OFFLINE_CACHE_NAME = "vitrine-offline-v2";
 
 self.addEventListener("install", function () { self.skipWaiting(); });
 self.addEventListener("activate", function (activateEvent) {

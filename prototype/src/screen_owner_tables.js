@@ -8,16 +8,17 @@ var OWNER_TABLE_QR_NUMBER = 7;
 function formatOwnerTableMinutes(waitMs) { return waitMs > 0 ? formatTableWait(waitMs) + " min" : "—"; }
 
 function buildOwnerTableQrHtml(business) {
-  var linkResult = buildTableLinkUrl(PUBLIC_STORE_BASE_URL, business.businessSlug, OWNER_TABLE_QR_NUMBER);
+  var linkResult = buildTableLinkUrl(buildDemoPageBaseUrl(window.location.href), business.businessSlug, OWNER_TABLE_QR_NUMBER);
   var qrSvg = linkResult.code === "SUCCESS_LINK_BUILT" ? buildQrCodeSvg(encodeQrCodeMatrix(linkResult.linkUrl), "QR code da mesa " + OWNER_TABLE_QR_NUMBER + " de " + business.businessName) : "";
   var optionsHtml = [];
   for (var tableNumber = 1; tableNumber <= 12; tableNumber += 1) { optionsHtml.push('<option value="' + tableNumber + '"' + (tableNumber === OWNER_TABLE_QR_NUMBER ? " selected" : "") + ">Mesa " + tableNumber + "</option>"); }
   return '<div class="owner-table-qr"><div class="owner-table-qr-code">' + (qrSvg || '<p class="muted-text">Não deu para gerar o QR.</p>') + '</div><div><label class="field-label" for="owner-table-qr-select">QR da mesa</label>' +
     '<select class="field-input" id="owner-table-qr-select">' + optionsHtml.join("") + "</select>" +
-    '<p class="owner-metric-note">Imprima um por mesa, ou grave o mesmo endereço numa etiqueta NFC. Ele abre o cardápio já na mesa ' + OWNER_TABLE_QR_NUMBER + ".</p></div></div>";
+    '<p class="owner-metric-note">QR de demonstração. Não imprima para uso no comércio.</p></div></div>';
 }
 
 function buildOwnerTablesHtml(business) {
+  if (!isDemoEnvironmentHere()) { return ""; } /* fora da apresentação o dono não vê pedidos de mesa nem o QR/NFC da mesa */
   if (!canBusinessTakeTableOrders(business)) { return ""; }
   var summary = summarizeTableOrdersForOwner(loadTableState().orders, business.businessSlug, Date.now());
   var tablesHtml = summary.tables.length ? '<table class="owner-table-list"><thead><tr><th>Mesa</th><th>Pedidos</th><th>Total</th></tr></thead><tbody>' + summary.tables.map(function (tableRow) {
