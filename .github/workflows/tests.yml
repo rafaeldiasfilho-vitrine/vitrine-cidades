@@ -44,3 +44,6 @@ jobs:
       - name: Rodar o envio pela sacola (WhatsApp x app, celular e computador)
         working-directory: prototype
         run: node tools/whatsapp_send_flow.js
+      - name: Rodar a regressão do turno noturno com recarga
+        working-directory: prototype
+        run: node tools/overnight_reload_flow.js
