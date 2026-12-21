@@ -63,14 +63,17 @@ function findActiveTurnForMinute(weeklyHours, jsDayIndex, minuteOfDay) {
   return null;
 }
 
-function buildNextOpeningLabel(weeklyHours, referenceDate) {
+/* nextWeekHours (optional): the real weekly schedule, used for every day after today. The hours that decide "open now"
+   carry the owner's marks and end yesterday's overnight turn, so they must not also decide the next opening: a store that
+   opens only on Thursdays (18:00 to 02:00) and was closed this Thursday still says "abre quinta às 18:00" next. */
+function buildNextOpeningLabel(weeklyHours, referenceDate, nextWeekHours) {
   var cityNow = businessHoursClockApi.getCityClockParts(referenceDate);
   if (!cityNow) { return null; }
   var minuteNow = cityNow.hours * 60 + cityNow.minutes;
   var dayOffset;
   for (dayOffset = 0; dayOffset <= 7; dayOffset += 1) {
     var jsDayIndex = (cityNow.weekday + dayOffset) % 7;
-    var dayTurns = readValidTurnsForDay(weeklyHours, WEEKDAY_KEYS_BY_JS_DAY[jsDayIndex]);
+    var dayTurns = readValidTurnsForDay(dayOffset >= 1 && nextWeekHours ? nextWeekHours : weeklyHours, WEEKDAY_KEYS_BY_JS_DAY[jsDayIndex]);
     var bestOpenText = null;
     var bestOpenMinutes = null;
     var turnIndex;
@@ -91,7 +94,7 @@ function buildNextOpeningLabel(weeklyHours, referenceDate) {
   return null;
 }
 
-function getBusinessOpenStatus(weeklyHours, referenceDate) {
+function getBusinessOpenStatus(weeklyHours, referenceDate, nextWeekHours) {
   if (!weeklyHours || typeof weeklyHours !== "object") {
     return { code: "ERROR_MISSING_WEEKLY_HOURS", isOpenNow: false, nextOpeningLabel: null, closesLabel: null };
   }
@@ -103,7 +106,7 @@ function getBusinessOpenStatus(weeklyHours, referenceDate) {
     return { code: "SUCCESS_OPEN", isOpenNow: true, nextOpeningLabel: null, closesLabel: "fecha às " + activeTurn.closesLabel,
       closesInMinutes: activeTurn.closesInMinutes };
   }
-  return { code: "SUCCESS_CLOSED", isOpenNow: false, nextOpeningLabel: buildNextOpeningLabel(weeklyHours, referenceDate), closesLabel: null };
+  return { code: "SUCCESS_CLOSED", isOpenNow: false, nextOpeningLabel: buildNextOpeningLabel(weeklyHours, referenceDate, nextWeekHours), closesLabel: null };
 }
 
 function buildTodayHoursLabel(weeklyHours, referenceDate) {
@@ -115,8 +118,8 @@ function buildTodayHoursLabel(weeklyHours, referenceDate) {
   return "hoje: " + todayTurns.map(function (turnPair) { return turnPair[0] + " às " + turnPair[1]; }).join(" e ");
 }
 
-function checkBusinessAcceptsOrderNow(weeklyHours, referenceDate) {
-  var openStatus = getBusinessOpenStatus(weeklyHours, referenceDate);
+function checkBusinessAcceptsOrderNow(weeklyHours, referenceDate, nextWeekHours) {
+  var openStatus = getBusinessOpenStatus(weeklyHours, referenceDate, nextWeekHours);
   if (openStatus.code === "ERROR_MISSING_WEEKLY_HOURS") { return { code: "ERROR_MISSING_WEEKLY_HOURS", nextOpeningLabel: null }; }
   if (!openStatus.isOpenNow) { return { code: "ERROR_BUSINESS_CLOSED", nextOpeningLabel: openStatus.nextOpeningLabel }; }
   return { code: "SUCCESS_BUSINESS_ACCEPTS_ORDER", nextOpeningLabel: null };

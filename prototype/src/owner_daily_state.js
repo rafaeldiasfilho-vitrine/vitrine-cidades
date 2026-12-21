@@ -43,7 +43,16 @@ function applyStoredClosedTodayToDemoData() {
     var hoursMark = storedMarks.todayHours[slug];
     if (hoursMark && hoursMark.isoDate === formatLocalIsoDate(referenceDate)) {
       var hoursResult = applyTodayHoursToBusiness(business, hoursMark.openClock, hoursMark.closeClock, referenceDate);
-      if (hoursResult.code === "SUCCESS_TODAY_HOURS_SET") { replaceDemoBusinessEverywhere(hoursResult.business); }
+      if (hoursResult.code === "SUCCESS_TODAY_HOURS_SET") { replaceDemoBusinessEverywhere(hoursResult.business); return; }
+    }
+    /* No mark for today. A mark that was valid yesterday is not brought back, but it still decides one thing: what the
+       overnight turn of yesterday does after midnight. Closed by the owner (recess, "fechado hoje"): it does not run.
+       Special hours of yesterday ("hoje das 20h às 03h"): that turn runs until its own closing time, not the usual one. */
+    var yesterdayIso = formatLocalIsoDate(new Date(referenceDate.getTime() - 86400000));
+    var yesterdayClosed = (typeof storedMarks.vacation[slug] === "string" && storedMarks.vacation[slug] >= yesterdayIso) || storedMarks.closedToday[slug] === yesterdayIso;
+    if (yesterdayClosed) { replaceDemoBusinessEverywhere(Object.assign({}, business, { overnightSpillEndedOn: yesterdayIso })); return; }
+    if (hoursMark && hoursMark.isoDate === yesterdayIso) {
+      replaceDemoBusinessEverywhere(Object.assign({}, business, { yesterdayTurnOverride: { isoDate: yesterdayIso, turns: [[hoursMark.openClock, hoursMark.closeClock]] } }));
     }
   });
 }
