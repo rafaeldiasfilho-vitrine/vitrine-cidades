@@ -153,3 +153,12 @@ test("store initials and pastel colour keep #1A1A1A readable (AA) for every samp
     assert.ok((luminance(pastel) + 0.05) / (luminance("#1A1A1A") + 0.05) >= 4.5, business.businessSlug + " " + pastel);
   }
 });
+
+test("bug 22/12 (revisão do Dot): oferta do dia nunca aponta para produto com prazo de retirada, como a marmita 'retirar até 11h30'", () => {
+  const { DEMO_FOOD_BUSINESSES } = require("../data/demo_food_businesses_data.js");
+  for (const business of DEMO_FOOD_BUSINESSES.filter((shop) => shop.dailyOffer)) {
+    const product = business.menuSections.flatMap((section) => section.products).find((item) => item.productSlug === business.dailyOffer.productSlug);
+    assert.ok(product, business.businessSlug + ": oferta aponta para produto que existe");
+    assert.doesNotMatch(String(product.productDescription || ""), /retirar até|até \d{1,2}h/i, business.businessSlug + ": " + product.productSlug);
+  }
+});

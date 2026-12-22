@@ -75,7 +75,7 @@ var DEMO_FOOD_BUSINESSES = [
     deliveryFeeCents: 0,
     avgPrepMinutes: 0,
     isHighlighted: true,
-    dailyOffer: { productSlug: "marmita-do-dia", fromCents: 2200, toCents: 1800 }, /* optional: home "Ofertas do dia" */
+    dailyOffer: { productSlug: "bolo-cenoura", fromCents: 5200, toCents: 4500 }, /* optional: home "Ofertas do dia" */
     weeklyHours: {
       sun: [], mon: [["08:00", "17:00"]], tue: [["08:00", "17:00"]], wed: [["08:00", "17:00"]],
       thu: [["08:00", "17:00"]], fri: [["08:00", "17:00"]], sat: [["08:00", "12:00"]]

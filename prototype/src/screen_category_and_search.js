@@ -68,6 +68,35 @@ function buildSearchNoticeBoardHtml() {
 }
 
 /* The query lives in the address (#/buscar/<texto>), so coming back from a store shows the same results. */
+var SEARCH_RETURN_STORAGE_KEY = "vitrine-search-return";
+
+function readSearchScrollTop() {
+  var scrollRoot = readAppScrollRoot();
+  return scrollRoot ? scrollRoot.scrollTop : window.scrollY;
+}
+
+function saveSearchReturnMark(queryText, resultsElement, resultLink) {
+  var resultIndex = Array.prototype.indexOf.call(resultsElement.querySelectorAll("a[href]"), resultLink);
+  var built = buildSearchReturnMark(queryText, readSearchScrollTop(), resultIndex);
+  if (built.code !== "SUCCESS_MARK_BUILT") { return; }
+  try { window.sessionStorage.setItem(SEARCH_RETURN_STORAGE_KEY, JSON.stringify(built.mark)); } catch (storageError) { /* private mode: back starts at the top */ }
+}
+
+/* Runs after the router has scrolled to the top and focused the heading, so the spot and the result win. */
+function restoreSearchReturnMark(queryText, resultsElement) {
+  var savedMark = null;
+  try { savedMark = JSON.parse(window.sessionStorage.getItem(SEARCH_RETURN_STORAGE_KEY) || "null"); window.sessionStorage.removeItem(SEARCH_RETURN_STORAGE_KEY); } catch (storageError) { savedMark = null; }
+  var plan = planSearchReturn(savedMark, queryText);
+  if (plan.code !== "SUCCESS_RETURN_PLANNED") { return; }
+  var restoreTimer = window.setTimeout(function () {
+    var scrollRoot = readAppScrollRoot();
+    if (scrollRoot) { scrollRoot.scrollTop = plan.scrollTopPx; } else { window.scrollTo(0, plan.scrollTopPx); }
+    var resultLink = resultsElement.querySelectorAll("a[href]")[plan.resultIndex];
+    if (resultLink) { resultLink.focus({ preventScroll: true }); }
+  }, 0);
+  registerRouteCleanup(function () { window.clearTimeout(restoreTimer); });
+}
+
 function renderSearchScreen(screenRootElement, initialQueryText) {
   screenRootElement.innerHTML =
     '<div class="screen-header"><h1 class="screen-title">Buscar na cidade</h1></div>' +
@@ -93,6 +122,8 @@ function renderSearchScreen(screenRootElement, initialQueryText) {
   }
   searchInputElement.addEventListener("input", function () { showResultsFor(searchInputElement.value); rememberQueryInAddress(searchInputElement.value); });
   searchResultsElement.addEventListener("click", function (clickEvent) {
+    var resultLink = clickEvent.target.closest("a[href]");
+    if (resultLink) { saveSearchReturnMark(searchInputElement.value, searchResultsElement, resultLink); return; }
     var suggestionButton = clickEvent.target.closest("[data-search-suggestion]");
     if (!suggestionButton) { return; }
     searchInputElement.value = suggestionButton.getAttribute("data-search-suggestion");
@@ -102,6 +133,7 @@ function renderSearchScreen(screenRootElement, initialQueryText) {
   if (typeof initialQueryText === "string" && initialQueryText.trim() !== "") {
     searchInputElement.value = initialQueryText;
     showResultsFor(initialQueryText);
+    restoreSearchReturnMark(initialQueryText, searchResultsElement);
     return; /* coming back to results: no keyboard popping up */
   }
   searchInputElement.focus();

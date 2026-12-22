@@ -30,7 +30,7 @@ function findDemoCategoryBySlug(categorySlug) {
    Orders still follow the hours only. */
 function getBusinessOpenStatusNow(business) {
   var referenceDate = new Date();
-  var openStatus = getBusinessOpenStatus(resolveEffectiveWeeklyHours(business, referenceDate), referenceDate);
+  var openStatus = getBusinessOpenStatus(resolveEffectiveWeeklyHours(business, referenceDate), referenceDate, business.weeklyHoursBeforeClosedToday || business.weeklyHours);
   if (Array.isArray(business.pharmacyProducts)) {
     openStatus = applyDutyToOpenStatus(openStatus, business.businessSlug, getActiveDutyRoster(), referenceDate);
   }

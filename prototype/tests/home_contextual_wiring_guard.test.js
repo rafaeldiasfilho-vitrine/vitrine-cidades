@@ -34,3 +34,11 @@ test("phone stylesheet has no desktop media query; desktop rules live in styles_
   assert.ok(block.includes(".hc-columns { display: grid; grid-template-columns: minmax(0, 1fr) 300px;"));
   assert.match(read("index.html"), /styles_home_contextual\.css[\s\S]*styles_desktop\.css/, "desktop rules load after the phone ones");
 });
+
+test("bug 22/12 (revisão do Dot): no celular o plantão com 'Ligar' e 'Como chegar' fica logo abaixo da busca", () => {
+  const home = read("src/screen_home.js");
+  assert.match(home, /buildHomeSearchHtml\(\) \+ buildHomeDutySideHtml\("phone"\)/);
+  assert.match(home, />Como chegar<\/a>/);
+  assert.match(home, /buildGoogleMapsSearchLink\(dutyPharmacy\.addressLine\)/);
+  assert.match(read("styles/styles_desktop.css"), /\.hc-duty-phone \{ display: none; \}/, "on a computer only the side card shows");
+});

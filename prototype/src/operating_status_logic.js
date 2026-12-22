@@ -116,23 +116,46 @@ function describeOperatingException(business, referenceDate) {
   return null;
 }
 
+/* A turn that opens one day and closes after midnight ("18:00" to "02:00"): it spills into the next day. */
+function isOperatingTurnOvernight(turnPair) {
+  if (!Array.isArray(turnPair) || turnPair.length < 2) { return false; }
+  var openMinutes = parseClockTimeToMinutes(turnPair[0]);
+  var closeMinutes = parseClockTimeToMinutes(turnPair[1]);
+  return typeof openMinutes === "number" && typeof closeMinutes === "number" && !isNaN(openMinutes) && !isNaN(closeMinutes) && closeMinutes <= openMinutes;
+}
+
+/* What the previous day leaves running after midnight. Its own mark decides: a recess or "fechado hoje" on that day
+   leaves nothing, "hoje só das..." leaves only the owner's turn. Today's own mark also ends any spill from yesterday. */
 function resolveEffectiveWeeklyHours(business, referenceDate) {
   if (!business || !business.weeklyHours) { return business ? business.weeklyHours : null; }
   var activeException = describeOperatingException(business, referenceDate);
   var originalHours = business.weeklyHoursBeforeClosedToday || business.weeklyHours;
-  if (activeException && (activeException.kind === "vacation" || activeException.kind === "closed_today")) {
-    var closedHours = Object.assign({}, originalHours);
-    closedHours[readOperatingWeekdayKey(referenceDate)] = [];
-    return closedHours;
+  var todayKey = readOperatingWeekdayKey(referenceDate);
+  var yesterdayDate = new Date(referenceDate.getTime() - 86400000);
+  var yesterdayKey = readOperatingWeekdayKey(yesterdayDate);
+  var yesterdayIso = formatOperatingIsoDate(yesterdayDate);
+  var effectiveHours = Object.assign({}, originalHours);
+  var yesterdayTurns = Array.isArray(originalHours[yesterdayKey]) ? originalHours[yesterdayKey] : [];
+  var yesterdaySpillEnded = false;
+  if (isOperatingIsoDate(business.vacationUntil) && business.vacationUntil >= yesterdayIso) { yesterdaySpillEnded = true; }
+  if (business.closedTodayOn === yesterdayIso || business.overnightSpillEndedOn === yesterdayIso) { yesterdaySpillEnded = true; }
+  if (business.todayHoursOn === yesterdayIso) {
+    yesterdayTurns = Array.isArray(business.weeklyHours[yesterdayKey]) ? business.weeklyHours[yesterdayKey] : [];
   }
-  if (activeException && activeException.kind === "hours_today") { return business.weeklyHours; }
-  return originalHours;
+  if (business.yesterdayTurnOverride && business.yesterdayTurnOverride.isoDate === yesterdayIso && Array.isArray(business.yesterdayTurnOverride.turns)) {
+    yesterdayTurns = business.yesterdayTurnOverride.turns; /* the owner's special turn of yesterday, read again after a reload */
+  }
+  if (activeException) { yesterdaySpillEnded = true; }
+  effectiveHours[yesterdayKey] = yesterdaySpillEnded ? yesterdayTurns.filter(function (turnPair) { return !isOperatingTurnOvernight(turnPair); }) : yesterdayTurns;
+  if (activeException && (activeException.kind === "vacation" || activeException.kind === "closed_today")) { effectiveHours[todayKey] = []; }
+  if (activeException && activeException.kind === "hours_today") { effectiveHours[todayKey] = business.weeklyHours[todayKey]; }
+  return effectiveHours;
 }
 
 /* The one answer for "can this store take an order now", used by the checkout; the hours part is the shared hours logic. */
 function checkBusinessAcceptsOrderToday(business, referenceDate) {
   if (!business || !business.weeklyHours) { return { code: "ERROR_MISSING_WEEKLY_HOURS", nextOpeningLabel: null }; }
-  var acceptance = operatingHoursApi.checkBusinessAcceptsOrderNow(resolveEffectiveWeeklyHours(business, referenceDate), referenceDate);
+  var acceptance = operatingHoursApi.checkBusinessAcceptsOrderNow(resolveEffectiveWeeklyHours(business, referenceDate), referenceDate, business.weeklyHoursBeforeClosedToday || business.weeklyHours);
   var activeException = describeOperatingException(business, referenceDate);
   if (acceptance.code === "ERROR_BUSINESS_CLOSED" && activeException && activeException.kind === "vacation") {
     var untilParts = activeException.untilIso.split("-");
