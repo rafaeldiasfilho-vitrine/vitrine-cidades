@@ -129,6 +129,10 @@
 .send-step.receipt .send-step-alt a { color: var(--accent-text); }
 .send-step-button[aria-busy="true"], .send-step-button[aria-busy="true"]:disabled { cursor: progress; opacity: 1; background: var(--awning); border-color: var(--awning); color: var(--on-awning); }
 .send-step-button.is-sent { background: var(--wa-green); border-color: var(--wa-green); color: #FFFFFF; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .send-step-button.is-sent { color: #111111; }
+}
+:root[data-theme="dark"] .send-step-button.is-sent { color: #111111; }
 
 /* Loja travada na tela de envio (item esgotado depois da revisão, ou loja fechada): só ela, a outra segue. */
 .send-step.is-blocked { border-color: var(--line); opacity: 0.92; }
