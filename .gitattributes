@@ -1,0 +1,2 @@
+# GitHub took every .js under prototype/ for the Prototype.js library and hid it, so CodeQL could not offer JavaScript.
+prototype/** linguist-vendored=false
