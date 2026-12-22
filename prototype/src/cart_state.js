@@ -31,6 +31,8 @@ function clearCurrentCartState() {
 }
 
 function addProductToCurrentCart(businessSlug, product, quantity, selectedAddons, noteText) {
+  var orderWindow = checkProductOrderWindow(product, new Date());
+  if (orderWindow.code === "ERROR_PAST_LIMIT") { return { code: "ERROR_PRODUCT_PAST_LIMIT", reason: orderWindow.reason, cartState: CURRENT_CART_STATE }; }
   var addResult = addItemToCartState(CURRENT_CART_STATE, businessSlug, product, quantity, selectedAddons, noteText);
   if (addResult.code === "SUCCESS_ITEM_ADDED") { replaceCurrentCartState(addResult.cartState); }
   return addResult;

@@ -1,4 +1,6 @@
 "use strict";
+
+var checkoutWindowApi = (typeof module !== "undefined" && module.exports) ? require("./product_order_window_logic.js") : { checkProductOrderWindow: checkProductOrderWindow };
 /* Checkout form choices. Pure: returns option data; the screen turns it into HTML. */
 
 var checkoutClockApi = (typeof module !== "undefined" && module.exports) ? require("./city_clock_logic.js") : { getCityDateAtNoon: getCityDateAtNoon };
@@ -70,8 +72,9 @@ function buildEarliestOrderDateText(cartItems, referenceDate, weeklyHours) {
 }
 
 /* A product that sold out (or left the menu) after it went into the bag keeps that store's order from going out; the
-   bag is not touched and the other stores go on. findProductBySlug(business, productSlug) is passed in so this stays pure. */
-function checkCartItemsAvailable(business, cartItems, findProductBySlug) {
+   bag is not touched and the other stores go on. findProductBySlug(business, productSlug) is passed in so this stays pure.
+   With referenceDate, an item past its daily limit (product.orderUntil, e.g. the marmita until 11h30) holds it too. */
+function checkCartItemsAvailable(business, cartItems, findProductBySlug, referenceDate) {
   var storeItems = (Array.isArray(cartItems) ? cartItems : []).filter(function (cartItem) {
     return cartItem && business && cartItem.businessSlug === business.businessSlug;
   });
@@ -79,6 +82,14 @@ function checkCartItemsAvailable(business, cartItems, findProductBySlug) {
     var currentProduct = findProductBySlug(business, cartItem.productSlug);
     return !currentProduct || currentProduct.soldOut === true;
   });
+  if (!unavailableItem && referenceDate instanceof Date) {
+    var lateWindow = null;
+    var lateItem = storeItems.find(function (cartItem) {
+      lateWindow = checkoutWindowApi.checkProductOrderWindow(findProductBySlug(business, cartItem.productSlug), referenceDate);
+      return lateWindow.code === "ERROR_PAST_LIMIT";
+    });
+    if (lateItem) { return { code: "ERROR_PRODUCT_PAST_LIMIT", productSlug: lateItem.productSlug, reason: lateWindow.reason + " Retire o item para continuar." }; }
+  }
   if (!unavailableItem) { return { code: "SUCCESS_ITEMS_AVAILABLE" }; }
   return { code: "ERROR_PRODUCT_SOLD_OUT", productSlug: unavailableItem.productSlug,
     reason: unavailableItem.productName + " está esgotado ou saiu do cardápio. Retire o item para continuar." };

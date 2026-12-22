@@ -139,13 +139,17 @@ function buildMenuSectionsHtml(business) {
       var productTags = "";
       if (menuProduct.orderOnlyMinDays) { productTags += ' <span class="info-tag">sob encomenda, ' + menuProduct.orderOnlyMinDays + " dias</span>"; }
       if (menuProduct.soldOut) { productTags += ' <span class="info-tag tag-soldout">esgotado hoje</span>'; }
+      var orderWindow = checkProductOrderWindow(menuProduct, new Date());
+      if (orderWindow.code === "SUCCESS_BEFORE_LIMIT") { productTags += ' <span class="info-tag">pedidos até ' + orderWindow.untilLabel + "</span>"; }
+      if (orderWindow.code === "ERROR_PAST_LIMIT") { productTags += ' <span class="info-tag tag-soldout">encerrado hoje, era até ' + orderWindow.untilLabel + "</span>"; }
+      var isUnavailable = menuProduct.soldOut || orderWindow.code === "ERROR_PAST_LIMIT";
       productTags += buildOwnerTagsHtml(business, menuProduct); /* "feito hoje", serve N, allergens (screen_store_trust.js) */
       /* The picture is its own button: it opens the product big (spotlight); the rest of the row opens the order sheet. */
       return '<div class="menu-product-item' + (menuProduct.soldOut ? " product-sold-out" : "") + '">' +
         '<button type="button" class="menu-product-emoji menu-product-zoom menu-product-ad" data-zoom-product-slug="' + menuProduct.productSlug + '" aria-label="Ver ' + escapeHtmlText(menuProduct.productName) + ' em tamanho grande" style="' + buildStoreColorStyle(business) + '">' +
         buildProductAdPictureHtml(resolveProductAd(business, menuProduct), "thumb") +
         '<span class="menu-product-zoom-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg></span></button>' +
-        '<button class="menu-product-row' + (menuProduct.soldOut ? " product-sold-out" : "") + '" data-product-slug="' + menuProduct.productSlug + '"' + (menuProduct.soldOut ? ' aria-disabled="true"' : "") + ">" +
+        '<button class="menu-product-row' + (isUnavailable ? " product-sold-out" : "") + '" data-product-slug="' + menuProduct.productSlug + '"' + (isUnavailable ? ' aria-disabled="true"' : "") + ">" +
         /* Name and price share one line joined by a dotted leader, like a printed menu (21st menu-1 reference). */
         '<span class="menu-product-text"><span class="menu-product-line"><span class="menu-product-name">' + escapeHtmlText(menuProduct.productName) + "</span>" +
         '<span class="menu-leader" aria-hidden="true"></span>' +
@@ -265,7 +269,9 @@ function renderBusinessScreen(screenRootElement, businessSlug, sharedProductSlug
   /* A shared product link opens the shop and the product itself; a sold-out or missing product just shows the shop. */
   if (sharedProductSlug && !isPharmacyBusiness && !isServiceBusiness) {
     var sharedProduct = findMenuProductBySlug(business, sharedProductSlug);
+    var sharedWindow = checkProductOrderWindow(sharedProduct, new Date());
     if (sharedProduct && sharedProduct.soldOut) { showToastMessage("Esse produto está esgotado hoje."); }
+    else if (sharedWindow.code === "ERROR_PAST_LIMIT") { showToastMessage(sharedWindow.reason); }
     else if (sharedProduct) { openProductSheet(business, sharedProduct); }
   }
   screenRootElement.querySelectorAll("[data-product-slug]").forEach(function (productButton) {
@@ -273,6 +279,8 @@ function renderBusinessScreen(screenRootElement, businessSlug, sharedProductSlug
       var menuProduct = findMenuProductBySlug(business, productButton.getAttribute("data-product-slug"));
       if (!menuProduct) { return; }
       if (menuProduct.soldOut) { showToastMessage("Esse produto está esgotado hoje."); return; }
+      var rowWindow = checkProductOrderWindow(menuProduct, new Date());
+      if (rowWindow.code === "ERROR_PAST_LIMIT") { showToastMessage(rowWindow.reason); return; }
       openProductSheet(business, menuProduct);
     });
   });
@@ -306,6 +314,8 @@ function openProductSheet(business, menuProduct, sheetOptions) {
     '<div class="sheet-head"><h2 class="sheet-title" id="sheet-title-text" tabindex="-1">' + escapeHtmlText(menuProduct.productName) + "</h2>" +
     '<button type="button" class="sheet-close-button" id="sheet-close-button" aria-label="Fechar">✕</button></div>' +
     '<p class="muted-text">' + escapeHtmlText(menuProduct.productDescription) + "</p>" +
+    (checkProductOrderWindow(menuProduct, new Date()).code === "SUCCESS_BEFORE_LIMIT" ? '<p class="muted-text"><span class="info-tag">só hoje</span> pedidos até ' +
+      checkProductOrderWindow(menuProduct, new Date()).untilLabel + "; não dá para encomendar para outro dia.</p>" : "") +
     (menuProduct.orderOnlyMinDays ? '<p class="muted-text"><span class="info-tag">sob encomenda</span> pedir com ' + menuProduct.orderOnlyMinDays + " dias de antecedência.</p>" : "") +
     (addonsHtml ? '<h3 class="section-heading" style="margin-left:0">Adicionais</h3>' + addonsHtml : "") +
     (Array.isArray(business.pharmacyProducts) ? "" : '<div class="product-share-row">' + buildProductShareLinkHtml(business, menuProduct) + "</div>") +
@@ -389,7 +399,7 @@ function openProductSheet(business, menuProduct, sheetOptions) {
     if (addButtonElement.classList.contains("is-confirmed")) { return; }
     var noteText = document.getElementById("sheet-note-input").value.trim();
     var addResult = addProductToCurrentCart(business.businessSlug, menuProduct, selectedQuantity, readSelectedAddons(), noteText);
-    if (addResult.code !== "SUCCESS_ITEM_ADDED") { showToastMessage("Não deu para adicionar esse item."); return; }
+    if (addResult.code !== "SUCCESS_ITEM_ADDED") { showToastMessage(addResult.reason || "Não deu para adicionar esse item."); return; }
     updateCartBadgeCount();
     confirmButtonThenRun(addButtonElement, function () {
       if (!sheetOverlayElement.isConnected) { return; } /* the person left the store while the button confirmed */

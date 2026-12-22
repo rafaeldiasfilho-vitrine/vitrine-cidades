@@ -107,7 +107,8 @@ function handleReorderClick(appOrder) {
   var reorderPlan = planReorderFromAppOrder(appOrder, findDemoBusinessBySlug(appOrder.businessSlug));
   if (reorderPlan.code !== "SUCCESS_REORDER_PLANNED") { showToastMessage("Os itens desse pedido não estão no cardápio hoje."); return; }
   reorderPlan.reorderItems.forEach(function (reorderItem) {
-    addProductToCurrentCart(appOrder.businessSlug, reorderItem.product, reorderItem.quantity, reorderItem.selectedAddons, reorderItem.noteText);
+    var addResult = addProductToCurrentCart(appOrder.businessSlug, reorderItem.product, reorderItem.quantity, reorderItem.selectedAddons, reorderItem.noteText);
+    if (addResult.code !== "SUCCESS_ITEM_ADDED") { reorderPlan.skippedNames.push(reorderItem.product.productName); }
   });
   var toastParts = ["Itens de volta na sacola" + (reorderPlan.priceChanged ? ", com o preço de hoje" : "") + ". Confira antes de enviar."];
   if (reorderPlan.skippedNames.length) { toastParts.push("Fora do cardápio hoje: " + reorderPlan.skippedNames.join(", ") + "."); }

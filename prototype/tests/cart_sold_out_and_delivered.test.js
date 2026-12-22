@@ -60,7 +60,7 @@ test("the bag screen and the send step ask the availability check before reviewi
   const read = (file) => fs.readFileSync(path.join(__dirname, "..", "src", file), "utf8");
   const checkout = read("screen_cart_checkout.js");
   assert.match(checkout, /function readOrderAcceptance\(business\) \{\s*return checkOrderAvailability\(business, CURRENT_CART_STATE\.items\)/);
-  assert.match(checkout, /checkCartItemsAvailable\(business, items, findMenuProductBySlug\)/);
+  assert.match(checkout, /checkCartItemsAvailable\(business, items, findMenuProductBySlug, new Date\(\)\)/);
   assert.match(checkout, /if \(orderAcceptance\.reason\) \{ return orderAcceptance\.reason; \}/);
   assert.match(checkout, /reason: orderAcceptance\.reason/);
   const send = read("screen_order_send.js");

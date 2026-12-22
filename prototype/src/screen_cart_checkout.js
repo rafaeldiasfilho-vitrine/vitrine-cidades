@@ -45,7 +45,7 @@ function readOrderAcceptance(business) {
 function checkOrderAvailability(business, items) {
   var acceptance = checkBusinessAcceptsOrderToday(business, new Date());
   if (acceptance.code !== "SUCCESS_BUSINESS_ACCEPTS_ORDER") { return acceptance; }
-  var availability = checkCartItemsAvailable(business, items, findMenuProductBySlug);
+  var availability = checkCartItemsAvailable(business, items, findMenuProductBySlug, new Date());
   if (availability.code !== "SUCCESS_ITEMS_AVAILABLE") {
     return { code: availability.code, nextOpeningLabel: null, reason: availability.reason };
   }
@@ -255,7 +255,7 @@ function countOpenCartStores(cartEntries) {
 function buildSendButtonLabel(cartEntries) {
   var openCount = countOpenCartStores(cartEntries);
   if (openCount === 0) {
-    var hasUnavailableItem = cartEntries.some(function (entry) { return readOrderAcceptance(entry.business).code === "ERROR_PRODUCT_SOLD_OUT"; });
+    var hasUnavailableItem = cartEntries.some(function (entry) { return /^ERROR_PRODUCT_(SOLD_OUT|PAST_LIMIT)$/.test(readOrderAcceptance(entry.business).code); });
     return hasUnavailableItem ? "Revise os itens indisponíveis" : "Lojas fechadas agora";
   }
   return openCount > 1 ? "Revisar e enviar (" + openCount + " lojas)" : "Revisar e enviar";

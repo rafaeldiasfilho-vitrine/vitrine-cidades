@@ -89,7 +89,7 @@ var DEMO_FOOD_BUSINESSES = [
         { productSlug: "cento-brigadeiro", ownerTags: { allergens: ["leite"] }, inShowcase: true, productName: "Cento de brigadeiro", productDescription: "100 unidades enroladas na hora", priceCents: 9000, productEmoji: "🍫", orderOnlyMinDays: 3 }
       ] },
       { sectionName: "Marmitas", products: [
-        { productSlug: "marmita-do-dia", inShowcase: true, productName: "Marmita do dia", productDescription: "Cardápio muda todo dia; retirar até 11h30", priceCents: 1800, productEmoji: "🍱" }
+        { productSlug: "marmita-do-dia", inShowcase: true, productName: "Marmita do dia", productDescription: "Cardápio muda todo dia; retirar até 11h30", orderUntil: "11:30", priceCents: 1800, productEmoji: "🍱" }
       ] }
     ]
   },
