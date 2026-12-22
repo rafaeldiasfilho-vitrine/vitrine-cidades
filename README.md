@@ -8,7 +8,7 @@ Este repositório tem o **protótipo clicável** usado para validar a ideia com 
 
 > Os comércios, preços e telefones são **fictícios**, com uma exceção: a **RD Engenharia** é uma empresa de verdade, usada como loja de teste, e o pedido de orçamento dela abre o WhatsApp real.
 >
-> Não há servidor: pedidos, cadastros e logins ficam só no navegador de quem está testando.
+> Não envie mensagens a contatos reais durante os testes. O protótipo não tem servidor próprio: pedidos simulados e cadastros ficam no navegador, e não há autenticação real.
 
 ## O que o protótipo mostra
 
@@ -16,9 +16,9 @@ Este repositório tem o **protótipo clicável** usado para validar a ideia com 
 - Início com busca, farmácia de plantão, categorias, lojas abertas agora e "Sobrou hoje"
 - Lojas de comida com cardápio, adicionais, observação, encomenda e esgotados; salão, oficina e engenharia com pedido de horário ou orçamento; varejo com catálogo e pergunta pelo WhatsApp
 - Horário no relógio de Ibirá, com aviso se a loja confirmou o funcionamento hoje, fechou por exceção ou está de recesso
-- Sacola com várias lojas: pedido pelo app (`#/enviar`), acompanhamento (`#/meus-pedidos`) e "Pedir de novo"; o WhatsApp é a segunda opção. O pagamento é direto com a loja
-- Pedido na mesa pelo QR (`#/mesa/<loja>/<mesa>`), com "Chamar garçom" e "Pedir a conta"
-- Escala de plantão com fonte e data; se não estiver confirmada, o app avisa em vez de chutar (`#/farmacias`)
+- Sacola com várias lojas: simulação de pedido pelo app (`#/enviar`), acompanhamento local (`#/meus-pedidos`) e "Pedir de novo". Também prepara mensagem para WhatsApp; o app não processa pagamento
+- Demonstração de mesa por QR (`#/mesa/<loja>/<mesa>`): simula pedido, chamada de garçom e pedido da conta. Não envia nada a outro aparelho
+- Diretório de farmácias (`#/farmacias`), sem compra de medicamentos. A escala do protótipo é demonstrativa, não oficial; a tela mostra fonte e data e sinaliza quando não há confirmação
 - Busca por loja e por prato, com o mais barato entre os cardápios (remédios não aparecem)
 - Lojas salvas (`#/minhas-lojas`), privacidade e meus dados (`#/privacidade`), ajuda (`#/ajuda`), informar erro e sugerir loja (`#/sugerir`)
 - Compartilhar loja, produto e categoria, e QR code da loja
@@ -29,8 +29,8 @@ Este repositório tem o **protótipo clicável** usado para validar a ideia com 
 - Entrar sem senha (`#/entrar`): o código de demonstração aparece na própria tela
 - Editor do cardápio e dos dados da loja (`#/editar-loja`)
 - Painel do dono (`#/dono`): pedidos pelo app e de mesa, cliques por produto, metas, gráficos e histórico. O histórico é fictício e o que aparece muda com o plano
-- Horário de hoje, recesso e esgotados (`#/painel`) e efeitos da loja (`#/aparencia`)
-- Tela do garçom (`#/garcom/<loja>`): mapa das mesas e fila de pedidos
+- Horário de hoje, recesso e esgotados (`#/painel`); em Aparência (`#/aparencia`), prévia dos efeitos e limites por plano
+- Demonstração da tela do garçom (`#/garcom/<loja>`): mapa e fila de pedidos simulados, sem sincronização entre aparelhos
 - Planos Grátis, Plus e Pro com lojas de exemplo (`#/planos`), o que a loja paga (`#/o-que-voce-paga`) e folheto de balcão (`#/divulgar`)
 
 **Para o gestor da cidade**
