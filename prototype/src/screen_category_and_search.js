@@ -68,30 +68,33 @@ function buildSearchNoticeBoardHtml() {
 }
 
 /* The query lives in the address (#/buscar/<texto>), so coming back from a store shows the same results. */
-var SEARCH_RETURN_STORAGE_KEY = "vitrine-search-return";
-
 function readSearchScrollTop() {
   var scrollRoot = readAppScrollRoot();
   return scrollRoot ? scrollRoot.scrollTop : window.scrollY;
 }
 
-function saveSearchReturnMark(queryText, resultsElement, resultLink) {
-  var resultIndex = Array.prototype.indexOf.call(resultsElement.querySelectorAll("a[href]"), resultLink);
-  var built = buildSearchReturnMark(queryText, readSearchScrollTop(), resultIndex);
-  if (built.code !== "SUCCESS_MARK_BUILT") { return; }
-  try { window.sessionStorage.setItem(SEARCH_RETURN_STORAGE_KEY, JSON.stringify(built.mark)); } catch (storageError) { /* private mode: back starts at the top */ }
+/* The mark goes into this history entry only: Voltar finds it, a new search (a new entry) starts clean. */
+function writeSearchReturnMark(markOrNull) {
+  var entryState = Object.assign({}, window.history.state || {});
+  if (markOrNull) { entryState.searchReturn = markOrNull; } else { delete entryState.searchReturn; }
+  try { window.history.replaceState(entryState, "", window.location.href); } catch (historyError) { /* file:// on some browsers */ }
+}
+
+function saveSearchReturnMark(queryText, resultLink) {
+  var built = buildSearchReturnMark(queryText, readSearchScrollTop(), resultLink.getAttribute("href"));
+  if (built.code === "SUCCESS_MARK_BUILT") { writeSearchReturnMark(built.mark); }
 }
 
 /* Runs after the router has scrolled to the top and focused the heading, so the spot and the result win. */
 function restoreSearchReturnMark(queryText, resultsElement) {
-  var savedMark = null;
-  try { savedMark = JSON.parse(window.sessionStorage.getItem(SEARCH_RETURN_STORAGE_KEY) || "null"); window.sessionStorage.removeItem(SEARCH_RETURN_STORAGE_KEY); } catch (storageError) { savedMark = null; }
-  var plan = planSearchReturn(savedMark, queryText);
+  var savedMark = window.history.state && window.history.state.searchReturn;
+  var resultLinks = Array.prototype.slice.call(resultsElement.querySelectorAll("a[href]"));
+  var plan = planSearchReturn(savedMark, queryText, resultLinks.map(function (link) { return link.getAttribute("href"); }));
   if (plan.code !== "SUCCESS_RETURN_PLANNED") { return; }
   var restoreTimer = window.setTimeout(function () {
     var scrollRoot = readAppScrollRoot();
     if (scrollRoot) { scrollRoot.scrollTop = plan.scrollTopPx; } else { window.scrollTo(0, plan.scrollTopPx); }
-    var resultLink = resultsElement.querySelectorAll("a[href]")[plan.resultIndex];
+    var resultLink = resultLinks.find(function (link) { return link.getAttribute("href") === plan.resultHref; });
     if (resultLink) { resultLink.focus({ preventScroll: true }); }
   }, 0);
   registerRouteCleanup(function () { window.clearTimeout(restoreTimer); });
@@ -118,12 +121,14 @@ function renderSearchScreen(screenRootElement, initialQueryText) {
   function rememberQueryInAddress(queryText) {
     var trimmedQuery = queryText.trim();
     var searchHash = trimmedQuery ? "#/buscar/" + encodeURIComponent(trimmedQuery) : "#/buscar";
-    try { window.history.replaceState(window.history.state, "", searchHash); } catch (historyError) { /* file:// on some browsers */ }
+    var entryState = Object.assign({}, window.history.state || {});
+    delete entryState.searchReturn; /* new words, new list: the old spot no longer applies */
+    try { window.history.replaceState(entryState, "", searchHash); } catch (historyError) { /* file:// on some browsers */ }
   }
   searchInputElement.addEventListener("input", function () { showResultsFor(searchInputElement.value); rememberQueryInAddress(searchInputElement.value); });
   searchResultsElement.addEventListener("click", function (clickEvent) {
     var resultLink = clickEvent.target.closest("a[href]");
-    if (resultLink) { saveSearchReturnMark(searchInputElement.value, searchResultsElement, resultLink); return; }
+    if (resultLink) { saveSearchReturnMark(searchInputElement.value, resultLink); return; }
     var suggestionButton = clickEvent.target.closest("[data-search-suggestion]");
     if (!suggestionButton) { return; }
     searchInputElement.value = suggestionButton.getAttribute("data-search-suggestion");
