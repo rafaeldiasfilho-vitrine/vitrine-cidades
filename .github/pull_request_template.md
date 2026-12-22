@@ -1,7 +1,7 @@
 ## O que muda
 <!-- Em poucas linhas, o que a pessoa vai ver de diferente. -->
 
-Closes #<!-- número da issue -->
+Issue: #<!-- número da issue -->
 
 ## Fora do escopo
 <!-- O que este PR de propósito não mexe. -->

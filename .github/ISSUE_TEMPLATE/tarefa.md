@@ -8,4 +8,4 @@ about: Algo a fazer no protótipo, na documentação ou no GitHub
 ## Por quê
 
 ## Pronto quando
-- [ ] 
+- [ ] Critério de pronto

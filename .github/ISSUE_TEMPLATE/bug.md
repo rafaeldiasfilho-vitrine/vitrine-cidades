@@ -7,7 +7,7 @@ labels: bug
 ## O que aconteceu
 
 ## Como repetir
-1. 
+1. Primeiro passo
 
 ## O que era para acontecer
 
