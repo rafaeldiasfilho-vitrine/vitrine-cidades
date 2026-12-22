@@ -1,13 +1,13 @@
 # Telas como atualizações — Vitrine Cidades
 
-Versão 0.3 · 2026-12-09 · Parte do [CONTEXT.md](CONTEXT.md). Cada item é uma atualização própria (um PR), na ordem abaixo.
-Enquanto isso, as telas dos planos ficam arquivadas: a chave `PLAN_SCREENS_ARCHIVED` em `prototype/src/merchant_plan_logic.js` as esconde, e o commit `5c0bd6a` do main guarda o estado de antes (`git checkout 5c0bd6a`).
+Versão 0.4 · 2026-12-22 · Parte do [CONTEXT.md](CONTEXT.md). Cada item é uma atualização própria (um PR), na ordem abaixo.
+Os cinco itens foram entregues; do item 4, só o Natal. As próximas tarefas ficam nas issues do GitHub.
 
-## 1. Galeria de efeitos (lógica, sem tela nova) — FEITO em 09/12, sem os limites por plano
+## 1. Galeria de efeitos (lógica, sem tela nova) — FEITO em 09/12
 
-Entregue: `store_effect_logic.js` com capas (troca suave, cortina) e extras (prateleira de destaques, vídeo do prato, imagem para story); campo `storeEffects` em cada loja; farmácia sem efeito promocional. Falta o limite por plano (Grátis/Plus/Pro), que volta junto com o item 5.
+Entregue: `store_effect_logic.js` com capas (troca suave, cortina) e extras (prateleira de destaques, vídeo do prato, imagem para story); campo `storeEffects` em cada loja; farmácia sem efeito promocional. O limite por plano entrou com o item 5.
 
-Transformar os efeitos leves que já existem em itens de uma galeria única: prateleira de destaques, holofote do produto, capa com fotos, vídeo do prato, imagem para story. Esteira e órbita ficam de fora (Especificação Mestra v1.1, aceita em 09/12; ver CONTEXT seção 10).
+Transformar os efeitos leves que já existem em itens de uma galeria única: prateleira de destaques (hoje "Destaques da casa"), capa com fotos, vídeo do prato, imagem para story. Esteira e órbita ficam de fora (Especificação Mestra v1.1, aceita em 09/12; ver CONTEXT seção 10).
 - Cada loja guarda os efeitos que escolheu (campo novo nos dados de exemplo).
 - Uma lógica pura diz o que está liberado: Grátis = conjunto pequeno igual para todos; Plus = quaisquer 3; Pro = todos. Trocar é livre.
 - Cada efeito diz para quais tipos de loja é "recomendado". Farmácia nunca recebe efeito de promoção.
@@ -19,24 +19,24 @@ Entregue: a loja desenha prateleira, vídeo e story só se o comerciante ligou o
 
 A página da loja passa a desenhar os efeitos que o comerciante escolheu, e não mais os efeitos presos a cada loja de exemplo. Os efeitos deixam de ser presos a uma loja de exemplo e qualquer loja pode usar qualquer um. A esteira do Sushi Hana e a órbita do Trevo saem nesse passo.
 
-## 3. Comerciante escolhe os efeitos no painel
+## 3. Comerciante escolhe os efeitos no painel — FEITO em 10/12 (PR 41)
 
-Uma tela "Aparência da loja" no painel: a galeria com prévia de cada efeito, o selo "recomendado para o seu tipo", o contador do plano ("2 de 3 no Plus") e o botão de trocar. No protótipo vale até recarregar (sem servidor).
+Entregue: tela "Aparência da loja" (`#/aparencia`), com capa, extras e datas comemorativas, prévia de cada efeito com as fotos da loja, selo "recomendado para o seu tipo" e aviso do que falta para o efeito aparecer. O contador do plano entrou com o item 5. As mudanças valem até recarregar (sem servidor). Farmácia só vê a capa.
 
-## 4. Efeitos de datas comemorativas
+## 4. Efeitos de datas comemorativas — FEITO em 10/12 só para o Natal (PR 41)
 
-Natal, Páscoa, festa junina, Dia das Mães... Cada efeito de data só aparece na galeria no mês da data. Primeiro a entrar: Natal, porque dezembro é agora.
+Entregue: enfeite de Natal, que só existe em dezembro, na galeria e na loja. Farmácia não recebe. Páscoa, festa junina, Dia das Mães e outras datas ainda não existem.
 
-## 5. Planos voltam, já no conceito novo
+## 5. Planos voltam, já no conceito novo — FEITO em 10/12 (PR 44)
 
-Reescrever a tela `#/planos` como "o que cada plano libera na galeria" e desligar a chave de arquivamento. O "ver como plano" do painel volta mostrando a galeria travada e liberada.
+Entregue: `#/planos` mostra o que cada plano libera, a chave `PLAN_SCREENS_ARCHIVED` foi desligada e "Ver como plano" voltou ao painel. Regras em `store_effect_plan_logic.js`: Grátis = só a capa suave; Plus = até 3 extras à escolha; Pro = todos, inclusive a capa cortina. Os preços entraram depois (PRs 49 e 53).
 
 ## Junto, em outras frentes
 
-- **Pedido pelo app com WhatsApp de saída secundária** e sacola com várias lojas: é o caminho principal do conceito e já tem frente própria.
-- **Painel com cliques por produto:** já existe; só ajustar o texto quando os planos voltarem.
+- **Pedido pelo app com WhatsApp de saída secundária** e sacola com várias lojas: feito como simulação no navegador (PRs 29 e 46).
+- **Painel com cliques por produto:** feito; o que aparece muda com o plano.
 
-## Decisões que ficam para depois (do Rafael)
+## Decisões em aberto (do Rafael)
 
-- Quais efeitos formam o conjunto do Grátis (precisa antes do item 1 terminar; até lá, a lógica usa um conjunto provisório marcado como tal).
-- Se um efeito de data conta nos 3 do Plus ou é extra (precisa antes do item 4).
+- Quais efeitos formam o conjunto do Grátis (#87). Hoje o protótipo libera só a capa suave.
+- Se efeito de data conta nos 3 do Plus ou é extra (#88). Hoje o Natal fica fora do limite no Plus; isso não define a regra das outras datas.
