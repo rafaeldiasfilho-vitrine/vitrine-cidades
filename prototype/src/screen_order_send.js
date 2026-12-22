@@ -43,8 +43,9 @@ function beginSendStepByApp(businessSlug) {
 /* Step 2: places the order in the store's inbox and marks the step; on failure the lock is undone. */
 function finishSendStepByApp(businessSlug) {
   var sendStep = findSendStep(businessSlug);
-  var orderResult = sendStep && sendStep.status === "sending" && getSendStepBlockReason(sendStep)
-    ? { code: "ERROR_ITEM_UNAVAILABLE" }
+  var blockReason = sendStep && sendStep.status === "sending" ? getSendStepBlockReason(sendStep) : "";
+  var orderResult = blockReason
+    ? { code: "ERROR_STEP_UNAVAILABLE", reason: blockReason }
     : sendStep && sendStep.status === "sending"
     ? buildAppOrderFromStep(sendStep, ORDER_SEND_CUSTOMER, Date.now(), createUniqueAppOrderCode()) : { code: "ERROR_STEP_NOT_SENDING" };
   if (orderResult.code === "SUCCESS_APP_ORDER_BUILT" && saveAppOrder(orderResult.appOrder) !== "SUCCESS_ORDER_SAVED") { orderResult = { code: "ERROR_ORDER_NOT_SAVED" }; }
@@ -174,7 +175,7 @@ function handleSendByAppClick(screenRootElement, sendButton) {
     var isOnScreen = document.body.contains(sendButton);
     if (sendResult.code !== "SUCCESS_SENT_BY_APP") {
       if (isOnScreen) { renderOrderSendScreen(screenRootElement); }
-      showToastMessage(sendResult.code === "ERROR_ITEM_UNAVAILABLE" ? "Um item dessa loja acabou de esgotar. O pedido não foi enviado e a sacola continua igual." : "Não deu para enviar pelo app. Tente de novo ou pelo WhatsApp.");
+      showToastMessage(sendResult.code === "ERROR_STEP_UNAVAILABLE" ? sendResult.reason + " O pedido não foi enviado. Os itens continuam na sacola." : "Não deu para enviar pelo app. Tente de novo ou pelo WhatsApp.");
       return;
     }
     if (!isOnScreen) { return; }
@@ -247,7 +248,7 @@ function renderOrderSendScreen(screenRootElement) {
     '<span style="width:' + Math.round(100 * progress.sentCount / Math.max(1, progress.totalCount)) + '%"></span></div></div>' +
     doneHtml + '<div class="receipt-printer" aria-hidden="true"><span class="receipt-printer-slot"></span></div>' +
     '<ol class="send-steps receipt-stack' + (isFirstPrint ? " is-printing" : "") + '">' + stepsHtml + "</ol>" + buildHeldStoresHtml(ORDER_SEND_BATCH.heldStores) +
-    (progress.isComplete ? "" : '<p class="send-hint">Pelo app, você acompanha cada passo que a loja marcar. Pelo WhatsApp, a conversa segue lá. A sacola só esvazia das lojas que já receberam.</p>') +
+    (progress.isComplete ? "" : '<p class="send-hint">Os itens das lojas que faltam enviar continuam na sacola. No WhatsApp, tocar em “Já enviei pelo WhatsApp” tira a comanda da sacola. Isso não confirma o recebimento pela loja.</p>') +
     '<div class="send-actions">' + (hasAppOrders ? '<a class="' + (progress.isComplete ? "primary-button" : "ghost-button") + '" href="#/meus-pedidos">Acompanhar meus pedidos</a>' : "") +
     (progress.isComplete ? '<a class="ghost-button" href="#/" id="send-new-order-link">Começar outro pedido</a>' : "") + "</div>" +
     '<div class="demo-footer-note">Demonstração: o pedido pelo app chega no Painel do dono de cada loja, neste mesmo aparelho. Abra em outra aba para marcar os passos e ver o status mudar aqui.</div>';

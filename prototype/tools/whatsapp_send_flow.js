@@ -108,6 +108,10 @@ async function runScenarios(label, contextOptions) {
   await page.waitForFunction(() => location.hash === "#/enviar", null, { timeout: 3000 }).catch(() => {});
   await page.waitForSelector(".send-step");
   check(tag + "'Já enviei' dá baixa só na sorveteria", await sentCount(page) === 1 && await bagSlugs(page) === TREVO && /1 de 2/.test(await page.locator(".send-progress-text").innerText()));
+  const partialHint = await page.locator(".send-hint").innerText();
+  check(tag + "no progresso 1 de 2, a instrução explica a baixa sem prometer recebimento",
+    /continuam na sacola/.test(partialHint) && /Já enviei pelo WhatsApp/.test(partialHint) &&
+    /não confirma o recebimento pela loja/.test(partialHint) && !/lojas que já receberam/.test(partialHint));
   const sentText = await page.locator('.send-step[data-step-slug="' + GELADINHO + '"]').innerText();
   check(tag + "a comanda diz que foi o cliente que marcou e que isso não é 'Recebido pela loja'", /Você marcou como enviado no WhatsApp/.test(sentText) && /não significa que a loja recebeu/i.test(sentText) && !/Recebido pela loja/.test(sentText));
   check(tag + "'Já enviei' não cria pedido no app da loja", await appOrderCount(page) === 0);
