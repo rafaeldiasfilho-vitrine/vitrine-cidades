@@ -13,7 +13,7 @@ function buildPilotContactHtml(business) {
   var link = resolvePilotShopWhatsappLink(business);
   var body = link
     ? '<a class="primary-button pilot-contact-button" href="' + escapeHtmlText(link) + '" target="_blank" rel="noopener">Chamar no WhatsApp</a>' +
-      '<p class="muted-text">WhatsApp informado por ' + escapeHtmlText(business.businessName) + ". Abre fora do Vitrine; nada é enviado sozinho.</p>"
+      '<p class="muted-text"><strong>Contato real:</strong> este é o WhatsApp de ' + escapeHtmlText(business.businessName) + ", uma empresa de verdade. Abre fora do Vitrine; nada é enviado sozinho.</p>"
     : '<p class="muted-text">Demonstração: os telefones desta loja são fictícios, então não há contato nesta versão.</p>';
   return '<section class="pilot-contact" aria-label="Contato"><h2 class="section-heading">Contato</h2>' + body + "</section>";
 }
