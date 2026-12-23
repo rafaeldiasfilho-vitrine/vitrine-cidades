@@ -44,7 +44,7 @@ function send(user, body, anonymous) { return JSON.parse(as(user, "select public
 function codes(result) { return (result.problemas || []).map(function (p) { return p.codigo; }); }
 function count() { return Number(run("select count(*) from public.pedidos;")); }
 /* Quarta, 23/12/2026, 19h em Ibirá. */
-function clock(iso) { run("create or replace function private.agora() returns timestamptz language sql stable as $f$ select timestamptz '" + iso + "' $f$;"); }
+function clock(iso) { run("create or replace function private.agora() returns timestamptz language sql stable set search_path = '' as $f$ select timestamptz '" + iso + "' $f$;"); }
 
 test.before(function () {
   if (asRoot) { child.execFileSync("chown", ["postgres", dir]); }
