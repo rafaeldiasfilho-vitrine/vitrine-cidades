@@ -18,9 +18,7 @@ function loadMerchantActivityEvents() {
 function recordMerchantActivityEvent(activityEvent) {
   var appendResult = appendActivityEvent(loadMerchantActivityEvents(), activityEvent);
   if (appendResult.code !== "SUCCESS_EVENT_ADDED") { return appendResult.code; }
-  if (typeof PILOT_MODE === "undefined" || !PILOT_MODE) {
-    try { window.localStorage.setItem(MERCHANT_ACTIVITY_STORAGE_KEY, JSON.stringify(appendResult.events)); } catch (storageError) { /* private mode: demo goes on */ }
-  }
+  try { window.localStorage.setItem(MERCHANT_ACTIVITY_STORAGE_KEY, JSON.stringify(appendResult.events)); } catch (storageError) { /* private mode: demo goes on */ }
   return appendResult.code;
 }
 
@@ -31,7 +29,5 @@ function recordProductClickActivity(business, menuProduct) {
 
 function clearMerchantActivityForBusiness(businessSlug) {
   var keptEvents = loadMerchantActivityEvents().filter(function (activityEvent) { return activityEvent.businessSlug !== businessSlug; });
-  if (typeof PILOT_MODE === "undefined" || !PILOT_MODE) {
-    try { window.localStorage.setItem(MERCHANT_ACTIVITY_STORAGE_KEY, JSON.stringify(keptEvents)); } catch (storageError) { /* ignore */ }
-  }
+  try { window.localStorage.setItem(MERCHANT_ACTIVITY_STORAGE_KEY, JSON.stringify(keptEvents)); } catch (storageError) { /* ignore */ }
 }

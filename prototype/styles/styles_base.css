@@ -306,10 +306,3 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
     --belt: #2A2F33; --belt-side: #15181B; --belt-seam: #3D4348; --belt-rail: #7C848B; --belt-island: #4A3A28; --plate-face: #F1EEE8;
     --tile-pharmacy-bg: #1E2550; --tile-pharmacy-line: #2E3970;
 }
-
-/* Piloto P1: sem sacola nem atalhos de demonstração (as rotas também são bloqueadas no roteador). */
-.pilot-mode .nav-tab[data-route-name="cart"], .pilot-mode #cart-bar, .pilot-mode .site-footer a[href="#/carrinho"], .pilot-mode .site-footer a[href="#/cartoes"] { display: none !important; }
-.pilot-product-row { cursor: default; }
-.pilot-contact { margin: 0 16px 16px; }
-.pilot-contact .section-heading { margin-left: 0; margin-right: 0; }
-.pilot-contact .primary-button, .pilot-exit .primary-button, .pilot-exit .ghost-button { display: flex; justify-content: center; align-items: center; min-height: 44px; width: 100%; margin: 8px 0 0; box-sizing: border-box; }

@@ -32,7 +32,6 @@ function recordCompletedAppOrderActivity(business, appOrder) {
 }
 
 function buildInboxActionsHtml(appOrder) {
-  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return ""; } /* old orders are read-only: saving is off, so no button may pretend */
   var orderCode = escapeHtmlText(appOrder.orderCode);
   if (INBOX_CANCEL_OPEN_CODE === appOrder.orderCode && listAppOrderActions(appOrder).some(function (orderAction) { return orderAction.actionName === "cancel"; })) {
     return '<div class="inbox-cancel" role="group" aria-label="Motivo do cancelamento (opcional)"><p class="inbox-order-meta">Por que cancelar? O cliente vê o motivo. É opcional.</p>' +
@@ -61,8 +60,7 @@ function buildInboxOrderCardHtml(appOrder) {
   var deliveryText = appOrder.deliveryMode === "delivery" ? "Entrega em " + appOrder.deliveryAddressLine : "Retira no balcão";
   return '<li class="inbox-order" data-status="' + appOrder.status + '"><div class="inbox-order-head">' +
     '<span class="inbox-order-who"><strong>' + escapeHtmlText(appOrder.customerName) + "</strong> · pedido " + orderCode + " · " + formatInboxClock(appOrder.placedAtMs) + "</span>" +
-    '<span class="inbox-status-chip">' + (typeof PILOT_MODE !== "undefined" && PILOT_MODE && !isAppOrderClosed(appOrder) ? "Não concluído" /* "Novo" would ask for a reply */
-      : escapeHtmlText(describeInboxStatus(appOrder)) + (appOrder.status !== "sent" ? " · " + formatInboxClock(appOrder.updatedAtMs) : "")) + "</span></div>" +
+    '<span class="inbox-status-chip">' + escapeHtmlText(describeInboxStatus(appOrder)) + (appOrder.status !== "sent" ? " · " + formatInboxClock(appOrder.updatedAtMs) : "") + "</span></div>" +
     '<ul class="inbox-items">' + itemRows + "</ul>" +
     '<p class="inbox-order-meta">' + escapeHtmlText(deliveryText) + " · " + escapeHtmlText(appOrder.paymentMethodName) +
     (appOrder.orderWhenText ? " · para " + escapeHtmlText(appOrder.orderWhenText) : "") + "</p>" +
@@ -74,18 +72,8 @@ function buildInboxOrderCardHtml(appOrder) {
     (actionButtons ? '<div class="inbox-actions">' + actionButtons + "</div>" : "") + "</li>";
 }
 
-function buildPilotOwnerInboxHtml(inboxOrders) {
-  var oldOrders = inboxOrders.openOrders.concat(inboxOrders.closedOrders);
-  if (!oldOrders.length) { return ""; }
-  return '<section class="owner-card owner-inbox" id="owner-inbox" aria-labelledby="owner-inbox-title"><div class="owner-card-head">' +
-    '<h2 class="owner-card-title" id="owner-inbox-title">Pedidos antigos neste aparelho</h2></div>' +
-    '<p class="owner-metric-note">Só para consulta: nesta versão o app não recebe nem atualiza pedidos, e ninguém é avisado.</p>' +
-    '<ul class="inbox-list">' + oldOrders.map(buildInboxOrderCardHtml).join("") + "</ul></section>";
-}
-
 function buildOwnerInboxHtml(business) {
   var inboxOrders = listInboxOrdersForBusiness(loadAppOrders(), business.businessSlug);
-  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return buildPilotOwnerInboxHtml(inboxOrders); }
   var openHtml = inboxOrders.openOrders.length
     ? '<ul class="inbox-list">' + inboxOrders.openOrders.map(buildInboxOrderCardHtml).join("") + "</ul>"
     : '<p class="owner-lead">Nenhum pedido aberto. Faça um pedido em <a href="#/loja/' + escapeHtmlText(business.businessSlug) + '">' + escapeHtmlText(business.businessName) +

@@ -8,7 +8,7 @@ function buildRetailCatalogHtml(business) {
   var checkedOn = describeCatalogCheckedOn(business);
   var introHtml = '<div class="retail-catalog-note" role="note"><strong>Catálogo sem estoque em tempo real.</strong> ' +
     "Os preços são de referência" + (checkedOn ? ", informados pela loja em " + escapeHtmlText(checkedOn) : "") +
-    (PILOT_MODE ? ", e podem ter mudado. Confirme com a loja antes de ir.</div>" : ", e podem ter mudado. Antes de ir, pergunte pelo WhatsApp se tem e quanto está.</div>");
+    ", e podem ter mudado. Antes de ir, pergunte pelo WhatsApp se tem e quanto está.</div>";
   var sectionsHtml = business.catalogSections.map(function (catalogSection) {
     var rows = catalogSection.products.map(function (product) {
       var price = describeRetailPrice(product);
@@ -19,13 +19,12 @@ function buildRetailCatalogHtml(business) {
         (price.priceLabel ? ' <span class="retail-price-label">' + escapeHtmlText(price.priceLabel) + "</span>" : "") + "</span>" +
         '<span class="menu-product-description">' + escapeHtmlText(product.productDescription) + "</span>" +
         (variationsText ? '<span class="retail-variations">' + escapeHtmlText(variationsText) + "</span>" : "") +
-        (PILOT_MODE ? "</div></div>" : '<span class="retail-availability retail-availability-' + availability.availabilityKind + '">' + escapeHtmlText(availability.availabilityText) + "</span></div>" +
+        '<span class="retail-availability retail-availability-' + availability.availabilityKind + '">' + escapeHtmlText(availability.availabilityText) + "</span></div>" +
         '<button type="button" class="ghost-button service-request-button" data-retail-product-slug="' + escapeHtmlText(product.productSlug) +
-        '" aria-label="Perguntar à loja: ' + escapeHtmlText(product.productName) + '">Perguntar</button></div>');
+        '" aria-label="Perguntar à loja: ' + escapeHtmlText(product.productName) + '">Perguntar</button></div>';
     }).join("");
     return '<section class="menu-section service-section"><h2 class="section-heading">' + escapeHtmlText(catalogSection.sectionName) + '</h2><div class="business-list">' + rows + "</div></section>";
   }).join("");
-  if (PILOT_MODE) { return introHtml + sectionsHtml + '<div class="demo-footer-note service-footer-note">O Vitrine não reserva, não vende e não entrega.</div>'; }
   return introHtml + sectionsHtml + '<div class="demo-footer-note service-footer-note">Preço, disponibilidade e como buscar são combinados com ' +
     escapeHtmlText(business.businessName) + " pelo WhatsApp. O Vitrine não reserva, não vende e não entrega: a pergunta é só um recado.</div>";
 }
@@ -48,7 +47,6 @@ function buildRetailVariationFieldsHtml(product) {
 }
 
 function openRetailQuestionSheet(business, product, opener) {
-  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return; }
   var price = describeRetailPrice(product);
   var availability = describeRetailAvailability(product);
   var overlayElement = document.createElement("div");

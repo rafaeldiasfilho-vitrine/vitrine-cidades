@@ -39,20 +39,20 @@ function buildWhatsappShareLinkWithoutNumber(messageText) {
 function buildStoreShareMessage(businessName, storeLinkUrl) {
   if (typeof businessName !== "string" || businessName.trim() === "") { return ""; }
   if (typeof storeLinkUrl !== "string" || !/^https:\/\//.test(storeLinkUrl)) { return ""; }
-  return businessName.trim() + (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? ": catálogo e contato\n" : ": cardápio e pedido pelo WhatsApp\n") + storeLinkUrl;
+  return businessName.trim() + ": cardápio e pedido pelo WhatsApp\n" + storeLinkUrl;
 }
 
 /* One product: no price in the text, because a price shared today may be old tomorrow; the link opens the product. */
 function buildProductShareMessage(productName, businessName, productLinkUrl) {
   if (typeof productName !== "string" || productName.trim() === "" || typeof businessName !== "string" || businessName.trim() === "") { return ""; }
   if (typeof productLinkUrl !== "string" || !/^https:\/\//.test(productLinkUrl)) { return ""; }
-  return productName.trim() + " no " + businessName.trim() + (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? ": veja o produto\n" : ": veja o produto e peça\n") + productLinkUrl;
+  return productName.trim() + " no " + businessName.trim() + ": veja o produto e peça\n" + productLinkUrl;
 }
 
 function buildCategoryShareMessage(categoryName, cityName, categoryLinkUrl) {
   if (typeof categoryName !== "string" || categoryName.trim() === "" || typeof cityName !== "string" || cityName.trim() === "") { return ""; }
   if (typeof categoryLinkUrl !== "string" || !/^https:\/\//.test(categoryLinkUrl)) { return ""; }
-  return categoryName.trim() + " em " + cityName.trim() + (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? ": lojas e horários\n" : ": quem está aberto agora\n") + categoryLinkUrl;
+  return categoryName.trim() + " em " + cityName.trim() + ": quem está aberto agora\n" + categoryLinkUrl;
 }
 
 /* The handout QR must open on a customer's phone: only a public http(s) address qualifies. Local files,

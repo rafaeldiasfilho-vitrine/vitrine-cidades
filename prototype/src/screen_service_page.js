@@ -17,16 +17,11 @@ function buildServiceListHtml(business) {
         '<span class="menu-product-description">' + escapeHtmlText(service.serviceDescription) + (duration ? " · " + escapeHtmlText(duration) : "") + "</span>" +
         (buildServiceSheet(business, service.serviceSlug).code === "SUCCESS_SHEET_BUILT" ? '<button type="button" class="link-button service-detail-button" data-service-detail="' + escapeHtmlText(service.serviceSlug) + '" aria-label="Ver detalhes: ' + escapeHtmlText(service.serviceName) + '">Ver detalhes</button>' : "") +
         "</div>" +
-        (PILOT_MODE ? "" : '<button type="button" class="ghost-button service-request-button" data-service-slug="' + escapeHtmlText(service.serviceSlug) + '" aria-label="' +
-        escapeHtmlText(kindLabels.buttonLabel) + ": " + escapeHtmlText(service.serviceName) + '">' + escapeHtmlText(kindLabels.buttonLabel) + "</button>") + "</div>";
+        '<button type="button" class="ghost-button service-request-button" data-service-slug="' + escapeHtmlText(service.serviceSlug) + '" aria-label="' +
+        escapeHtmlText(kindLabels.buttonLabel) + ": " + escapeHtmlText(service.serviceName) + '">' + escapeHtmlText(kindLabels.buttonLabel) + "</button></div>";
     }).join("");
     return '<section class="menu-section service-section"><h2 class="section-heading">' + escapeHtmlText(serviceSection.sectionName) + '</h2><div class="business-list">' + rows + "</div></section>";
   }).join("");
-  if (PILOT_MODE) {
-    var pilotNote = '<div class="demo-footer-note service-footer-note">Valores informados pela loja. Este app não marca horário, não reserva e não cobra.</div>';
-    return !isQuoteShop ? sectionsHtml + pilotNote
-      : buildQuoteIntroHtml(business) + buildStoreProfileTopHtml(business) + sectionsHtml + buildWorkPhotosHtml(business) + buildStoreGoogleReviewsHtml(business) + buildStoreProfileBottomHtml(business) + pilotNote;
-  }
   if (!isQuoteShop) {
     return sectionsHtml + '<div class="demo-footer-note service-footer-note">O horário e o valor final são combinados com ' + escapeHtmlText(business.businessName) +
       ' pelo WhatsApp. O Vitrine não mostra horário livre nem cobra nada: o pedido é só um recado.</div>';
@@ -38,13 +33,12 @@ function buildServiceListHtml(business) {
 
 /* Especialidades + como pedir (spec v1.1, 4.5: "Contato direto e instruções para solicitar atendimento"). */
 function buildQuoteIntroHtml(business) {
-  var hideHowToAsk = typeof PILOT_MODE !== "undefined" && PILOT_MODE;
   var specialties = listBusinessSpecialties(business);
   return '<section class="menu-section quote-intro"><h2 class="section-heading">' + escapeHtmlText(readQuoteWording(business).specialtiesHeading) + "</h2>" +
     (specialties.length ? '<ul class="specialty-chip-row" aria-label="Especialidades">' + specialties.map(function (specialty) {
       return '<li class="payment-chip specialty-chip">' + escapeHtmlText(specialty) + "</li>";
     }).join("") + "</ul>" : "") +
-    (business.quoteInstructions && !hideHowToAsk ? '<p class="quote-instructions"><strong>Como pedir orçamento:</strong> ' + escapeHtmlText(business.quoteInstructions) + "</p>" : "") +
+    (business.quoteInstructions ? '<p class="quote-instructions"><strong>Como pedir orçamento:</strong> ' + escapeHtmlText(business.quoteInstructions) + "</p>" : "") +
     "</section>";
 }
 
@@ -155,7 +149,6 @@ function readServiceRequestFields(overlayElement) {
 }
 
 function openServiceRequestSheet(business, service, opener) {
-  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return; }
   var price = describeServicePrice(service);
   var isQuoteShop = readServiceRequestKind(business) === "quote";
   var leadText = isQuoteShop

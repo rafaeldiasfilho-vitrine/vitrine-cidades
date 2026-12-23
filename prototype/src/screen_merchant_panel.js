@@ -89,12 +89,12 @@ function renderMerchantPanelScreen(screenRootElement, routeBusinessSlug) {
     buildProductAdEditorHtml(business) +
     '<h2 class="section-heading">Acabou algum produto? Marque aqui</h2>' +
     '<p class="muted-text sold-out-scope-note" role="note" style="margin:0 16px 8px"><strong>Vale só neste navegador.</strong> A marca não é enviada aos clientes nem a outros aparelhos' +
-    (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? "; nesta versão o catálogo não mostra “esgotado”." : ": quem estiver com a loja aberta em outro lugar ainda vê e pode pedir o produto.") +
+    ": quem estiver com a loja aberta em outro lugar ainda vê e pode pedir o produto." +
     ' Nesta demonstração, não use como aviso aos clientes.</p>' +
     '<div class="business-list" style="padding:0 14px">' + buildSoldOutSwitchesHtml(business) + "</div>" +
     '<div style="text-align:center; margin:14px 0"><a class="ghost-button" href="#/loja/' + escapeHtmlText(business.businessSlug) + '">Ver prévia neste navegador</a> <a class="ghost-button" href="#/divulgar">Folheto com QR code</a> <a class="ghost-button" href="#/planos">Comparar planos</a></div>' +
-    '<h2 class="section-heading">' + (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? "Exemplo de pedido (demonstração)" : "Pedidos de hoje (exemplos)") + "</h2>" +
-    '<p class="muted-text" style="margin:0 16px">' + (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? "Nesta versão o app não recebe nem envia pedidos. É só um exemplo do formato." : "Os pedidos chegam no WhatsApp do comércio, já organizados assim:") + "</p>" +
+    '<h2 class="section-heading">Pedidos de hoje (exemplos)</h2>' +
+    '<p class="muted-text" style="margin:0 16px">Os pedidos chegam no WhatsApp do comércio, já organizados assim:</p>' +
     '<div class="whatsapp-preview-backdrop" id="panel-sample-orders">' + buildSampleOrdersHtml(business) + "</div>" +
     '<div class="demo-footer-note">Simulação: horário de hoje, “acabou” (até você marcar que voltou) e “feito hoje” ficam só neste navegador e não chegam aos clientes nem a outros aparelhos; o resto vale só até recarregar a página.</div>';
 

@@ -1,8 +1,8 @@
 "use strict";
-/* Primeira atualização a partir da versão publicada (main, cache v1, worker antigo) para esta cópia (P1).
+/* Primeira atualização a partir da versão publicada (main, cache v1, worker antigo) para esta cópia.
    Aquece o aparelho com a main, "publica" esta cópia com uma falha num arquivo (conexão cortada, 404 ou 503) e olha a
-   loja e o QR da mesa 7: online com a falha, sem rede e depois de recuperar. Aceito: P1 inteiro ou aviso claro.
-   Reprova: tela antiga (com pedidos), tela em branco ou "Algo deu errado". HTTPS local, dados fictícios, nada é
+   loja e o QR da mesa 7: online com a falha, sem rede e depois de recuperar. Aceito: app novo inteiro ou aviso claro.
+   Reprova: tela antiga, tela em branco ou "Algo deu errado". HTTPS local, dados fictícios, nada é
    clicado; o Chromium só resolve 127.0.0.1 (vale para o worker).
    Uso: node tools/cache_upgrade_flow.js [--base <ref da main>] [--nova <pasta prototype>] [--etapas]   (precisa de git, tar e openssl) */
 const https = require("node:https"), fs = require("node:fs"), os = require("node:os"), path = require("node:path"), { execFileSync } = require("node:child_process");
@@ -15,7 +15,7 @@ const newDir = path.resolve(argValue("--nova", prototypeDir));
 const STORE = "lanchonete-do-trevo-demo", SHOP = "#/loja/" + STORE, TABLE = "#/mesa/" + STORE + "/7";
 const ALL = "*";
 const FAULTS = ["corta", "404", "503"];
-const FILES = ["/src/screen_business_page.js", "/src/screen_pilot.js", "/src/pilot_mode_logic.js"];
+const FILES = ["/src/screen_business_page.js", "/src/screen_store_hero.js", "/src/cart_state.js"];
 const CASES = [{ name: "controle", files: [], fault: "corta" }]
   .concat(...FAULTS.map((fault) => FILES.map((file) => ({ name: fault + " " + path.basename(file), files: [file], fault }))))
   .concat([{ name: "corta app_router.js", files: ["/src/app_router.js"], fault: "corta" }, { name: "503 styles_base.css", files: ["/styles/styles_base.css"], fault: "503" },
@@ -31,8 +31,8 @@ async function classify(page) {
     const text = (root ? root.innerText : "").replace(/\s+/g, " ").trim();
     let kind = "quebrado";
     if (window.vitrineLoadFailed && /Chame o garçom ou peça no balcão|Conecte-se e tente de novo/.test(text)) { kind = "aviso"; }
-    else if (text && !/Algo deu errado/.test(text) && !window.vitrineLoadFailed) { kind = typeof PILOT_MODE !== "undefined" && PILOT_MODE ? "p1" : "ANTIGO"; }
-    return { kind, text: text.slice(0, 80), order: Boolean(document.querySelector("#table-send, [data-table-change], #table-menu, #sheet-add-button")) };
+    else if (text && !/Algo deu errado/.test(text) && !window.vitrineLoadFailed) { kind = document.querySelector('link[href*="styles_fonts.css"]') ? "novo" : "ANTIGO"; }
+    return { kind, text: text.slice(0, 80) };
   }).catch(() => broken)]);
 }
 /* Vai ao endereço e recarrega, como quem abre o app ou lê o QR. */
@@ -74,9 +74,9 @@ async function main() {
   const base = "https://127.0.0.1:" + server.address().port + "/prototype/";
   const browser = await chromium.launch({ args: ["--ignore-certificate-errors", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
   const problems = [], lines = [];
-  const show = (s) => s.kind + (s.order ? " (COM PEDIDO)" : "");
+  const show = (s) => s.kind;
   const judge = (tag, label, s, allowed) => {
-    if (!allowed.includes(s.kind) || s.order) { problems.push(tag + " / " + label + ": " + show(s) + " — \"" + s.text + "\""); }
+    if (!allowed.includes(s.kind)) { problems.push(tag + " / " + label + ": " + show(s) + " — \"" + s.text + "\""); }
   };
   async function warmOld() {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "pt-BR", serviceWorkers: "allow" });
@@ -102,9 +102,9 @@ async function main() {
     state.down = false; state.files = [];
     const backShop = await open(page, base, SHOP), backTable = await open(page, base, TABLE);
     lines.push("- " + tag + " | com falha: loja " + show(onlineShop) + ", mesa " + show(onlineTable) + " | sem rede: loja " + show(offlineShop) + ", mesa " + show(offlineTable) + " | recuperado: loja " + show(backShop) + ", mesa " + show(backTable));
-    judge(tag, "com falha, loja", onlineShop, ["p1", "aviso"]); judge(tag, "com falha, mesa", onlineTable, ["p1", "aviso"]);
-    judge(tag, "sem rede, loja", offlineShop, ["p1", "aviso"]); judge(tag, "sem rede, mesa", offlineTable, ["p1", "aviso"]);
-    judge(tag, "recuperado, loja", backShop, ["p1"]); judge(tag, "recuperado, mesa", backTable, ["p1"]);
+    judge(tag, "com falha, loja", onlineShop, ["novo", "aviso"]); judge(tag, "com falha, mesa", onlineTable, ["novo", "aviso"]);
+    judge(tag, "sem rede, loja", offlineShop, ["novo", "aviso"]); judge(tag, "sem rede, mesa", offlineTable, ["novo", "aviso"]);
+    judge(tag, "recuperado, loja", backShop, ["novo"]); judge(tag, "recuperado, mesa", backTable, ["novo"]);
     await context.close();
   }
   for (const testCase of CASES) {
@@ -113,7 +113,7 @@ async function main() {
     await run("1ª atualização, " + testCase.name, testCase, context, page);
   }
   /* Deploy seguinte, já com o worker novo instalado. */
-  for (const testCase of [CASES[0], { name: "corta screen_business_page.js", files: ["/src/screen_business_page.js"], fault: "corta" }, { name: "503 screen_pilot.js", files: ["/src/screen_pilot.js"], fault: "503" }, CASES[CASES.length - 1]]) {
+  for (const testCase of [CASES[0], { name: "corta screen_business_page.js", files: ["/src/screen_business_page.js"], fault: "corta" }, { name: "503 screen_cart_checkout.js", files: ["/src/screen_cart_checkout.js"], fault: "503" }, CASES[CASES.length - 1]]) {
     const { context, page } = await warmOld();
     state.root = nextDir;
     await open(page, base, SHOP); await sleep(3000); await open(page, base, SHOP);
@@ -125,23 +125,23 @@ async function main() {
     const { context, page } = await warmOld();
     state.root = nextDir;
     await open(page, base, SHOP); await sleep(3000); await open(page, base, SHOP);
-    state.files = ["/src/screen_pilot.js"]; state.fault = "503";
+    state.files = ["/src/screen_cart_checkout.js"]; state.fault = "503";
     const shop = await open(page, base, SHOP), table = await open(page, base, TABLE);
-    lines.push("- sem deploy novo, 503 screen_pilot.js | loja " + show(shop) + ", mesa " + show(table));
-    judge("sem deploy novo, 503", "loja", shop, ["p1"]); judge("sem deploy novo, 503", "mesa", table, ["p1"]);
+    lines.push("- sem deploy novo, 503 screen_cart_checkout.js | loja " + show(shop) + ", mesa " + show(table));
+    judge("sem deploy novo, 503", "loja", shop, ["novo"]); judge("sem deploy novo, 503", "mesa", table, ["novo"]);
     await context.close();
   }
   /* O botão "Tentar de novo" do aviso mantém o endereço do QR. */
   {
     const { context, page } = await warmOld();
-    state.root = nextDir; state.files = ["/src/screen_pilot.js"]; state.fault = "corta";
+    state.root = nextDir; state.files = ["/src/screen_cart_checkout.js"]; state.fault = "corta";
     const before = await open(page, base, TABLE);
     state.files = [];
     await page.click("#screen-root button", { timeout: 3000 }).catch(() => {});
     await sleep(2500);
     const after = await classify(page), hash = await page.evaluate(() => window.location.hash).catch(() => "?");
     lines.push("- tentar de novo | antes " + show(before) + ", depois " + show(after) + " em " + hash);
-    if (before.kind === "aviso") { judge("tentar de novo", "depois", after, ["p1"]); if (hash !== TABLE) { problems.push("tentar de novo perdeu o endereço do QR: " + hash); } }
+    if (before.kind === "aviso") { judge("tentar de novo", "depois", after, ["novo"]); if (hash !== TABLE) { problems.push("tentar de novo perdeu o endereço do QR: " + hash); } }
     await context.close();
   }
   /* Fora da aprovação: quem não reconecta depois da publicação continua com o app antigo. Só registrado. */
@@ -152,6 +152,6 @@ async function main() {
   await browser.close(); server.close(); fs.rmSync(tmp, { recursive: true, force: true });
   console.log(lines.join("\n"));
   if (problems.length) { console.log("FALHOU (" + problems.length + "):\n- " + problems.join("\n- ")); process.exit(1); }
-  console.log("Atualização: sempre P1 inteiro ou aviso claro; nenhum pedido antigo depois que a página nova chegou.");
+  console.log("Atualização: sempre o app novo inteiro ou aviso claro, nunca tela antiga, em branco ou com erro.");
 }
 main().catch((e) => { console.error(e); process.exit(2); });

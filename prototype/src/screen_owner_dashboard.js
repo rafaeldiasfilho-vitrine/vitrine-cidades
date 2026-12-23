@@ -58,13 +58,13 @@ function buildCashTapeHtml(business, history, referenceDate) {
       '<span class="tape-items">' + escapeHtmlText(summarizeOrderItems(order)) + (order.isLocalTest ? ' <span class="test-tag">seu teste</span>' : "") + "</span>" +
       '<span class="tape-value">' + formatPriceCentsAsBRL(order.totalCents) + "</span></li>";
   }).join("");
-  var emptyHtml = todayOrders.length === 0 ? '<li class="tape-row tape-empty">' + (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? "Nesta versão o app não recebe pedidos." : "Nenhum pedido ainda hoje. Quando chegar, ele aparece aqui.") + "</li>" : "";
+  var emptyHtml = todayOrders.length === 0 ? '<li class="tape-row tape-empty">Nenhum pedido ainda hoje. Quando chegar, ele aparece aqui.</li>' : "";
   var moreHtml = todayOrders.length > shownOrders.length ? '<li class="tape-row tape-more">e mais ' + (todayOrders.length - shownOrders.length) + " pedidos hoje</li>" : "";
   return '<section class="cash-tape" aria-labelledby="cash-tape-title">' +
     '<div class="tape-head"><span class="tape-store">' + escapeHtmlText(business.businessName) + "</span>" +
     '<span class="tape-date">' + escapeHtmlText(formatLongDate(referenceDate)) + ", até " + formatClockTime(referenceDate.getTime()) + "</span></div>" +
     '<h2 class="tape-title" id="cash-tape-title">Pedidos entregues hoje</h2>' +
-    '<p class="tape-subtotal owner-metric-note">' + (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? "Só consulta: o que aparece aqui é exemplo ou ficou guardado de antes." : "Conta só o pedido que você marcou como entregue. Visita, clique e WhatsApp aberto não são venda.") + "</p>" +
+    '<p class="tape-subtotal owner-metric-note">Conta só o pedido que você marcou como entregue. Visita, clique e WhatsApp aberto não são venda.</p>' +
     '<p class="tape-total"><span aria-hidden="true">' + formatPriceCentsAsBRL(todaySummary.revenueCents) + '</span><span class="visually-hidden">' +
     formatPriceCentsAsBRL(todaySummary.revenueCents) + "</span></p>" +
     '<p class="tape-subtotal">' + todaySummary.orderCount + (todaySummary.orderCount === 1 ? " pedido" : " pedidos") +
@@ -671,7 +671,6 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
 
   screenRootElement.innerHTML = '<div class="owner-dashboard">' + buildOwnerHeaderHtml(business) +
     '<div class="owner-grid">' +
-    (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? '<p class="owner-metric-note owner-col-wide" id="owner-pilot-note" style="margin:0 16px">Piloto: o app não recebe pedidos. Os números são de exemplo.</p>' : "") +
     '<div class="owner-col-today">' + buildOwnerInboxHtml(business) + buildOwnerTablesHtml(business) + buildOwnerCommunityCardHtml(business) + buildCashTapeHtml(business, history, referenceDate) +
     (access.canSetWeekGoal ? buildWeekGoalHtml(business, history, referenceDate) : "") + (access.canSeeTrends ? buildMonthGoalHtml(business, history, referenceDate) : "") +
     (access.canSeeReports ? buildOwnerTipsHtml(history) : "") + "</div>" +
@@ -682,9 +681,8 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
     searchHtml + '<div id="owner-history-list">' + buildHistoryListHtml(history, access) + "</div></section></div>" +
     "</div>" +
     '<div class="demo-footer-note">Demonstração: os números são inventados para esta loja fictícia, sempre os mesmos para cada dia. ' +
-    (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? "O que já estava guardado neste aparelho fica só para consulta.</div></div>"
-      : "Os produtos que você abrir e os pedidos que gerar neste aparelho entram marcados como “seu teste”, sem nome, telefone ou endereço. Os pedidos pelo app ficam só neste aparelho e somem em 2 dias." +
-        '<br><button type="button" class="link-button" id="owner-clear-tests">Apagar meus testes desta loja</button></div></div>');
+    "Os produtos que você abrir e os pedidos que gerar neste aparelho entram marcados como “seu teste”, sem nome, telefone ou endereço. Os pedidos pelo app ficam só neste aparelho e somem em 2 dias." +
+    '<br><button type="button" class="link-button" id="owner-clear-tests">Apagar meus testes desta loja</button></div></div>';
   if (!access.canSeeTrends && !arePlanScreensArchived()) {
     screenRootElement.querySelector(".owner-col-period").insertAdjacentHTML("beforeend", '<p class="owner-lock-note">Seu plano: ' + MERCHANT_PLAN_LABELS[access.planName] +
       ". O " + nextPlanLabel + " mostra 30 e 90 dias, visitas e cliques. <a href=\"#/planos\">Comparar planos</a></p>");
@@ -818,11 +816,10 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
   }
   var csvButton = document.getElementById("owner-csv-button");
   if (csvButton) { csvButton.addEventListener("click", function () { downloadOrdersCsv(business, history); }); }
-  var clearTestsButton = document.getElementById("owner-clear-tests"); /* absent in the pilot: nothing is erased */
-  if (clearTestsButton) { clearTestsButton.addEventListener("click", function () {
+  document.getElementById("owner-clear-tests").addEventListener("click", function () {
     clearMerchantActivityForBusiness(business.businessSlug);
     clearAppOrdersForBusiness(business.businessSlug);
     renderOwnerDashboardScreen(screenRootElement, business.businessSlug, true);
     showToastMessage("Pronto: seus testes desta loja foram apagados.");
-  }); }
+  });
 }

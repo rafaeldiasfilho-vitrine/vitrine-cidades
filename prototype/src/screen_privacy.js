@@ -7,8 +7,9 @@ function buildPrivacyTextHtml() {
   return '<section class="privacy-text" aria-labelledby="privacy-terms-title"><h2 class="section-heading" id="privacy-terms-title">Termos e privacidade</h2><div class="owner-card">' +
     "<p><strong>Esta é uma demonstração.</strong> Os comércios, preços e telefones são inventados, menos os da RD Engenharia, que é real.</p>" +
     "<p>O app ainda não tem servidor próprio: o que você preenche fica neste aparelho. O site é hospedado no GitHub Pages, que recebe o endereço de internet (IP) de quem o abre. Ao tocar em um botão que abre o WhatsApp, o Google Maps ou outro site, o que vai junto passa a seguir as regras desse serviço.</p>" +
-    (PILOT_MODE ? "<p>Esta versão não faz pedidos e não pede nome nem endereço.</p>" : "<p>Quando existir a versão de verdade, ela só vai pedir os dados necessários para o pedido (nome e endereço de entrega) e vai dizer para quem eles vão, quanto tempo ficam e como apagar.</p>") +
-    (PILOT_MODE ? "<ul><li>A Vitrine não vende e não recebe pagamento.</li>" : "<ul><li>A Vitrine não cobra comissão e não recebe pagamento: você paga direto à loja.</li><li>Quem entrega e quem prepara é a loja.</li>") +
+    "<p>O pedido pede seu nome e, na entrega, o endereço. Nesta demonstração eles ficam neste aparelho e, se você mandar o pedido pelo WhatsApp, vão no texto da mensagem.</p>" +
+    "<p>Quando existir a versão de verdade, ela só vai pedir os dados necessários para o pedido e vai dizer para quem eles vão, quanto tempo ficam e como apagar.</p>" +
+    "<ul><li>A Vitrine não cobra comissão e não recebe pagamento: você paga direto à loja.</li><li>Quem entrega e quem prepara é a loja.</li>" +
     "<li>Farmácia aparece só como diretório, sem receita nem venda de remédio pelo app.</li><li>O gestor da cidade só vê números agrupados e o que moradores enviaram sem nome.</li></ul>" +
     '<p class="manager-meta">Responsável pelos dados: Rafael. Canal para pedidos sobre eles: ainda a definir antes de o app abrir ao público.</p>' + /* PENDENTE Rafael: canal (LGPD). Não publicar e-mail, telefone nem sobrenome. */
     '<p class="manager-meta">O texto definitivo dos termos e da política de privacidade será escrito e revisado por profissional antes de o app abrir ao público.</p></div></section>';

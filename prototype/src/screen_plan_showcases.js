@@ -10,7 +10,6 @@ var PUBLIC_STORE_BASE_URL = "https://rafaeldiasfilho-vitrine.github.io/vitrine-c
 /* One short line for whoever is buying (Rafael 10/12, after Dona Lurdes): which plan this demo store shows, and a link that opens
    that same plan on "Planos". The "No Plus: ..." offer stays out of the store page; it lives on "Planos". */
 function buildPlanDemoBandHtml(business) {
-  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return ""; }
   var planNote = buildPlanDemoNote(business);
   if (!planNote.showBand) { return ""; }
   return '<a class="plan-demo-band plan-demo-' + planNote.planName + '" href="' + planNote.plansLinkHash + '">' +
@@ -20,7 +19,6 @@ function buildPlanDemoBandHtml(business) {
 }
 
 function buildPlanToolsHtml(business) {
-  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return ""; }
   var toolButtons = [];
   if (isMerchantFeatureEnabled(business, "store_qr_code")) {
     toolButtons.push('<button type="button" class="showcase-chip" data-plan-tool="qr" aria-expanded="false" aria-controls="store-qr-panel">' +
@@ -61,6 +59,10 @@ function buildShelfShowcaseHtml(business) {
     }).join("") + "</div></section>";
 }
 
+/* Rafael (23/12): no Christmas on the store page in this release. The effect and its choice in "Aparência" stay saved;
+   set to true to draw it again. */
+var SEASON_GARLAND_ON_STORE_PAGE = false;
+
 /* Date decoration (ROADMAP-TELAS item 4): only in its month, only when the merchant turned it on in "Aparência da loja". */
 function buildSeasonGarlandHtml(business) {
   if (!isStoreExtraEffectOn(business, "natal", new Date())) { return ""; }
@@ -94,7 +96,7 @@ function watchCityMonthChange(onMonthChange) {
 
 /* Only the decoration is redrawn, so the customer keeps scroll, focus and any open sheet. */
 function refreshSeasonGarland(screenRootElement, business) {
-  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return; }
+  if (!SEASON_GARLAND_ON_STORE_PAGE) { return; }
   var scopeElement = screenRootElement.querySelector(".business-plan-scope");
   if (!scopeElement) { return; }
   var anchorNode = Array.from(scopeElement.childNodes).find(function (node) { return node.nodeType === 8 && node.data === "season-garland"; });
@@ -108,8 +110,7 @@ function refreshSeasonGarland(screenRootElement, business) {
 
 /* Above the menu only the date decoration and "Destaques da casa"; the plan note and the QR/video/story tools live in "Sobre a loja". */
 function buildPlanShowcasesHtml(business) {
-  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return ""; }
-  var showcaseHtml = "<!--season-garland-->" + buildSeasonGarlandHtml(business);
+  var showcaseHtml = "<!--season-garland-->" + (SEASON_GARLAND_ON_STORE_PAGE ? buildSeasonGarlandHtml(business) : "");
   if (isStoreExtraEffectOn(business, "prateleira")) { return showcaseHtml + buildShelfShowcaseHtml(business); }
   return showcaseHtml;
 }

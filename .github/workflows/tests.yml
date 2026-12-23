@@ -38,14 +38,9 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1
           npx playwright install --with-deps chromium
-      - name: Aceite do piloto P1 (o app como será publicado)
+      - name: Rodar o fluxo
         working-directory: prototype
-        run: |
-          node tools/pilot_flow.js
-          node tools/pilot_share_flow.js
-          node tools/pilot_panel_flow.js
-      - name: Regressão da DEMONSTRAÇÃO (cópia temporária com o piloto desligado)
+        run: node tools/smoke_flow.js
+      - name: Rodar a regressão do turno noturno com recarga
         working-directory: prototype
-        run: |
-          node tools/demo_regression.js smoke_flow.js
-          node tools/demo_regression.js overnight_reload_flow.js
+        run: node tools/overnight_reload_flow.js

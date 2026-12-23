@@ -16,9 +16,7 @@ function loadTableState() {
 }
 
 function saveTableState(tableState) {
-  if (typeof PILOT_MODE === "undefined" || !PILOT_MODE) {
-    try { window.localStorage.setItem(TABLE_STATE_STORAGE_KEY, JSON.stringify(tableState)); } catch (storageError) { /* private mode: demo goes on */ }
-  }
+  try { window.localStorage.setItem(TABLE_STATE_STORAGE_KEY, JSON.stringify(tableState)); } catch (storageError) { /* private mode: demo goes on */ }
 }
 
 function createUniqueTableCode() {

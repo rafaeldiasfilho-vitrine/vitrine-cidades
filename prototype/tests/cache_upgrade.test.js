@@ -65,9 +65,9 @@ function runGate(hash, errorEvent) {
 }
 
 test("porteiro: script local faltando mostra o aviso da mesa e marca a carga como incompleta", () => {
-  const { root, window } = runGate("#/mesa/lanchonete-do-trevo-demo/7", { target: { tagName: "SCRIPT", src: "https://x.test/prototype/src/screen_pilot.js?v=1" } });
+  const { root, window } = runGate("#/mesa/lanchonete-do-trevo-demo/7", { target: { tagName: "SCRIPT", src: "https://x.test/prototype/src/screen_business_page.js?v=1" } });
   assert.equal(window.vitrineLoadFailed, true);
-  assert.match(root.innerHTML, /Este QR ainda não faz pedidos\.<br>Chame o garçom ou peça no balcão\./);
+  assert.match(root.innerHTML, /Não deu para abrir o pedido da mesa agora\.<br>Chame o garçom ou peça no balcão\./);
   assert.doesNotMatch(root.innerHTML, /data-|wa\.me|Pedir|Sacola/);
 });
 

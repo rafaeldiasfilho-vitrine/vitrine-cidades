@@ -96,7 +96,7 @@ function renderStoreLookScreen(screenRootElement, routeBusinessSlug) {
     '<div class="field-group"><label class="field-label" for="look-business-select">Comércio (exemplo)</label><select id="look-business-select" class="field-select">' + businessOptions + "</select></div>" +
     '<div class="field-group"><label class="field-label" for="look-plan-select">Ver como plano (simulação)</label><select id="look-plan-select" class="field-select">' + planOptionsHtml + "</select></div>" +
     '<p class="look-counter" aria-live="polite"><strong>' + escapeHtmlText(counterText) + "</strong>. O que você ligar aqui aparece na página da loja só neste navegador e só até recarregar. Datas comemorativas ficam à parte: não entram na conta do plano." +
-      (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? " No piloto, o Natal e os destaques da casa não aparecem na página." : "") + "</p>" +
+      (typeof SEASON_GARLAND_ON_STORE_PAGE !== "undefined" && SEASON_GARLAND_ON_STORE_PAGE ? "" : " Por enquanto o enfeite de Natal não aparece na página da loja.") + "</p>" +
     groupsHtml +
     '<div class="look-actions"><a class="primary-button" href="#/loja/' + escapeHtmlText(business.businessSlug) + '">Ver prévia neste navegador</a></div>' +
     '<div class="demo-footer-note">Simulação: as escolhas valem só até recarregar a página e não chegam aos clientes.</div>';

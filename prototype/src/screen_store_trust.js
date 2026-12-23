@@ -13,7 +13,6 @@ var TRUST_FACT_ICONS = {
 };
 
 function buildStorePromiseSealHtml(business) {
-  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return ""; }
   var promiseResult = buildStorePricePromise(business);
   if (promiseResult.code !== "SUCCESS_PROMISE_BUILT") { return ""; }
   return '<div class="price-promise"><p class="price-promise-line"><span class="price-promise-mark" aria-hidden="true">✓</span>' +
@@ -69,7 +68,7 @@ function buildStoreSocialLinksHtml(business) {
 }
 
 function buildOwnerTagsHtml(business, menuProduct) {
-  var tagsResult = resolveProductOwnerTags(menuProduct, typeof PILOT_MODE !== "undefined" && PILOT_MODE ? "" : readMadeTodayIsoDate(business.businessSlug, menuProduct.productSlug), new Date());
+  var tagsResult = resolveProductOwnerTags(menuProduct, readMadeTodayIsoDate(business.businessSlug, menuProduct.productSlug), new Date());
   return tagsResult.tags.map(function (ownerTag) {
     return ' <span class="info-tag owner-tag owner-tag-' + ownerTag.tagKind + '">' + escapeHtmlText(ownerTag.tagLabel) + "</span>";
   }).join("");
@@ -80,11 +79,10 @@ function buildOwnerTagsFootnoteHtml(business) {
     return menuSection.products.some(function (menuProduct) { return menuProduct.ownerTags && Array.isArray(menuProduct.ownerTags.allergens) && menuProduct.ownerTags.allergens.length > 0; });
   });
   if (!hasAllergenTags) { return ""; }
-  return '<div class="demo-footer-note owner-tags-note">As etiquetas (alergênicos, porções, "feito hoje") são informadas pela loja. Tem alergia? Confirme com a loja antes de consumir.</div>';
+  return '<div class="demo-footer-note owner-tags-note">As etiquetas (alergênicos, porções, "feito hoje") são informadas pela loja. Tem alergia? Confirme no WhatsApp antes de pedir.</div>';
 }
 
 function buildLeftoverCardHtml(business) {
-  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return ""; }
   var offerResult = resolveLeftoverOfferNow(business);
   if (offerResult.code === "SUCCESS_OFFER_SOLD_OUT") {
     return '<section class="leftover-card leftover-card-out"><p class="leftover-kicker">Sobrou hoje</p><p class="leftover-title">Acabou por hoje. Amanhã tem mais.</p></section>';

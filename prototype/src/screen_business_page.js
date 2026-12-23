@@ -14,7 +14,6 @@ var STORE_FACT_ICONS = {
 };
 
 function buildDoorSignHtml(openStatus) {
-  if (PILOT_MODE) { return ""; } /* "Aberto/Fechado" now is a real-time claim */
   var signContent = buildDoorSignContent(openStatus);
   /* A small light pulses beside "Aberto" (adapted from the 21st diceui status reference); the word stays, colour is extra. */
   var openLightHtml = signContent.signVariant === "open" ? '<span class="door-sign-light" aria-hidden="true"></span>' : "";
@@ -37,10 +36,6 @@ function buildBusinessHeadHtml(business, openStatus) {
   /* Retail (spec v1.1, 4.5): how to buy (at the counter, ask first), never a delivery promise. */
   if (Array.isArray(business.catalogSections)) { serviceRow = ["area", business.shoppingNote]; }
   var factRows = [["hours", buildTodayHoursText(business)], serviceRow, ["address", business.addressLine]];
-  if (PILOT_MODE) {
-    factRows[0] = ["hours", "Horário informado, " + buildTodayHoursText(business)];
-    if (factRows[1][0] === "delivery") { factRows.splice(1, 1); } /* delivery and prep time only make sense with an order */
-  }
   /* The facade, head, chips and share button sit in .store-hero: on a computer a shop with photos shows them instead of the facade. */
   /* Every shop opens with its own brand cover (light on Grátis, full on Plus/Pro); the painted facade is only a safety net. */
   var brandView = typeof resolveStoreBrand === "function" ? resolveStoreBrand(business) : { code: "ERROR_NO_BUSINESS" };
@@ -55,7 +50,7 @@ function buildBusinessHeadHtml(business, openStatus) {
     '<ul class="store-facts">' + factRows.map(function (factRow) {
       return '<li class="store-fact">' + STORE_FACT_ICONS[factRow[0]] + "<span>" + escapeHtmlText(factRow[1]) + "</span></li>";
     }).join("") + "</ul></div>" +
-    '<div class="payment-chip-row">' + business.paymentMethods.filter(function (paymentMethod) { return !PILOT_MODE || !/entrega/i.test(paymentMethod); }).map(function (paymentMethod) {
+    '<div class="payment-chip-row">' + business.paymentMethods.map(function (paymentMethod) {
       return '<span class="payment-chip">' + escapeHtmlText(paymentMethod) + "</span>";
     }).join("") + "</div>") +
     buildOperatingNoticeHtml(openStatus, business);
@@ -73,7 +68,6 @@ function buildStoreAboutHtml(business) {
 
 /* Spec v1.1, seção 6: the page always says whether the hours were confirmed today, or are just the usual ones. */
 function closedNoticeTail(business) {
-  if (PILOT_MODE) { return ""; }
   if (business && Array.isArray(business.serviceSections)) { return describeServiceRequestKind(business).closedTail; }
   if (business && Array.isArray(business.catalogSections)) { return "Dá para ver o catálogo e preparar a pergunta; a loja responde quando abrir."; }
   if (business && Array.isArray(business.pharmacyProducts)) { return "Para falar com a farmácia, use o telefone quando ela abrir."; }
@@ -81,7 +75,6 @@ function closedNoticeTail(business) {
 }
 
 function buildOperatingNoticeHtml(openStatus, business) {
-  if (PILOT_MODE) { openStatus = presentPilotOpenStatus(openStatus); }
   var operating = openStatus.operating;
   if (!operating) { return openStatus.isOpenNow ? "" : '<div class="closed-notice">Fechado agora. ' + escapeHtmlText(closedNoticeTail(business)) + "</div>"; }
   if (operating.stateKind === "on_duty") { return ""; }
@@ -110,8 +103,8 @@ function wireStoreShareButton(screenRootElement, business) {
   shareButton.addEventListener("click", function (clickEvent) {
     clickEvent.preventDefault();
     var shareUrl = shareButton.getAttribute("data-share-url");
-    navigator.share({ title: business.businessName, text: business.businessName + (PILOT_MODE ? ": catálogo e contato" : ": cardápio e pedido pelo WhatsApp"), url: shareUrl })
-      .catch(function (shareError) { if (PILOT_MODE) { handlePilotShareFailure(shareError, shareButton); } });
+    navigator.share({ title: business.businessName, text: business.businessName + ": cardápio e pedido pelo WhatsApp", url: shareUrl })
+      .catch(function () { /* closed the share menu: nothing to do */ });
   });
 }
 
@@ -129,7 +122,7 @@ function wireShareLinks(rootElement) {
     shareLink.addEventListener("click", function (clickEvent) {
       clickEvent.preventDefault();
       navigator.share({ title: shareLink.getAttribute("data-share-link-title"), text: shareLink.getAttribute("data-share-link-text").split("\n")[0], url: shareLink.getAttribute("data-share-link-url") })
-        .catch(function (shareError) { if (PILOT_MODE) { handlePilotShareFailure(shareError, shareLink); } });
+        .catch(function () { /* closed the share menu: nothing to do */ });
     });
   });
 }
@@ -145,7 +138,6 @@ function buildMenuSectionsHtml(business) {
     var productRows = menuSection.products.map(function (menuProduct) {
       var productTags = "";
       if (menuProduct.orderOnlyMinDays) { productTags += ' <span class="info-tag">sob encomenda, ' + menuProduct.orderOnlyMinDays + " dias</span>"; }
-      if (PILOT_MODE) { return buildPilotMenuRowHtml(business, menuProduct); }
       if (menuProduct.soldOut) { productTags += ' <span class="info-tag tag-soldout">esgotado hoje</span>'; }
       productTags += buildOwnerTagsHtml(business, menuProduct); /* "feito hoje", serve N, allergens (screen_store_trust.js) */
       /* The picture is its own button: it opens the product big (spotlight); the rest of the row opens the order sheet. */
@@ -164,19 +156,6 @@ function buildMenuSectionsHtml(business) {
     return '<section class="menu-section ad-frame-' + resolveSectionAdFrame(business, menuSection) + '" id="menu-section-' + sectionIndex + '"><h2 class="section-heading">' + escapeHtmlText(menuSection.sectionName) + '</h2><div class="business-list">' + productRows + "</div></section>";
   }).join("");
   return buildMenuSectionTabsHtml(business.menuSections) + sectionsHtml;
-}
-
-/* Pilot: the menu is a catalogue to read; no order button, no stock mark. The photo still opens big. */
-function buildPilotMenuRowHtml(business, menuProduct) {
-  return '<div class="menu-product-item">' +
-    '<button type="button" class="menu-product-emoji menu-product-zoom menu-product-ad" data-zoom-product-slug="' + menuProduct.productSlug + '" aria-label="Ver ' + escapeHtmlText(menuProduct.productName) + ' em tamanho grande" style="' + buildStoreColorStyle(business) + '">' +
-    buildProductAdPictureHtml(resolveProductAd(business, menuProduct), "thumb") +
-    '<span class="menu-product-zoom-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg></span></button>' +
-    '<div class="menu-product-row pilot-product-row"><span class="menu-product-text"><span class="menu-product-line"><span class="menu-product-name">' + escapeHtmlText(menuProduct.productName) + "</span>" +
-    '<span class="menu-leader" aria-hidden="true"></span><span class="menu-product-price"><span class="price-tag">' + formatPriceCentsAsBRL(menuProduct.priceCents) + "</span></span></span>" +
-    (menuProduct.orderOnlyMinDays ? ' <span class="info-tag">sob encomenda, ' + menuProduct.orderOnlyMinDays + " dias</span>" : "") +
-    buildOwnerTagsHtml(business, menuProduct) +
-    '<span class="menu-product-description">' + escapeHtmlText(menuProduct.productDescription) + "</span></span></div></div>";
 }
 
 /* Sticky row of section names over the menu; only when there is more than one section. */
@@ -266,7 +245,6 @@ function renderBusinessScreen(screenRootElement, businessSlug, sharedProductSlug
   var planClassNames = buildMerchantPlanClassNames(business, readPrefersReducedMotion());
   /* On a computer the order slip sits beside the menu (screen_desktop_cart_panel.js); on a phone CSS hides it. */
   screenRootElement.innerHTML = '<div class="business-layout"><div class="business-plan-scope ' + planClassNames + buildStoreBrandScopeClassName(business) + '">' + buildBusinessHeadHtml(business, openStatus) + buildPlanShowcasesHtml(business) +
-    (PILOT_MODE ? buildPilotContactHtml(business) : "") +
     buildLeftoverCardHtml(business) +
     (isServiceBusiness ? buildServiceListHtml(business) + buildStoreAboutHtml(business) : isRetailBusiness ? buildRetailCatalogHtml(business) + buildStoreAboutHtml(business)
       : isPharmacyBusiness ? buildPharmacyDirectoryNoteHtml(business) + buildStoreAboutHtml(business) : buildMenuSectionsHtml(business) + buildStoreAboutHtml(business) + buildOwnerTagsFootnoteHtml(business) +
@@ -285,7 +263,7 @@ function renderBusinessScreen(screenRootElement, businessSlug, sharedProductSlug
   if (isRetailBusiness) { wireRetailPage(screenRootElement, business); }
   wirePlanShowcases(screenRootElement, business);
   /* A shared product link opens the shop and the product itself; a sold-out or missing product just shows the shop. */
-  if (!PILOT_MODE && sharedProductSlug && !isPharmacyBusiness && !isServiceBusiness) {
+  if (sharedProductSlug && !isPharmacyBusiness && !isServiceBusiness) {
     var sharedProduct = findMenuProductBySlug(business, sharedProductSlug);
     if (sharedProduct && sharedProduct.soldOut) { showToastMessage("Esse produto está esgotado hoje."); }
     else if (sharedProduct) { openProductSheet(business, sharedProduct); }
@@ -315,7 +293,6 @@ function confirmButtonThenRun(buttonElement, afterConfirm) {
 }
 
 function openProductSheet(business, menuProduct, sheetOptions) {
-  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return; }
   recordProductClickActivity(business, menuProduct); /* the owner dashboard counts it (this device only) */
   /* Pro's product view can send the extras already ticked there. */
   var preselectedAddonIndexes = sheetOptions && Array.isArray(sheetOptions.preselectedAddonIndexes) ? sheetOptions.preselectedAddonIndexes : [];

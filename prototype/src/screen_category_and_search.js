@@ -35,7 +35,7 @@ function buildFoodMatchesHtml(foodMatches) {
       '<span class="business-row-emoji business-row-ad" aria-hidden="true">' + buildProductAdPictureHtml(resolveProductAd(findDemoBusinessBySlug(foodMatch.businessSlug), foodMatch.product), "thumb") + "</span>" +
       "<span><span class=\"business-row-name\">" + escapeHtmlText(foodMatch.product.productName) + "</span>" +
       '<span class="business-row-meta">' + escapeHtmlText(foodMatch.businessName) + "</span>" + '<span class="menu-product-price"><span class="price-tag">' + formatPriceCentsAsBRL(foodMatch.product.priceCents) + "</span></span>" + cheapestHtml +
-      (foodMatch.product.soldOut && !PILOT_MODE ? ' <span class="info-tag tag-soldout">esgotado</span>' : "") + "</span></a>";
+      (foodMatch.product.soldOut ? ' <span class="info-tag tag-soldout">esgotado</span>' : "") + "</span></a>";
   }).join("");
   return '<h2 class="section-heading">Nos cardápios</h2><div class="business-list">' + matchRows + "</div>";
 }
