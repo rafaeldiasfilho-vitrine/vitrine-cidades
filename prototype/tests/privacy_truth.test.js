@@ -70,6 +70,7 @@ test("texto de privacidade: sem 'nada sai do aparelho', com o que sai e com o co
   assert.match(screen, /endereço de internet \(IP\)/);
   assert.match(screen, /RD Engenharia/);
   assert.match(screen, /ainda a definir/);
+  assert.match(screen, /Responsável pelos dados: Rafael\./);
 });
 
 test("RD: nenhum nome ou texto de avaliador do Google no app; nota e link continuam", () => {
