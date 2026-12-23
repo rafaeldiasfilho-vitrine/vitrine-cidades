@@ -166,6 +166,8 @@ function handleSendByAppClick(screenRootElement, sendButton) {
   var feedbackDelayMs = readPrefersReducedMotion() ? 150 : SEND_FEEDBACK_DELAY_MS;
   var showSendResult = function (sendResult) {
     var isOnScreen = document.body.contains(sendButton);
+    /* Com servidor, a tela pode ser redesenhada enquanto o envio viaja: o botão antigo sai, mas a pessoa continua aqui. */
+    if (!isOnScreen && window.location.hash === "#/enviar") { renderOrderSendScreen(screenRootElement); }
     if (sendResult.code !== "SUCCESS_SENT_BY_APP") {
       if (isOnScreen) { renderOrderSendScreen(screenRootElement); }
       showToastMessage(sendResult.response ? describeServerRefusal(sendResult.response) : "Não deu para enviar pelo app. Tente de novo ou pelo WhatsApp.");

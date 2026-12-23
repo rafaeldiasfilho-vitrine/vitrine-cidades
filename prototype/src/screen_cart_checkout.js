@@ -200,7 +200,7 @@ function buildCustomerFieldsHtml(cartEntries) {
 function buildRememberDataHtml() {
   var hasSavedData = readSavedCheckoutCustomer() !== null;
   return '<div class="remember-data"><label class="owner-daily-switch"><input type="checkbox" id="checkout-remember-input"' + (hasSavedData ? " checked" : "") + ">" +
-    '<span><strong>Lembrar meus dados neste aparelho</strong><span class="muted-text block-text">Para o próximo pedido. Não vão para servidor nenhum; somem em ' + SAVED_CHECKOUT_RETENTION_DAYS + " dias.</span></span></label>" +
+    '<span><strong>Lembrar meus dados neste aparelho</strong><span class="muted-text block-text">Para o próximo pedido. ' + (isUsingServerOrders() ? "Esta cópia fica só no aparelho; some em " : "Não vão para servidor nenhum; somem em ") + SAVED_CHECKOUT_RETENTION_DAYS + " dias.</span></span></label>" +
     (hasSavedData ? '<button type="button" class="ghost-button" id="checkout-forget-button">Apagar dados salvos</button>' : "") + "</div>";
 }
 
@@ -298,7 +298,8 @@ function renderCartScreen(screenRootElement) {
     '<a class="cart-add-store" href="#/">+ Pedir em mais uma loja</a>' +
     buildCustomerFieldsHtml(cartEntries) + "</div>" +
     '<div class="checkout-side">' + buildCartTotalsHtml(cartEntries) +
-    '<div class="demo-footer-note">Na demonstração, o pedido pelo app fica neste aparelho (veja no Painel do dono) e o de WhatsApp vai para um número de teste seu.</div>' +
+    '<div class="demo-footer-note">' + (isUsingServerOrders() ? "Teste com servidor: o pedido pelo app é gravado no banco e chega no painel da loja; o de WhatsApp vai para um número de teste seu."
+      : "Na demonstração, o pedido pelo app fica neste aparelho (veja no Painel do dono) e o de WhatsApp vai para um número de teste seu.") + "</div>" +
     '<div class="checkout-footer" id="checkout-footer"><div class="checkout-footer-total"><span>' + buildBagTotalLabel(cartEntries) + "</span>" +
     '<strong id="checkout-footer-total-value">' + buildRollingNumberHtml(formatPriceCentsAsBRL(calculateBagGrandTotalCents(cartEntries))) + "</strong></div>" +
     '<p class="checkout-footer-fee-note" id="checkout-footer-fee-note"' + (cartEntries.some(isStoreFeeToAgree) ? "" : " hidden") + ">+ entrega a combinar com a loja</p>" +

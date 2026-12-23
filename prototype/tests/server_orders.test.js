@@ -49,3 +49,9 @@ test("as lojas do banco são as mesmas do seed, e nenhuma chave secreta está no
   assert.deepStrictEqual(VITRINE_SERVER_CONFIG.storeSlugs.slice().sort(), slugs.sort());
   assert.match(VITRINE_SERVER_CONFIG.publishableKey, /^sb_publishable_/);
 });
+
+// 2026-12-23: contra o Supabase de verdade a consulta periódica redesenhou a tela durante o envio e ela ficou em "Enviando…".
+test("bug send screen stuck on Enviando: a redraw during the send still shows the answer", () => {
+  const screen = require("node:fs").readFileSync(require("node:path").join(__dirname, "../src/screen_order_send.js"), "utf8");
+  assert.match(screen, /if \(!isOnScreen && window\.location\.hash === "#\/enviar"\) \{ renderOrderSendScreen\(screenRootElement\); \}/);
+});
