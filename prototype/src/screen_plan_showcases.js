@@ -68,10 +68,48 @@ function buildSeasonGarlandHtml(business) {
     '<span class="season-garland-text">Boas festas!</span><span class="season-garland-sub">' + escapeHtmlText(business.businessName) + " deseja um feliz Natal.</span></div>";
 }
 
+/* A screen left open while the month turns in Ibirá: looks at the city month every 30 s (and when the tab comes back) and
+   calls onMonthChange once per turn. One watcher at a time; it stops when the route changes. */
+var CITY_MONTH_CHECK_MS = 30000;
+var stopCityMonthWatch = null;
+
+function watchCityMonthChange(onMonthChange) {
+  if (stopCityMonthWatch) { stopCityMonthWatch(); }
+  var shownMonth = getCityClockParts(new Date()).month;
+  function checkMonth() {
+    var currentMonth = getCityClockParts(new Date()).month;
+    if (currentMonth === shownMonth) { return; }
+    shownMonth = currentMonth;
+    onMonthChange();
+  }
+  var timerId = window.setInterval(checkMonth, CITY_MONTH_CHECK_MS);
+  document.addEventListener("visibilitychange", checkMonth);
+  stopCityMonthWatch = function () {
+    window.clearInterval(timerId);
+    document.removeEventListener("visibilitychange", checkMonth);
+    stopCityMonthWatch = null;
+  };
+  registerRouteCleanup(function () { if (stopCityMonthWatch) { stopCityMonthWatch(); } });
+}
+
+/* Only the decoration is redrawn, so the customer keeps scroll, focus and any open sheet. */
+function refreshSeasonGarland(screenRootElement, business) {
+  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return; }
+  var scopeElement = screenRootElement.querySelector(".business-plan-scope");
+  if (!scopeElement) { return; }
+  var anchorNode = Array.from(scopeElement.childNodes).find(function (node) { return node.nodeType === 8 && node.data === "season-garland"; });
+  if (!anchorNode) { return; }
+  var shownGarland = scopeElement.querySelector(".season-garland");
+  if (shownGarland) { shownGarland.remove(); }
+  var holderElement = document.createElement("template");
+  holderElement.innerHTML = buildSeasonGarlandHtml(findDemoBusinessBySlug(business.businessSlug) || business);
+  scopeElement.insertBefore(holderElement.content, anchorNode.nextSibling);
+}
+
 /* Above the menu only the date decoration and "Destaques da casa"; the plan note and the QR/video/story tools live in "Sobre a loja". */
 function buildPlanShowcasesHtml(business) {
   if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return ""; }
-  var showcaseHtml = buildSeasonGarlandHtml(business);
+  var showcaseHtml = "<!--season-garland-->" + buildSeasonGarlandHtml(business);
   if (isStoreExtraEffectOn(business, "prateleira")) { return showcaseHtml + buildShelfShowcaseHtml(business); }
   return showcaseHtml;
 }
@@ -363,6 +401,7 @@ function openStoryImageSheet(business) {
 function wirePlanShowcases(screenRootElement, business) {
   wireShelfShowcase(screenRootElement, business);
   wireStoreQrPanel(screenRootElement, business);
+  watchCityMonthChange(function () { refreshSeasonGarland(screenRootElement, business); });
   var videoButton = screenRootElement.querySelector('[data-plan-tool="video"]');
   if (videoButton) { videoButton.addEventListener("click", function () { openProductVideoSheet(business); }); }
   var storyButton = screenRootElement.querySelector('[data-plan-tool="story"]');
