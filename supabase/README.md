@@ -1,6 +1,7 @@
 # Pedidos pelo app: banco de dados (Supabase)
 
-Ainda não aplicado em nenhum projeto e ainda não ligado ao app.
+Aplicado no projeto de teste `vitrine-cidades` (São Paulo). No app, só funciona no modo de teste:
+abrir com `?servidor=1` (e `?servidor=0` para voltar à demonstração). Sem isso nada muda na tela.
 O app só informa o pedido à loja: não cobra, não processa pagamento, não marca como pago. Farmácia não recebe pedido.
 
 ## O que há aqui

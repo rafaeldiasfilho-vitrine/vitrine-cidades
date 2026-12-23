@@ -40,6 +40,22 @@ function beginSendStepByApp(businessSlug) {
   return lockResult;
 }
 
+/* Step 2 with the test server: same order, written to the database. Never rejects; on failure the lock is undone. */
+function finishSendStepOnServer(businessSlug) {
+  var sendStep = findSendStep(businessSlug);
+  var orderResult = sendStep && sendStep.status === "sending"
+    ? buildAppOrderFromStep(sendStep, ORDER_SEND_CUSTOMER, Date.now(), createUniqueAppOrderCode()) : { code: "ERROR_STEP_NOT_SENDING" };
+  var sending = orderResult.code === "SUCCESS_APP_ORDER_BUILT"
+    ? sendOrderToServer(buildServerOrderBody(sendStep, orderResult.appOrder)).catch(function () { return { code: "ERROR_SERVER_UNREACHABLE" }; })
+    : Promise.resolve(orderResult);
+  return sending.then(function (result) {
+    if (result.code === "SUCCESS_SENT_BY_APP") { completeSendStep(businessSlug, "app", result.appOrder.orderCode); return result; }
+    var cancelResult = cancelBatchStepSending(ORDER_SEND_BATCH, businessSlug);
+    if (cancelResult.code === "SUCCESS_SENDING_CANCELLED") { ORDER_SEND_BATCH = cancelResult.batch; }
+    return result;
+  });
+}
+
 /* Step 2: places the order in the store's inbox and marks the step; on failure the lock is undone. */
 function finishSendStepByApp(businessSlug) {
   var sendStep = findSendStep(businessSlug);
@@ -148,12 +164,11 @@ function handleSendByAppClick(screenRootElement, sendButton) {
   sendButton.textContent = "Enviando…";
   if (stepElement) { stepElement.classList.add("is-sending"); }
   var feedbackDelayMs = readPrefersReducedMotion() ? 150 : SEND_FEEDBACK_DELAY_MS;
-  window.setTimeout(function () {
-    var sendResult = finishSendStepByApp(businessSlug);
+  var showSendResult = function (sendResult) {
     var isOnScreen = document.body.contains(sendButton);
     if (sendResult.code !== "SUCCESS_SENT_BY_APP") {
       if (isOnScreen) { renderOrderSendScreen(screenRootElement); }
-      showToastMessage("Não deu para enviar pelo app. Tente de novo ou pelo WhatsApp.");
+      showToastMessage(sendResult.response ? describeServerRefusal(sendResult.response) : "Não deu para enviar pelo app. Tente de novo ou pelo WhatsApp.");
       return;
     }
     if (!isOnScreen) { return; }
@@ -167,6 +182,10 @@ function handleSendByAppClick(screenRootElement, sendButton) {
       var nextButton = screenRootElement.querySelector(".send-step.is-next .send-step-button") || screenRootElement.querySelector(".send-actions a");
       if (nextButton) { nextButton.focus(); }
     }, feedbackDelayMs);
+  };
+  window.setTimeout(function () {
+    if (typeof isServerStore === "function" && isServerStore(businessSlug)) { finishSendStepOnServer(businessSlug).then(showSendResult); return; }
+    showSendResult(finishSendStepByApp(businessSlug));
   }, feedbackDelayMs);
 }
 
@@ -220,7 +239,8 @@ function renderOrderSendScreen(screenRootElement) {
     (progress.isComplete ? "" : '<p class="send-hint">Pelo app, você acompanha cada passo que a loja marcar. Pelo WhatsApp, a conversa segue lá. A sacola só esvazia das lojas que já receberam.</p>') +
     '<div class="send-actions">' + (hasAppOrders ? '<a class="' + (progress.isComplete ? "primary-button" : "ghost-button") + '" href="#/meus-pedidos">Acompanhar meus pedidos</a>' : "") +
     (progress.isComplete ? '<a class="ghost-button" href="#/" id="send-new-order-link">Começar outro pedido</a>' : "") + "</div>" +
-    '<div class="demo-footer-note">Demonstração: o pedido pelo app chega no Painel do dono de cada loja, neste mesmo aparelho. Abra em outra aba para marcar os passos e ver o status mudar aqui.</div>';
+    '<div class="demo-footer-note">' + (isUsingServerOrders() ? "Teste com servidor: o pedido chega no painel da loja, em qualquer aparelho."
+      : "Demonstração: o pedido pelo app chega no Painel do dono de cada loja, neste mesmo aparelho. Abra em outra aba para marcar os passos e ver o status mudar aqui.") + "</div>";
 
   screenRootElement.querySelectorAll("[data-send-app]").forEach(function (sendButton) {
     sendButton.addEventListener("click", function () { handleSendByAppClick(screenRootElement, sendButton); });
