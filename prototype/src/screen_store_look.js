@@ -69,8 +69,8 @@ function readStoreLookShopFacts(business) {
   };
 }
 
-function renderStoreLookScreen(screenRootElement) {
-  var business = findDemoBusinessBySlug(MERCHANT_PANEL_BUSINESS_SLUG) || DEMO_FOOD_BUSINESSES[0];
+function renderStoreLookScreen(screenRootElement, routeBusinessSlug) {
+  var business = DEMO_FOOD_BUSINESSES.filter(function (foodBusiness) { return foodBusiness.businessSlug === routeBusinessSlug; })[0] || findDemoBusinessBySlug(MERCHANT_PANEL_BUSINESS_SLUG) || DEMO_FOOD_BUSINESSES[0];
   MERCHANT_PANEL_BUSINESS_SLUG = business.businessSlug;
   var today = new Date();
   var gallery = buildStoreEffectGallery(business, today, readStoreLookShopFacts(business));
@@ -95,10 +95,11 @@ function renderStoreLookScreen(screenRootElement) {
     buildOwnerAreaTabsHtml("look", business.businessSlug) +
     '<div class="field-group"><label class="field-label" for="look-business-select">Comércio (exemplo)</label><select id="look-business-select" class="field-select">' + businessOptions + "</select></div>" +
     '<div class="field-group"><label class="field-label" for="look-plan-select">Ver como plano (simulação)</label><select id="look-plan-select" class="field-select">' + planOptionsHtml + "</select></div>" +
-    '<p class="look-counter" aria-live="polite"><strong>' + escapeHtmlText(counterText) + "</strong>. O que você ligar aqui aparece na página da loja. Datas comemorativas ficam à parte: não entram na conta do plano.</p>" +
+    '<p class="look-counter" aria-live="polite"><strong>' + escapeHtmlText(counterText) + "</strong>. O que você ligar aqui aparece na página da loja só neste navegador e só até recarregar. Datas comemorativas ficam à parte: não entram na conta do plano." +
+      (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? " No piloto, o Natal e os destaques da casa não aparecem na página." : "") + "</p>" +
     groupsHtml +
-    '<div class="look-actions"><a class="primary-button" href="#/loja/' + escapeHtmlText(business.businessSlug) + '">Ver a loja como o cliente vê</a></div>' +
-    '<div class="demo-footer-note">Simulação: as escolhas valem só até recarregar a página.</div>';
+    '<div class="look-actions"><a class="primary-button" href="#/loja/' + escapeHtmlText(business.businessSlug) + '">Ver prévia neste navegador</a></div>' +
+    '<div class="demo-footer-note">Simulação: as escolhas valem só até recarregar a página e não chegam aos clientes.</div>';
   wireStoreLookScreen(screenRootElement);
   if (typeof watchCityMonthChange === "function") { watchCityMonthChange(function () { redrawStoreLookInPlace(screenRootElement); }); }
 }
@@ -154,7 +155,9 @@ function applyStoreLookChange(screenRootElement, changeResult, toastText) {
 function wireStoreLookScreen(screenRootElement) {
   document.getElementById("look-business-select").addEventListener("change", function (changeEvent) {
     MERCHANT_PANEL_BUSINESS_SLUG = changeEvent.target.value;
-    renderStoreLookScreen(screenRootElement);
+    /* the chosen store goes into the address (no new history entry), so a reload keeps it */
+    window.history.replaceState(null, "", "#/aparencia/" + encodeURIComponent(changeEvent.target.value));
+    renderStoreLookScreen(screenRootElement, changeEvent.target.value);
   });
   document.getElementById("look-plan-select").addEventListener("change", function (changeEvent) {
     var switchResult = setMerchantPlanInBusiness(findDemoBusinessBySlug(MERCHANT_PANEL_BUSINESS_SLUG), changeEvent.target.value);
@@ -175,7 +178,7 @@ function wireStoreLookScreen(screenRootElement) {
       var effectLabel = STORE_EFFECT_CATALOG[effectName].effectLabel;
       /* The season is judged at the moment of the click: the screen may have been drawn before the month turned. */
       var changeResult = setStoreExtraEffectInBusiness(findDemoBusinessBySlug(MERCHANT_PANEL_BUSINESS_SLUG), effectName, extraInput.checked, new Date());
-      applyStoreLookChange(screenRootElement, changeResult, extraInput.checked ? "Pronto: \"" + effectLabel + "\" aparece na loja." : "Pronto: \"" + effectLabel + "\" saiu da loja.");
+      applyStoreLookChange(screenRootElement, changeResult, extraInput.checked ? "Pronto: \"" + effectLabel + "\" aparece na loja, só neste navegador." : "Pronto: \"" + effectLabel + "\" saiu da loja, só neste navegador e só até recarregar.");
     });
   });
 }

@@ -19,9 +19,9 @@ function buildOwnEditorTabsHtml(activeTab) {
 
 function buildOwnPublishBannerHtml(store, signup) {
   if (isOwnStorePublished(store, signup)) {
-    return '<p class="own-banner own-banner-live" role="status">Sua loja está na vitrine. <a class="signup-inline-link" href="#/loja/' + escapeHtmlText(store.businessSlug) + '">Ver como o cliente vê</a></p>';
+    return '<p class="own-banner own-banner-live" role="status">Sua loja aparece na vitrine só neste navegador (demonstração). <a class="signup-inline-link" href="#/loja/' + escapeHtmlText(store.businessSlug) + '">Ver prévia neste navegador</a></p>';
   }
-  return '<p class="own-banner" role="status">Sua loja ainda não aparece na vitrine. Ela entra assim que tiver pelo menos um produto à vista. O ideal é começar com uns 5.</p>';
+  return '<p class="own-banner" role="status">Sua loja ainda não aparece na vitrine. Ela entra na vitrine deste navegador (demonstração) assim que tiver pelo menos um produto à vista. O ideal é começar com uns 5.</p>';
 }
 
 function buildOwnProductFormHtml(store) {
