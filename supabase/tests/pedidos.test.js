@@ -143,6 +143,14 @@ test("farmácia não recebe pedido, nem por engano de cadastro", function () {
   assert.throws(function () { run("insert into public.lojas (slug, nome, farmacia) values ('f', 'F', true);"); });
 });
 
+test("toda função nossa fixa o search_path; a ajudante de RLS do Supabase não é chamável pela API", function () {
+  assert.strictEqual(run("select coalesce(string_agg(n.nspname || '.' || p.proname, ','), '') from pg_proc p join pg_namespace n on n.oid = p.pronamespace " +
+    "where n.nspname in ('public', 'private') and p.proname <> 'rls_auto_enable' and not coalesce(p.proconfig::text like '%search_path=%', false);"), "");
+  ["anon", "authenticated"].forEach(function (role) {
+    assert.strictEqual(run("select has_function_privilege('" + role + "', 'public.rls_auto_enable()', 'execute');"), "f", role);
+  });
+});
+
 test("cada cliente vê só os seus; cada loja vê só os dela", function () {
   var total = count();
   var see = function (user, table) { return Number(as(user, "select count(*) from public." + table + ";")); };

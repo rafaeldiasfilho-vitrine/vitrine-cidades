@@ -9,3 +9,5 @@ grant usage on schema auth to anon, authenticated;
 grant usage on schema public to anon, authenticated;
 alter default privileges in schema public grant all on tables to anon, authenticated;
 alter default privileges in schema public grant execute on functions to anon, authenticated;
+-- O projeto hospedado, com "RLS automática" ligada, traz esta função aberta a todos (aqui só o nome e a assinatura).
+create function public.rls_auto_enable() returns event_trigger language plpgsql security definer as $$ begin end $$;
