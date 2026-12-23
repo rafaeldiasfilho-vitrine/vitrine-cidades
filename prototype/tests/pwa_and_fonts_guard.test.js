@@ -25,10 +25,8 @@ test("service worker is network first and registers only on https", () => {
   assert.match(readProjectFile("src/app_router.js"), /window\.location\.protocol !== "https:"\) \{ return; \}\s*navigator\.serviceWorker\.register\("sw\.js"\)/);
 });
 
-test("the web font does not block rendering", () => {
-  const indexHtml = readProjectFile("index.html");
-  const fontLinks = indexHtml.match(/<link[^>]*fonts\.googleapis\.com\/css2[^>]*>/g);
-  const blockingLinks = fontLinks.filter((link) => /rel="stylesheet"/.test(link) && !/media="print" onload=/.test(link));
-  assert.equal(blockingLinks.length, 1, "only the <noscript> copy may block");
-  assert.match(indexHtml, /<noscript><link href="https:\/\/fonts\.googleapis\.com[^>]*rel="stylesheet"><\/noscript>/);
+test("the web font does not block rendering: every face is local and swaps in", () => {
+  const faces = readProjectFile("styles/styles_fonts.css").match(/@font-face\s*\{[^}]*\}/g);
+  assert.ok(faces.length >= 9);
+  faces.forEach((face) => assert.match(face, /font-display: swap;/));
 });

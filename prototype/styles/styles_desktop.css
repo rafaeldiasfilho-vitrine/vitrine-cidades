@@ -97,11 +97,13 @@
     margin: 0 calc(50% - 50vw); padding: 56px max(var(--desktop-gutter), (100vw - var(--desktop-content-width)) / 2) 52px;
     display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: var(--space-6);
   }
-  .home-city-name { font-size: 56px; letter-spacing: -1px; font-stretch: var(--sign-stretch); }
+  .home-city-name { grid-column: 1; font-size: 56px; letter-spacing: -1px; font-stretch: var(--sign-stretch); }
   .home-awning-subtitle { font-size: 20px; grid-column: 1; }
   .home-search-link { display: none; } /* the top bar has the search field on a computer */
   .city-selector-button { justify-self: start; } /* Dona Lurdes 12/12: stretched, it looked like a search box */
   .home-content { padding-top: var(--space-6); }
+  .city-leftover-list, .suggest-store-link { margin-left: 0; margin-right: 0; }
+  .home-resident-links { padding: 0; }
   .duty-banner { margin: 0; padding: 16px 20px; }
   .category-grid { margin: 0; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-4); }
   .category-tile:last-child:nth-child(odd) { grid-column: auto; }

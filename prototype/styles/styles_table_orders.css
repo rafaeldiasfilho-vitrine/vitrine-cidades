@@ -12,7 +12,7 @@
 .table-product { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
 .table-product-text { display: block; min-width: 0; }
 .table-product-price { display: block; font-weight: 600; margin-top: 2px; }
-.table-product.is-soldout { opacity: 0.6; }
+.table-product.is-soldout .table-product-text strong { color: var(--ink-soft); }
 .table-soldout { font-size: var(--text-small); font-weight: 700; color: var(--duty-red); }
 .table-qty { display: flex; align-items: center; gap: var(--space-2); flex: none; }
 .table-qty-button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--field-line); background: var(--card); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
