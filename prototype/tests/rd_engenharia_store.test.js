@@ -105,12 +105,11 @@ test("a capa e o cartão da loja usam a logo; o CSS do tema existe", () => {
 /* Avaliações do Google e WhatsApp real (Rafael, 14/12). */
 const G = require("../src/store_google_reviews_logic.js");
 
-test("avaliações do Google da RD: textos como no site, só primeiro nome, nota em texto e link do Google", () => {
+test("avaliações do Google da RD: só nota em texto e link do Google, sem texto de avaliador", () => {
   const result = G.buildStoreGoogleReviews(RD);
   assert.equal(result.code, "SUCCESS_GOOGLE_REVIEWS_BUILT");
   assert.equal(result.ratingText, "5,0 no Google · 9 avaliações");
-  assert.deepEqual(result.reviews.map((review) => review.firstName), ["Rafael", "Loara", "Manoel"]);
-  assert.equal(result.reviews[1].text, "Ótima empresa!");
+  assert.deepEqual(result.reviews, [], "nomes e textos de avaliadores saíram em 23/12; ficam nota e link");
   assert.match(result.linkUrl, /^https:\/\/www\.google\.com\/maps\//);
 });
 
@@ -163,8 +162,7 @@ test("redes: link de outro lugar, http sem https, tipo errado ou sem dado nunca 
   assert.deepEqual(S.buildStoreSocialLinks({ socialLinks: { facebook: "https://www.facebook.com/x", instagram: 5 } }).links.map((link) => link.kind), ["facebook"]);
 });
 
-test("estrelas: a RD mostra 5 em cada avaliação; número fora de 1 a 5 não desenha estrela", () => {
-  assert.deepEqual(G.buildStoreGoogleReviews(RD).reviews.map((review) => review.stars), [5, 5, 5]);
+test("estrelas: número fora de 1 a 5 não desenha estrela", () => {
   const odd = G.buildStoreGoogleReviews({ googleReviews: { ratingText: "5,0", reviews: [0, 6, 4.5, "5", 3].map((stars, index) => ({ name: "N" + index, text: "t", isFromCustomer: true, stars })) } });
   assert.deepEqual(odd.reviews.map((review) => review.stars), [0, 0, 0, 0, 3]);
 });

@@ -49,7 +49,7 @@ function buildOwnProductRowHtml(product, sectionIndex, productIndex, sectionSize
     (product.soldOut ? '<span class="manager-chip manager-chip-open">Esgotado</span>' : "") + (product.hidden ? '<span class="manager-chip manager-chip-dismissed">Oculto</span>' : "") + "</div>" +
     (product.productDescription ? '<p class="manager-meta">' + escapeHtmlText(product.productDescription) + "</p>" : "") +
     '<div class="own-product-actions">' + button("up", "Subir", "↑", productIndex === 0 ? " disabled" : "") + button("down", "Descer", "↓", productIndex === sectionSize - 1 ? " disabled" : "") +
-    button("soldout", product.soldOut ? "Voltou ao cardápio" : "Marcar esgotado", product.soldOut ? "Voltou" : "Esgotou", " aria-pressed=\"" + product.soldOut + "\"") +
+    button("soldout", product.soldOut ? "Voltou" : "Esgotou", product.soldOut ? "Voltou" : "Esgotou", " aria-pressed=\"" + product.soldOut + "\"") +
     button("hide", product.hidden ? "Mostrar no cardápio" : "Ocultar do cardápio", product.hidden ? "Mostrar" : "Ocultar", " aria-pressed=\"" + product.hidden + "\"") +
     button("edit", "Editar", "Editar") + (isPendingRemove ? button("remove-confirm", "Confirmar remover", "Confirmar remover") + button("remove-cancel", "Não remover", "Não remover") : button("remove", "Remover", "Remover")) + "</div></li>";
 }

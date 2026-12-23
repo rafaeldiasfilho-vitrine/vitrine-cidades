@@ -75,12 +75,12 @@ function readStoreSignupForm() {
    bottom of a long form the error was out of sight on a phone). */
 function placeSignupErrorAtField(errorElement, fieldElement) {
   var groupElement = fieldElement && fieldElement.closest ? fieldElement.closest(".field-group") : null;
-  document.querySelectorAll("#store-signup-form [aria-invalid]").forEach(function (invalidElement) { invalidElement.removeAttribute("aria-invalid"); });
+  document.querySelectorAll("#store-signup-form [aria-invalid]").forEach(function (invalidElement) { invalidElement.removeAttribute("aria-invalid"); invalidElement.removeAttribute("aria-describedby"); });
   if (groupElement) { groupElement.insertAdjacentElement("afterend", errorElement); }
   errorElement.classList.add("error-visible");
   errorElement.scrollIntoView({ block: "center", behavior: readPrefersReducedMotion() ? "auto" : "smooth" });
   var focusTarget = fieldElement && fieldElement.querySelector ? fieldElement.querySelector("input") || fieldElement : fieldElement;
-  if (focusTarget && focusTarget.focus) { focusTarget.setAttribute("aria-invalid", "true"); focusTarget.focus({ preventScroll: true }); }
+  if (focusTarget && focusTarget.focus) { focusTarget.setAttribute("aria-invalid", "true"); focusTarget.setAttribute("aria-describedby", "signup-error"); focusTarget.focus({ preventScroll: true }); }
 }
 
 function showStoreSignupError(resultCode, result) {

@@ -48,12 +48,12 @@ function buildReviewStarsHtml(starCount) {
 function buildStoreGoogleReviewsHtml(business) {
   var reviewsResult = buildStoreGoogleReviews(business);
   if (reviewsResult.code !== "SUCCESS_GOOGLE_REVIEWS_BUILT") { return ""; }
-  return '<section class="menu-section google-reviews" aria-labelledby="google-reviews-title"><h2 class="section-heading" id="google-reviews-title">O que clientes dizem no Google</h2>' +
+  return '<section class="menu-section google-reviews" aria-labelledby="google-reviews-title"><h2 class="section-heading" id="google-reviews-title">' + (reviewsResult.reviews.length ? "O que clientes dizem no Google" : "Avaliação no Google") + "</h2>" +
     '<p class="google-reviews-rating">' + escapeHtmlText(reviewsResult.ratingText) +
     (reviewsResult.checkedOnText ? ' <span class="muted-text">(conferido em ' + escapeHtmlText(reviewsResult.checkedOnText) + ")</span>" : "") + "</p>" +
-    '<ul class="google-reviews-list">' + reviewsResult.reviews.map(function (review) {
+    (reviewsResult.reviews.length ? '<ul class="google-reviews-list">' + reviewsResult.reviews.map(function (review) {
       return '<li class="google-review">' + buildReviewStarsHtml(review.stars) + '<blockquote class="google-review-text">' + escapeHtmlText(review.text) + '</blockquote><p class="google-review-name">' + escapeHtmlText(review.firstName) + "</p></li>";
-    }).join("") + "</ul>" +
+    }).join("") + "</ul>" : "") +
     (reviewsResult.linkUrl ? '<a class="ghost-button google-reviews-link" href="' + escapeHtmlText(reviewsResult.linkUrl) + '" target="_blank" rel="noopener">Ver todas no Google</a>' : "") +
     "</section>";
 }
