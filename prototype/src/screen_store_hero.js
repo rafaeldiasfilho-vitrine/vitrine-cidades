@@ -6,15 +6,15 @@
 function buildStoreHeroMediaHtml(business, openStatus, slides) {
   var slidesHtml = slides.map(function (slide, slideIndex) {
     var isCurrent = slideIndex === 0;
-    var badgeHtml = slide.badgeLabel ? '<span class="store-hero-badge">' + escapeHtmlText(slide.badgeLabel) + "</span>" : "";
-    var soldOutHtml = slide.soldOut ? '<span class="store-hero-badge store-hero-badge-soldout">esgotado hoje</span>' : "";
+    var badgeHtml = slide.badgeLabel && !PILOT_MODE ? '<span class="store-hero-badge">' + escapeHtmlText(slide.badgeLabel) + "</span>" : "";
+    var soldOutHtml = slide.soldOut && !PILOT_MODE ? '<span class="store-hero-badge store-hero-badge-soldout">esgotado hoje</span>' : "";
     return '<figure class="store-hero-slide' + (isCurrent ? " is-current" : "") + '" data-hero-slide="' + slideIndex + '"' + (isCurrent ? "" : ' aria-hidden="true"') + ">" +
       '<img src="' + escapeHtmlText(slide.photoSrc) + '" alt="' + escapeHtmlText(slide.productName) + '"' + (isCurrent ? "" : ' loading="lazy"') + ' decoding="async">' +
       '<figcaption class="store-hero-caption"><span class="store-hero-caption-text">' + badgeHtml + soldOutHtml +
       '<span class="store-hero-product">' + escapeHtmlText(slide.productName) + "</span>" +
       '<span class="store-hero-price">' + formatPriceCentsAsBRL(slide.priceCents) + "</span></span>" +
-      '<button type="button" class="store-hero-order" data-product-slug="' + escapeHtmlText(slide.productSlug) + '"' + (isCurrent ? "" : ' tabindex="-1"') +
-      (slide.soldOut ? ' aria-disabled="true"' : "") + ">Pedir</button></figcaption></figure>";
+      (PILOT_MODE ? "" : '<button type="button" class="store-hero-order" data-product-slug="' + escapeHtmlText(slide.productSlug) + '"' + (isCurrent ? "" : ' tabindex="-1"') +
+      (slide.soldOut ? ' aria-disabled="true"' : "") + ">Pedir</button>") + "</figcaption></figure>";
   }).join("");
   var thumbsHtml = slides.map(function (slide, slideIndex) {
     return '<button type="button" class="store-hero-thumb" data-hero-thumb="' + slideIndex + '" aria-pressed="' + (slideIndex === 0) + '" aria-label="Mostrar ' + escapeHtmlText(slide.productName) + '">' +

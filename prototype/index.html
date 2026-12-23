@@ -7,13 +7,13 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- link-preview:start (gerado por tools/link_preview_sync.js, não editar à mão) -->
 <title>Vitrine Ibirá: os comércios da cidade no celular</title>
-<meta name="description" content="Cardápio, horário e pedido pelo WhatsApp das lanchonetes, comida caseira, sorveterias e farmácias. Demonstração com comércios inventados.">
+<meta name="description" content="Catálogo, horário e contato das lanchonetes, comida caseira, sorveterias e farmácias. Demonstração com comércios inventados.">
 <meta name="theme-color" content="#2340A0">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Vitrine Ibirá">
 <meta property="og:title" content="Vitrine Ibirá: os comércios da cidade no celular">
-<meta property="og:description" content="Cardápio, horário e pedido pelo WhatsApp das lanchonetes, comida caseira, sorveterias e farmácias. Demonstração com comércios inventados.">
+<meta property="og:description" content="Catálogo, horário e contato das lanchonetes, comida caseira, sorveterias e farmácias. Demonstração com comércios inventados.">
 <meta property="og:url" content="https://rafaeldiasfilho-vitrine.github.io/vitrine-cidades/">
 <meta property="og:image" content="https://rafaeldiasfilho-vitrine.github.io/vitrine-cidades/prototype/assets/link-preview.png">
 <meta property="og:image:secure_url" content="https://rafaeldiasfilho-vitrine.github.io/vitrine-cidades/prototype/assets/link-preview.png">
@@ -23,7 +23,7 @@
 <meta property="og:image:alt" content="Toldo verde e branco com o nome Vitrine Ibirá e a frase: os comércios de Ibirá num lugar só.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Vitrine Ibirá: os comércios da cidade no celular">
-<meta name="twitter:description" content="Cardápio, horário e pedido pelo WhatsApp das lanchonetes, comida caseira, sorveterias e farmácias. Demonstração com comércios inventados.">
+<meta name="twitter:description" content="Catálogo, horário e contato das lanchonetes, comida caseira, sorveterias e farmácias. Demonstração com comércios inventados.">
 <meta name="twitter:image" content="https://rafaeldiasfilho-vitrine.github.io/vitrine-cidades/prototype/assets/link-preview.png">
 <meta name="twitter:image:alt" content="Toldo verde e branco com o nome Vitrine Ibirá e a frase: os comércios de Ibirá num lugar só.">
 <link rel="canonical" href="https://rafaeldiasfilho-vitrine.github.io/vitrine-cidades/">
@@ -40,28 +40,59 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&display=swap" rel="stylesheet"></noscript>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="styles/styles_base.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_screens.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_showcases.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_motion.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_desktop.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_product_ad.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_store_brand.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_store_hero.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_dashboard.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_plan_tiers.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_trust_daily.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_neutral_look.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_multi_store.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_table_orders.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_order_track.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_reference_videos.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_store_look.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_store_profile.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_store_signup.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_own_store.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_my_data.css?v=8a501e4fae">
-<link rel="stylesheet" href="styles/styles_wallet_cards.css?v=8a501e4fae">
+<style>html.load-failed .bottom-navigation, html.load-failed .desktop-only, html.load-failed .backdrop-caption { display: none; }</style>
+<script>
+/* Integridade da carga: se algum CSS/JS local faltar ou vier quebrado (atualização interrompida, 404, 503), o app não é
+   montado pela metade nem cai numa tela antiga: sai só este aviso. Texto fixo, sem pedido, sacola ou ação de mesa. */
+(function () {
+  var failed = false;
+  function show() {
+    var root = document.getElementById("screen-root");
+    if (!root) { return; }
+    var isTable = /^#\/mesa(\/|$)/.test(window.location.hash);
+    document.documentElement.classList.add("load-failed");
+    root.innerHTML = '<div class="empty-state"><h1 class="screen-title">' + (isTable ? "Pedido na mesa" : "Vitrine de Ibirá") + "</h1><p>" +
+      (isTable ? "Este QR ainda não faz pedidos.<br>Chame o garçom ou peça no balcão." : "Não deu para abrir esta tela agora.<br>Conecte-se e tente de novo.") +
+      '</p></div><button type="button" class="primary-button empty-state-action" onclick="window.location.reload()">Tentar de novo</button>';
+  }
+  function fail() {
+    if (failed) { return; }
+    failed = true;
+    window.vitrineLoadFailed = true;
+    if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", show); } else { show(); }
+  }
+  window.addEventListener("error", function (errorEvent) {
+    var element = errorEvent.target;
+    var missingFile = element && (element.tagName === "SCRIPT" || (element.tagName === "LINK" && element.rel === "stylesheet")) &&
+      /\/(src|styles|data)\//.test(element.src || element.href || "");
+    var brokenScript = element === window && document.readyState === "loading" && /\/(src|data)\//.test(errorEvent.filename || "");
+    if (missingFile || brokenScript) { fail(); }
+  }, true);
+  window.addEventListener("hashchange", function () { if (failed) { show(); } });
+})();
+</script>
+<link rel="stylesheet" href="styles/styles_base.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_screens.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_showcases.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_motion.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_desktop.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_product_ad.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_store_brand.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_store_hero.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_dashboard.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_plan_tiers.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_trust_daily.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_neutral_look.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_multi_store.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_table_orders.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_order_track.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_reference_videos.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_store_look.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_store_profile.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_store_signup.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_own_store.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_my_data.css?v=af3aa33980">
+<link rel="stylesheet" href="styles/styles_wallet_cards.css?v=af3aa33980">
 </head>
 <body>
 <div class="page-backdrop">
@@ -101,7 +132,7 @@
     <div class="site-footer-top">
       <div class="site-footer-about">
         <p class="site-footer-name" data-city-wordmark>Vitrine</p>
-        <p class="site-footer-description">Cardápio, horário e pedido pelo WhatsApp dos comércios da cidade, num lugar só.</p>
+        <p class="site-footer-description">Catálogo, horário informado e contato dos comércios da cidade, num lugar só.</p>
       </div>
       <nav class="site-footer-columns" aria-label="Links do rodapé">
         <div><p class="site-footer-heading">Para quem compra</p><ul>
@@ -112,138 +143,140 @@
           <li><a href="#/gestor">Painel do gestor</a></li><li><a href="#/sugerir">Sugerir um estabelecimento</a></li></ul></div>
       </nav>
     </div>
-    <p class="site-footer-legal">Protótipo de demonstração: comércios, preços e telefones fictícios.</p>
+    <p class="site-footer-legal">Protótipo de demonstração: comércios, preços e telefones fictícios, exceto a RD Engenharia, que é real.</p>
     <p class="site-footer-wordmark" aria-hidden="true" data-city-wordmark>Vitrine</p>
   </footer>
-  <p class="backdrop-caption">Protótipo de demonstração — comércios, preços e telefones fictícios. <span class="phone-only-text">Abra no celular para a experiência completa.</span></p>
+  <p class="backdrop-caption">Protótipo de demonstração: comércios, preços e telefones fictícios, exceto a RD Engenharia. <span class="phone-only-text">Abra no celular para a experiência completa.</span></p>
 </div>
 <div class="toast-message" id="toast-message" role="status"></div>
 <a class="cart-bar" id="cart-bar" href="#/carrinho" hidden><span class="cart-bar-label">Ver sacola</span><span class="cart-bar-total"></span><span class="cart-bar-arrow" aria-hidden="true">→</span></a>
 
-<script src="src/city_clock_logic.js?v=8a501e4fae"></script>
-<script src="data/demo_city_data.js?v=8a501e4fae"></script>
-<script src="data/demo_food_businesses_data.js?v=8a501e4fae"></script>
-<script src="data/demo_pharmacy_data.js?v=8a501e4fae"></script>
-<script src="data/demo_service_businesses_data.js?v=8a501e4fae"></script>
-<script src="data/rd_engenharia_profile_data.js?v=8a501e4fae"></script>
-<script src="data/demo_retail_businesses_data.js?v=8a501e4fae"></script>
-<script src="src/business_hours_logic.js?v=8a501e4fae"></script>
-<script src="src/pharmacy_duty_logic.js?v=8a501e4fae"></script>
-<script src="src/duty_card_logic.js?v=8a501e4fae"></script>
-<script src="src/brazil_format_logic.js?v=8a501e4fae"></script>
-<script src="src/cart_logic.js?v=8a501e4fae"></script>
-<script src="src/service_request_logic.js?v=8a501e4fae"></script>
-<script src="src/retail_catalog_logic.js?v=8a501e4fae"></script>
-<script src="src/order_whatsapp_message_logic.js?v=8a501e4fae"></script>
-<script src="src/price_comparison_logic.js?v=8a501e4fae"></script>
-<script src="src/device_actions_logic.js?v=8a501e4fae"></script>
-<script src="src/checkout_form_logic.js?v=8a501e4fae"></script>
-<script src="src/checkout_extras_logic.js?v=8a501e4fae"></script>
-<script src="src/checkout_draft_logic.js?v=8a501e4fae"></script>
-<script src="src/order_send_batch_logic.js?v=8a501e4fae"></script>
-<script src="src/app_order_inbox_logic.js?v=8a501e4fae"></script>
-<script src="src/app_order_track_logic.js?v=8a501e4fae"></script>
-<script src="src/table_order_logic.js?v=8a501e4fae"></script>
-<script src="src/route_parsing_logic.js?v=8a501e4fae"></script>
-<script src="src/demo_share_logic.js?v=8a501e4fae"></script>
-<script src="src/merchant_demo_logic.js?v=8a501e4fae"></script>
-<script src="src/merchant_plan_logic.js?v=8a501e4fae"></script>
-<script src="src/plan_showcase_logic.js?v=8a501e4fae"></script>
-<script src="src/merchant_dashboard_logic.js?v=8a501e4fae"></script>
-<script src="src/storefront_logic.js?v=8a501e4fae"></script>
-<script src="src/store_accent_logic.js?v=8a501e4fae"></script>
-<script src="src/store_effect_logic.js?v=8a501e4fae"></script>
-<script src="src/store_effect_plan_logic.js?v=8a501e4fae"></script>
-<script src="src/store_effect_picker_logic.js?v=8a501e4fae"></script>
-<script src="src/page_meta_logic.js?v=8a501e4fae"></script>
-<script src="src/product_ad_logic.js?v=8a501e4fae"></script>
-<script src="src/store_hero_logic.js?v=8a501e4fae"></script>
-<script src="src/store_brand_logic.js?v=8a501e4fae"></script>
-<script src="src/product_spotlight_logic.js?v=8a501e4fae"></script>
-<script src="src/qr_code_logic.js?v=8a501e4fae"></script>
-<script src="src/qr_code_matrix_logic.js?v=8a501e4fae"></script>
-<script src="src/desktop_layout_logic.js?v=8a501e4fae"></script>
-<script src="src/store_trust_logic.js?v=8a501e4fae"></script>
-<script src="src/store_google_reviews_logic.js?v=8a501e4fae"></script>
-<script src="src/store_social_links_logic.js?v=8a501e4fae"></script>
-<script src="src/wallet_cards_logic.js?v=8a501e4fae"></script>
-<script src="src/store_profile_logic.js?v=8a501e4fae"></script>
-<script src="src/operating_status_logic.js?v=8a501e4fae"></script>
-<script src="src/owner_daily_logic.js?v=8a501e4fae"></script>
-<script src="src/city_moments_logic.js?v=8a501e4fae"></script>
-<script src="src/cart_state.js?v=8a501e4fae"></script>
-<script src="src/merchant_activity_state.js?v=8a501e4fae"></script>
-<script src="src/community_reports_logic.js?v=8a501e4fae"></script>
-<script src="src/city_manager_logic.js?v=8a501e4fae"></script>
-<script src="src/profile_claim_logic.js?v=8a501e4fae"></script>
-<script src="src/store_signup_logic.js?v=8a501e4fae"></script>
-<script src="src/community_reports_state.js?v=8a501e4fae"></script>
-<script src="src/city_manager_state.js?v=8a501e4fae"></script>
-<script src="src/profile_claim_state.js?v=8a501e4fae"></script>
-<script src="src/store_signup_state.js?v=8a501e4fae"></script>
-<script src="src/app_order_inbox_state.js?v=8a501e4fae"></script>
-<script src="src/table_order_state.js?v=8a501e4fae"></script>
-<script src="src/owner_daily_state.js?v=8a501e4fae"></script>
-<script src="src/screen_product_ad.js?v=8a501e4fae"></script>
-<script src="src/screen_city_selector.js?v=8a501e4fae"></script>
-<script src="src/screen_home.js?v=8a501e4fae"></script>
-<script src="src/screen_category_and_search.js?v=8a501e4fae"></script>
-<script src="src/screen_product_spotlight.js?v=8a501e4fae"></script>
-<script src="src/screen_plan_showcases.js?v=8a501e4fae"></script>
-<script src="src/screen_store_hero.js?v=8a501e4fae"></script>
-<script src="src/screen_store_brand.js?v=8a501e4fae"></script>
-<script src="src/screen_store_trust.js?v=8a501e4fae"></script>
-<script src="src/screen_store_profile.js?v=8a501e4fae"></script>
-<script src="src/screen_city_moments.js?v=8a501e4fae"></script>
-<script src="src/screen_my_stores.js?v=8a501e4fae"></script>
-<script src="src/screen_business_page.js?v=8a501e4fae"></script>
-<script src="src/screen_desktop_cart_panel.js?v=8a501e4fae"></script>
-<script src="src/checkout_saved_data_state.js?v=8a501e4fae"></script>
-<script src="src/screen_cart_checkout.js?v=8a501e4fae"></script>
-<script src="src/screen_order_message.js?v=8a501e4fae"></script>
-<script src="src/screen_order_send.js?v=8a501e4fae"></script>
-<script src="src/screen_order_track.js?v=8a501e4fae"></script>
-<script src="src/screen_merchant_preview.js?v=8a501e4fae"></script>
-<script src="src/screen_product_ad_editor.js?v=8a501e4fae"></script>
-<script src="src/screen_merchant_panel.js?v=8a501e4fae"></script>
-<script src="src/screen_store_look.js?v=8a501e4fae"></script>
-<script src="src/screen_service_page.js?v=8a501e4fae"></script>
-<script src="src/screen_retail_page.js?v=8a501e4fae"></script>
-<script src="src/screen_community_reports.js?v=8a501e4fae"></script>
-<script src="src/screen_profile_claim.js?v=8a501e4fae"></script>
-<script src="src/own_store_menu_logic.js?v=8a501e4fae"></script>
-<script src="src/own_store_logic.js?v=8a501e4fae"></script>
-<script src="src/own_store_state.js?v=8a501e4fae"></script>
-<script src="src/saved_stores_logic.js?v=8a501e4fae"></script>
-<script src="src/saved_stores_state.js?v=8a501e4fae"></script>
-<script src="data/help_topics_data.js?v=8a501e4fae"></script>
-<script src="src/duty_roster_edit_logic.js?v=8a501e4fae"></script>
-<script src="src/duty_roster_state.js?v=8a501e4fae"></script>
-<script src="src/demo_login_logic.js?v=8a501e4fae"></script>
-<script src="src/demo_login_state.js?v=8a501e4fae"></script>
-<script src="src/privacy_data_logic.js?v=8a501e4fae"></script>
-<script src="src/screen_store_signup.js?v=8a501e4fae"></script>
-<script src="src/screen_store_signup_status.js?v=8a501e4fae"></script>
-<script src="src/screen_own_store_editor.js?v=8a501e4fae"></script>
-<script src="src/screen_own_store_details.js?v=8a501e4fae"></script>
-<script src="src/screen_help.js?v=8a501e4fae"></script>
-<script src="src/screen_duty_roster_editor.js?v=8a501e4fae"></script>
-<script src="src/screen_login.js?v=8a501e4fae"></script>
-<script src="src/screen_privacy.js?v=8a501e4fae"></script>
-<script src="src/screen_city_manager.js?v=8a501e4fae"></script>
-<script src="src/screen_owner_inbox.js?v=8a501e4fae"></script>
-<script src="src/screen_owner_tables.js?v=8a501e4fae"></script>
-<script src="src/screen_table_menu.js?v=8a501e4fae"></script>
-<script src="src/screen_waiter.js?v=8a501e4fae"></script>
-<script src="src/screen_owner_dashboard.js?v=8a501e4fae"></script>
-<script src="src/screen_merchant_handout.js?v=8a501e4fae"></script>
-<script src="src/screen_duty_card.js?v=8a501e4fae"></script>
-<script src="src/screen_pharmacy_duty.js?v=8a501e4fae"></script>
-<script src="src/screen_plans.js?v=8a501e4fae"></script>
-<script src="src/screen_owner_daily.js?v=8a501e4fae"></script>
-<script src="src/screen_what_you_pay.js?v=8a501e4fae"></script>
-<script src="src/screen_wallet_cards.js?v=8a501e4fae"></script>
-<script src="src/screen_page_meta.js?v=8a501e4fae"></script>
-<script src="src/app_router.js?v=8a501e4fae"></script>
+<script src="src/pilot_mode_logic.js?v=af3aa33980"></script>
+<script src="src/city_clock_logic.js?v=af3aa33980"></script>
+<script src="data/demo_city_data.js?v=af3aa33980"></script>
+<script src="data/demo_food_businesses_data.js?v=af3aa33980"></script>
+<script src="data/demo_pharmacy_data.js?v=af3aa33980"></script>
+<script src="data/demo_service_businesses_data.js?v=af3aa33980"></script>
+<script src="data/rd_engenharia_profile_data.js?v=af3aa33980"></script>
+<script src="data/demo_retail_businesses_data.js?v=af3aa33980"></script>
+<script src="src/business_hours_logic.js?v=af3aa33980"></script>
+<script src="src/pharmacy_duty_logic.js?v=af3aa33980"></script>
+<script src="src/duty_card_logic.js?v=af3aa33980"></script>
+<script src="src/brazil_format_logic.js?v=af3aa33980"></script>
+<script src="src/cart_logic.js?v=af3aa33980"></script>
+<script src="src/service_request_logic.js?v=af3aa33980"></script>
+<script src="src/retail_catalog_logic.js?v=af3aa33980"></script>
+<script src="src/order_whatsapp_message_logic.js?v=af3aa33980"></script>
+<script src="src/price_comparison_logic.js?v=af3aa33980"></script>
+<script src="src/device_actions_logic.js?v=af3aa33980"></script>
+<script src="src/checkout_form_logic.js?v=af3aa33980"></script>
+<script src="src/checkout_extras_logic.js?v=af3aa33980"></script>
+<script src="src/checkout_draft_logic.js?v=af3aa33980"></script>
+<script src="src/order_send_batch_logic.js?v=af3aa33980"></script>
+<script src="src/app_order_inbox_logic.js?v=af3aa33980"></script>
+<script src="src/app_order_track_logic.js?v=af3aa33980"></script>
+<script src="src/table_order_logic.js?v=af3aa33980"></script>
+<script src="src/route_parsing_logic.js?v=af3aa33980"></script>
+<script src="src/demo_share_logic.js?v=af3aa33980"></script>
+<script src="src/merchant_demo_logic.js?v=af3aa33980"></script>
+<script src="src/merchant_plan_logic.js?v=af3aa33980"></script>
+<script src="src/plan_showcase_logic.js?v=af3aa33980"></script>
+<script src="src/merchant_dashboard_logic.js?v=af3aa33980"></script>
+<script src="src/storefront_logic.js?v=af3aa33980"></script>
+<script src="src/store_accent_logic.js?v=af3aa33980"></script>
+<script src="src/store_effect_logic.js?v=af3aa33980"></script>
+<script src="src/store_effect_plan_logic.js?v=af3aa33980"></script>
+<script src="src/store_effect_picker_logic.js?v=af3aa33980"></script>
+<script src="src/page_meta_logic.js?v=af3aa33980"></script>
+<script src="src/product_ad_logic.js?v=af3aa33980"></script>
+<script src="src/store_hero_logic.js?v=af3aa33980"></script>
+<script src="src/store_brand_logic.js?v=af3aa33980"></script>
+<script src="src/product_spotlight_logic.js?v=af3aa33980"></script>
+<script src="src/qr_code_logic.js?v=af3aa33980"></script>
+<script src="src/qr_code_matrix_logic.js?v=af3aa33980"></script>
+<script src="src/desktop_layout_logic.js?v=af3aa33980"></script>
+<script src="src/store_trust_logic.js?v=af3aa33980"></script>
+<script src="src/store_google_reviews_logic.js?v=af3aa33980"></script>
+<script src="src/store_social_links_logic.js?v=af3aa33980"></script>
+<script src="src/wallet_cards_logic.js?v=af3aa33980"></script>
+<script src="src/store_profile_logic.js?v=af3aa33980"></script>
+<script src="src/operating_status_logic.js?v=af3aa33980"></script>
+<script src="src/owner_daily_logic.js?v=af3aa33980"></script>
+<script src="src/city_moments_logic.js?v=af3aa33980"></script>
+<script src="src/cart_state.js?v=af3aa33980"></script>
+<script src="src/merchant_activity_state.js?v=af3aa33980"></script>
+<script src="src/community_reports_logic.js?v=af3aa33980"></script>
+<script src="src/city_manager_logic.js?v=af3aa33980"></script>
+<script src="src/profile_claim_logic.js?v=af3aa33980"></script>
+<script src="src/store_signup_logic.js?v=af3aa33980"></script>
+<script src="src/community_reports_state.js?v=af3aa33980"></script>
+<script src="src/city_manager_state.js?v=af3aa33980"></script>
+<script src="src/profile_claim_state.js?v=af3aa33980"></script>
+<script src="src/store_signup_state.js?v=af3aa33980"></script>
+<script src="src/app_order_inbox_state.js?v=af3aa33980"></script>
+<script src="src/table_order_state.js?v=af3aa33980"></script>
+<script src="src/owner_daily_state.js?v=af3aa33980"></script>
+<script src="src/screen_product_ad.js?v=af3aa33980"></script>
+<script src="src/screen_city_selector.js?v=af3aa33980"></script>
+<script src="src/screen_home.js?v=af3aa33980"></script>
+<script src="src/screen_category_and_search.js?v=af3aa33980"></script>
+<script src="src/screen_product_spotlight.js?v=af3aa33980"></script>
+<script src="src/screen_plan_showcases.js?v=af3aa33980"></script>
+<script src="src/screen_store_hero.js?v=af3aa33980"></script>
+<script src="src/screen_store_brand.js?v=af3aa33980"></script>
+<script src="src/screen_store_trust.js?v=af3aa33980"></script>
+<script src="src/screen_store_profile.js?v=af3aa33980"></script>
+<script src="src/screen_city_moments.js?v=af3aa33980"></script>
+<script src="src/screen_my_stores.js?v=af3aa33980"></script>
+<script src="src/screen_business_page.js?v=af3aa33980"></script>
+<script src="src/screen_desktop_cart_panel.js?v=af3aa33980"></script>
+<script src="src/checkout_saved_data_state.js?v=af3aa33980"></script>
+<script src="src/screen_cart_checkout.js?v=af3aa33980"></script>
+<script src="src/screen_order_message.js?v=af3aa33980"></script>
+<script src="src/screen_order_send.js?v=af3aa33980"></script>
+<script src="src/screen_order_track.js?v=af3aa33980"></script>
+<script src="src/screen_merchant_preview.js?v=af3aa33980"></script>
+<script src="src/screen_product_ad_editor.js?v=af3aa33980"></script>
+<script src="src/screen_merchant_panel.js?v=af3aa33980"></script>
+<script src="src/screen_store_look.js?v=af3aa33980"></script>
+<script src="src/screen_service_page.js?v=af3aa33980"></script>
+<script src="src/screen_retail_page.js?v=af3aa33980"></script>
+<script src="src/screen_community_reports.js?v=af3aa33980"></script>
+<script src="src/screen_profile_claim.js?v=af3aa33980"></script>
+<script src="src/own_store_menu_logic.js?v=af3aa33980"></script>
+<script src="src/own_store_logic.js?v=af3aa33980"></script>
+<script src="src/own_store_state.js?v=af3aa33980"></script>
+<script src="src/saved_stores_logic.js?v=af3aa33980"></script>
+<script src="src/saved_stores_state.js?v=af3aa33980"></script>
+<script src="data/help_topics_data.js?v=af3aa33980"></script>
+<script src="src/duty_roster_edit_logic.js?v=af3aa33980"></script>
+<script src="src/duty_roster_state.js?v=af3aa33980"></script>
+<script src="src/demo_login_logic.js?v=af3aa33980"></script>
+<script src="src/demo_login_state.js?v=af3aa33980"></script>
+<script src="src/privacy_data_logic.js?v=af3aa33980"></script>
+<script src="src/screen_store_signup.js?v=af3aa33980"></script>
+<script src="src/screen_store_signup_status.js?v=af3aa33980"></script>
+<script src="src/screen_own_store_editor.js?v=af3aa33980"></script>
+<script src="src/screen_own_store_details.js?v=af3aa33980"></script>
+<script src="src/screen_help.js?v=af3aa33980"></script>
+<script src="src/screen_duty_roster_editor.js?v=af3aa33980"></script>
+<script src="src/screen_login.js?v=af3aa33980"></script>
+<script src="src/screen_privacy.js?v=af3aa33980"></script>
+<script src="src/screen_city_manager.js?v=af3aa33980"></script>
+<script src="src/screen_owner_inbox.js?v=af3aa33980"></script>
+<script src="src/screen_owner_tables.js?v=af3aa33980"></script>
+<script src="src/screen_table_menu.js?v=af3aa33980"></script>
+<script src="src/screen_waiter.js?v=af3aa33980"></script>
+<script src="src/screen_owner_dashboard.js?v=af3aa33980"></script>
+<script src="src/screen_merchant_handout.js?v=af3aa33980"></script>
+<script src="src/screen_duty_card.js?v=af3aa33980"></script>
+<script src="src/screen_pharmacy_duty.js?v=af3aa33980"></script>
+<script src="src/screen_plans.js?v=af3aa33980"></script>
+<script src="src/screen_owner_daily.js?v=af3aa33980"></script>
+<script src="src/screen_what_you_pay.js?v=af3aa33980"></script>
+<script src="src/screen_wallet_cards.js?v=af3aa33980"></script>
+<script src="src/screen_pilot.js?v=af3aa33980"></script>
+<script src="src/screen_page_meta.js?v=af3aa33980"></script>
+<script src="src/app_router.js?v=af3aa33980"></script>
 </body>
 </html>

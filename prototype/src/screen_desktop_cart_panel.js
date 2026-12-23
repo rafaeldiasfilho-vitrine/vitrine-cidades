@@ -46,6 +46,7 @@ function buildDesktopCartPanelInnerHtml(business) {
 }
 
 function buildDesktopCartPanelHtml(business) {
+  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return ""; }
   return '<aside class="desktop-cart-panel" id="desktop-cart-panel" aria-label="Seu pedido" data-business-slug="' + escapeHtmlText(business.businessSlug) + '">' +
     '<div class="side-cart-slip">' + buildDesktopCartPanelInnerHtml(business) + "</div></aside>";
 }

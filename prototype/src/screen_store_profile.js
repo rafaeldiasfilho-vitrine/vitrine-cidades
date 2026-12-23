@@ -60,7 +60,7 @@ function openSampleDocumentSheet(sample, opener, business, options) {
     infoHtml = '<aside class="sample-sheet-info"><p class="sample-sheet-service">' + escapeHtmlText(service.serviceName) + '</p>' +
       '<p class="sample-sheet-price">' + escapeHtmlText(price.priceText) + '</p>' +
       '<p class="sample-sheet-description">' + escapeHtmlText(service.serviceDescription) + '</p>' +
-      '<div class="sample-sheet-actions"><button type="button" class="primary-button" id="sample-sheet-request" style="margin:0">' + escapeHtmlText(kindLabels.buttonLabel) + '</button>' +
+      '<div class="sample-sheet-actions">' + (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? "" : '<button type="button" class="primary-button" id="sample-sheet-request" style="margin:0">' + escapeHtmlText(kindLabels.buttonLabel) + '</button>') +
       (hasDetail ? '<button type="button" class="ghost-button" id="sample-sheet-more">Saiba mais</button>' : "") + '</div></aside>';
   }
   overlayElement.innerHTML = '<div class="product-sheet profile-sheet sample-sheet" role="dialog" aria-modal="true" aria-labelledby="sample-sheet-title">' +
@@ -99,7 +99,7 @@ function buildStoreProfileBottomHtml(business) {
     }).join("") + "</div></section>";
   return leadHtml + (faqHtml ? buildProfileFoldHtml("Dúvidas frequentes", "faq-fold", faqHtml) : "") +
     (guidesHtml ? buildProfileFoldHtml("Guias da RD", "guides-fold", '<ul class="profile-guides">' + guidesHtml + "</ul>") : "") +
-    buildProfileFoldHtml("Aviso de vencimento", "reminder-fold", buildReminderFormHtml(business)) + mapHtml;
+    (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? "" : buildProfileFoldHtml("Aviso de vencimento", "reminder-fold", buildReminderFormHtml(business))) + mapHtml;
 }
 
 function buildReminderFormHtml(business) {
@@ -139,9 +139,9 @@ function openServiceDetailSheet(business, service, opener) {
     "<h3>O que levar ou mandar</h3>" + buildProfileListHtml(sheet.documents, "profile-bullets") + "<h3>Como funciona</h3>" + buildProfileStepsHtml(sheet.steps) +
     (sheet.costDriversText ? '<p class="muted-text">' + escapeHtmlText(sheet.costDriversText) + "</p>" : "") +
     (sampleForService ? '<button type="button" class="ghost-button" id="profile-sheet-sample">Ver exemplo de documento</button>' : "") +
-    '<p class="muted-text">Valor e prazo: a equipe confirma cada caso.</p><button type="button" class="primary-button" id="profile-sheet-request" style="margin:0">Pedir orçamento deste serviço</button></div>';
+    (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? "" : '<p class="muted-text">Valor e prazo: a equipe confirma cada caso.</p><button type="button" class="primary-button" id="profile-sheet-request" style="margin:0">Pedir orçamento deste serviço</button>') + '</div>';
   var closeSheet = wireSimpleSheet(overlayElement, "#profile-sheet-close", opener);
-  overlayElement.querySelector("#profile-sheet-request").addEventListener("click", function () { closeSheet(); openServiceRequestSheet(business, service, opener); });
+  if (typeof PILOT_MODE === "undefined" || !PILOT_MODE) { overlayElement.querySelector("#profile-sheet-request").addEventListener("click", function () { closeSheet(); openServiceRequestSheet(business, service, opener); }); }
   var sampleButton = overlayElement.querySelector("#profile-sheet-sample");
   if (sampleButton) { sampleButton.addEventListener("click", function () { openSampleDocumentSheet(sampleForService, sampleButton, business, { fromDetail: true }); }); }
   overlayElement.querySelector("#profile-sheet-title").focus();

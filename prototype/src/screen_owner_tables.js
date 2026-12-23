@@ -20,20 +20,23 @@ function buildOwnerTableQrHtml(business) {
 function buildOwnerTablesHtml(business) {
   if (!canBusinessTakeTableOrders(business)) { return ""; }
   var summary = summarizeTableOrdersForOwner(loadTableState().orders, business.businessSlug, Date.now());
+  var isPilot = typeof PILOT_MODE !== "undefined" && PILOT_MODE;
+  if (isPilot && !summary.deliveredCount && !summary.openCount) { return ""; } /* nothing stored: no card at all */
   var tablesHtml = summary.tables.length ? '<table class="owner-table-list"><thead><tr><th>Mesa</th><th>Pedidos</th><th>Total</th></tr></thead><tbody>' + summary.tables.map(function (tableRow) {
     return "<tr><td>Mesa " + tableRow.tableNumber + "</td><td>" + tableRow.orderCount + "</td><td>" + formatPriceCentsAsBRL(tableRow.totalCents) + "</td></tr>";
   }).join("") + "</tbody></table>" : '<p class="owner-metric-note">Ainda nenhum pedido de mesa entregue.</p>';
   var waitersHtml = summary.waiters.length ? '<table class="owner-table-list"><thead><tr><th>Garçom</th><th>Entregas</th><th>Tempo médio</th></tr></thead><tbody>' + summary.waiters.map(function (waiterRow) {
     return "<tr><td>" + escapeHtmlText(waiterRow.waiterName) + "</td><td>" + waiterRow.deliveredCount + "</td><td>" + formatOwnerTableMinutes(waiterRow.averageWaitMs) + "</td></tr>";
   }).join("") + "</tbody></table>" : "";
-  return '<section class="owner-card owner-tables" id="owner-tables" aria-labelledby="owner-tables-title"><div class="owner-card-head"><h2 class="owner-card-title" id="owner-tables-title">Pedidos de mesa' +
-    (summary.lateOpenCount ? ' <span class="inbox-new-badge">' + summary.lateOpenCount + (summary.lateOpenCount === 1 ? " atrasado" : " atrasados") + "</span>" : "") + '</h2>' +
-    '<a class="ghost-button" href="#/garcom/' + escapeHtmlText(business.businessSlug) + '">Abrir tela do garçom</a></div>' +
+  return '<section class="owner-card owner-tables" id="owner-tables" aria-labelledby="owner-tables-title"><div class="owner-card-head"><h2 class="owner-card-title" id="owner-tables-title">' + (isPilot ? "Pedidos de mesa antigos" : "Pedidos de mesa") +
+    (summary.lateOpenCount && !isPilot ? ' <span class="inbox-new-badge">' + summary.lateOpenCount + (summary.lateOpenCount === 1 ? " atrasado" : " atrasados") + "</span>" : "") + '</h2>' +
+    (isPilot ? "</div>" : '<a class="ghost-button" href="#/garcom/' + escapeHtmlText(business.businessSlug) + '">Abrir tela do garçom</a></div>') +
     '<div class="owner-table-kpis"><div class="owner-table-kpi"><strong>' + summary.deliveredCount + "</strong><span>entregues</span></div>" +
     '<div class="owner-table-kpi"><strong>' + formatPriceCentsAsBRL(summary.totalCents) + "</strong><span>nas mesas</span></div>" +
     '<div class="owner-table-kpi"><strong>' + formatOwnerTableMinutes(summary.averageWaitMs) + "</strong><span>tempo médio</span></div>" +
     '<div class="owner-table-kpi"><strong>' + summary.openCount + "</strong><span>em aberto</span></div></div>" +
-    tablesHtml + waitersHtml + '<p class="owner-metric-note">O pedido entra nos números do painel quando o garçom marca “Entregue”.</p>' + buildOwnerTableQrHtml(business) + "</section>";
+    tablesHtml + waitersHtml + (isPilot ? '<p class="owner-metric-note">Só para consulta: nesta versão não há pedido pela mesa.</p>'
+      : '<p class="owner-metric-note">O pedido entra nos números do painel quando o garçom marca “Entregue”.</p>' + buildOwnerTableQrHtml(business)) + "</section>";
 }
 
 function refreshOwnerTables(business) {

@@ -12,7 +12,7 @@ function buildDutyBannerHtml() {
   if (callAction.code === "SUCCESS_DEMO_CALL") { callButtonHtml = '<button type="button" class="call-button call-button-compact" data-demo-call>Ligar</button>'; }
   /* One line on the home (12/12): label, name and "Ligar". Address, week and when the roster was updated stay on #/farmacias. */
   return '<div class="duty-banner duty-banner-compact"><a class="duty-banner-link" href="#/farmacias">' +
-    '<span class="duty-banner-label">Farmácia de plantão hoje</span>' +
+    '<span class="duty-banner-label">' + (callAction.code === "SUCCESS_DEMO_CALL" ? "Plantão de demonstração (fictício)" : "Farmácia de plantão hoje") + "</span>" +
     '<span class="duty-banner-name">' + escapeHtmlText(dutyPharmacy.businessName) + "</span></a>" +
     callButtonHtml + "</div>";
 }
@@ -28,6 +28,7 @@ function buildCategoryGridHtml() {
 /* "Abertos agora" (12/12): one plain list of the shops open now, in place of the clothesline, "Pra agora" and the
    city highlights list, which showed the same shops three times. Closed shops are one tap away in the categories. */
 function buildOpenNowListHtml() {
+  if (PILOT_MODE) { return '<h2 class="section-heading">Comércios da cidade</h2>' + buildStorefrontStreetHtml(getAllDemoBusinesses()); }
   var openBusinesses = getAllDemoBusinesses().filter(function (business) { return getBusinessOpenStatusNow(business).isOpenNow; });
   if (openBusinesses.length === 0) {
     return '<h2 class="section-heading">Abertos agora</h2><div class="empty-state">Nenhum comércio aberto neste horário. Os cardápios dá para ver nas categorias acima.</div>';
@@ -63,9 +64,9 @@ function renderHomeScreen(screenRootElement) {
     '<h2 class="section-heading">O que você procura?</h2>' + buildCategoryGridHtml() +
     buildOpenNowListHtml() + buildCityLeftoversHtml() +
     buildSuggestStoreLinkHtml("Não encontrou? Sugira um estabelecimento") +
-    '<p class="home-session-links home-resident-links"><a href="#/minhas-lojas">Minhas lojas</a> · <a href="#/meus-pedidos">Meus pedidos</a> · <a href="#/cartoes">Cartões na wallet</a> · <a href="#/privacidade">Privacidade e meus dados</a> · <a href="#/ajuda">Como funciona</a></p>' +
+    '<p class="home-session-links home-resident-links"><a href="#/minhas-lojas">Minhas lojas</a> · ' + (PILOT_MODE ? "" : '<a href="#/meus-pedidos">Meus pedidos</a> · <a href="#/cartoes">Cartões na wallet</a> · ') + '<a href="#/privacidade">Privacidade e meus dados</a> · <a href="#/ajuda">Como funciona</a></p>' +
     buildHomeMerchantEntryHtml() +
-    '<div class="demo-footer-note">Demonstração com comércios, preços e telefones fictícios.</div></div>';
+    '<div class="demo-footer-note">Demonstração com comércios, preços e telefones fictícios, exceto a RD Engenharia, que é real.</div></div>';
   var signOutButton = document.getElementById("home-sign-out");
   if (signOutButton) { signOutButton.addEventListener("click", function () { signOutOfDemo(); renderHomeScreen(screenRootElement); }); }
   wireCitySelector(screenRootElement);

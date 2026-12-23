@@ -18,6 +18,7 @@ function buildSuggestStoreLinkHtml(introText) {
 }
 
 function buildInterestButtonHtml(business, menuProduct) {
+  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return ""; }
   var alreadyCounted = readHasInterestToday(business.businessSlug, menuProduct.productSlug);
   return '<div class="interest-line"><button type="button" class="interest-button" data-interest-product="' + escapeHtmlText(menuProduct.productSlug) + '" aria-label="Tenho interesse em ' + escapeHtmlText(menuProduct.productName) + '"' +
     (alreadyCounted ? ' disabled aria-disabled="true">Interesse anotado ✓' : ">Tenho interesse") + "</button></div>";

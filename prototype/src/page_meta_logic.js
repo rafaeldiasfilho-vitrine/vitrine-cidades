@@ -6,7 +6,9 @@
 
 var PAGE_META_PUBLISH_STRUCTURED_DATA = false; /* turn on only with real shops and real addresses (see the SEO plan) */
 var PAGE_META_DESCRIPTION_MAX_CHARS = 155;
-var PAGE_META_DEFAULT_DESCRIPTION = "Cardápio, horário e pedido pelo WhatsApp das lanchonetes, comida caseira, sorveterias e farmácias. Demonstração com comércios inventados.";
+var PAGE_META_DEFAULT_DESCRIPTION = typeof PILOT_MODE !== "undefined" && PILOT_MODE
+  ? "Lojas, catálogo, horário informado e contato dos comércios da cidade. Demonstração com comércios inventados."
+  : "Cardápio, horário e pedido pelo WhatsApp das lanchonetes, comida caseira, sorveterias e farmácias. Demonstração com comércios inventados.";
 
 function trimMetaText(rawText, maxChars) {
   var cleanText = String(rawText == null ? "" : rawText).replace(/\s+/g, " ").trim();
@@ -32,7 +34,8 @@ function buildPageMeta(routeName, context) {
     var business = safeContext.business;
     var isPharmacy = business.categorySlug === "farmacias";
     var shopLine = endWithPeriod(trimMetaText(business.shortDescription, 90));
-    var whatYouFind = isPharmacy ? "Horário, telefone e plantão." : "Cardápio, horário e pedido pelo WhatsApp.";
+    var whatYouFind = isPharmacy ? "Horário, telefone e plantão."
+      : typeof PILOT_MODE !== "undefined" && PILOT_MODE ? "Catálogo, horário informado e contato." : "Cardápio, horário e pedido pelo WhatsApp.";
     return {
       code: "SUCCESS_META_BUILT",
       title: trimMetaText(business.businessName, 60) + " em " + cityName + " · Vitrine",
@@ -41,7 +44,7 @@ function buildPageMeta(routeName, context) {
   }
   if (routeName === "categoria" && safeContext.category) {
     var categoryName = trimMetaText(safeContext.category.categoryName, 40);
-    return { code: "SUCCESS_META_BUILT", title: categoryName + " em " + cityName + " · Vitrine", description: trimMetaText(categoryName + " de " + cityName + " num lugar só: quem está aberto agora, cardápio e horário.", PAGE_META_DESCRIPTION_MAX_CHARS) };
+    return { code: "SUCCESS_META_BUILT", title: categoryName + " em " + cityName + " · Vitrine", description: trimMetaText(categoryName + " de " + cityName + (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? " num lugar só: catálogo, horário informado e contato." : " num lugar só: quem está aberto agora, cardápio e horário."), PAGE_META_DESCRIPTION_MAX_CHARS) };
   }
   if (PAGE_META_FIXED_TITLES[routeName]) {
     return { code: "SUCCESS_META_BUILT", title: PAGE_META_FIXED_TITLES[routeName] + " · " + siteName, description: PAGE_META_DEFAULT_DESCRIPTION };

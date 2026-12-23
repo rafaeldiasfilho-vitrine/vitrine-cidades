@@ -9,7 +9,9 @@ var APP_ORDER_OLD_STORAGE_KEYS = ["vitrine-demo-app-orders-v1"];
 
 function loadAppOrders() {
   try {
-    APP_ORDER_OLD_STORAGE_KEYS.forEach(function (oldKey) { window.localStorage.removeItem(oldKey); });
+    if (typeof PILOT_MODE === "undefined" || !PILOT_MODE) {
+      APP_ORDER_OLD_STORAGE_KEYS.forEach(function (oldKey) { window.localStorage.removeItem(oldKey); });
+    }
     var storedText = window.localStorage.getItem(APP_ORDER_STORAGE_KEY);
     if (!storedText) { return []; }
     var validationResult = validateStoredAppOrders(JSON.parse(storedText), Date.now());
@@ -19,7 +21,9 @@ function loadAppOrders() {
 }
 
 function saveAppOrders(appOrders) {
-  try { window.localStorage.setItem(APP_ORDER_STORAGE_KEY, JSON.stringify(appOrders)); } catch (storageError) { /* private mode: demo goes on */ }
+  if (typeof PILOT_MODE === "undefined" || !PILOT_MODE) {
+    try { window.localStorage.setItem(APP_ORDER_STORAGE_KEY, JSON.stringify(appOrders)); } catch (storageError) { /* private mode: demo goes on */ }
+  }
 }
 
 function saveAppOrder(appOrder) {

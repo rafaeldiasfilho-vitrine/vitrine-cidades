@@ -80,10 +80,10 @@ function openProductSpotlight(business, menuProduct, originElement, onOrder) {
     (details.eyebrow ? '<p class="spotlight-eyebrow">' + escapeHtmlText(details.eyebrow) + "</p>" : "") +
     '<h2 class="spotlight-title" id="spotlight-title">' + escapeHtmlText(menuProduct.productName) + "</h2>" +
     (menuProduct.productDescription ? '<p class="spotlight-description">' + escapeHtmlText(menuProduct.productDescription) + "</p>" : "") +
-    factsHtml + buildSpotlightAddonsHtml(details) +
-    '<div class="spotlight-buy"><p class="spotlight-price"><span class="spotlight-price-label">' + (details.canPickAddons ? "Total" : "Preço") + "</span>" +
+    factsHtml + (PILOT_MODE ? "" : buildSpotlightAddonsHtml(details)) +
+    '<div class="spotlight-buy"><p class="spotlight-price"><span class="spotlight-price-label">' + (details.canPickAddons && !PILOT_MODE ? "Total" : "Preço") + "</span>" +
     '<span class="spotlight-price-value" aria-live="polite">' + formatPriceCentsAsBRL(menuProduct.priceCents) + "</span></p>" +
-    '<button type="button" class="primary-button spotlight-order store-accent-button" style="' + buildStoreAccentStyle(business) + '"' + (orderButton.isDisabled ? " disabled" : "") + ">" + orderButton.buttonLabel + "</button></div>" +
+    (PILOT_MODE ? "" : '<button type="button" class="primary-button spotlight-order store-accent-button" style="' + buildStoreAccentStyle(business) + '"' + (orderButton.isDisabled ? " disabled" : "") + ">" + orderButton.buttonLabel + "</button>") + "</div>" +
     buildSpotlightMoreHtml(business, details) + "</div></div>";
   var previouslyFocusedElement = document.activeElement;
   document.body.appendChild(spotlightElement);
@@ -147,14 +147,15 @@ function openProductSpotlight(business, menuProduct, originElement, onOrder) {
       dismissSpotlight(function () { openProductSpotlight(business, otherProduct, originElement, onOrder); });
     });
   });
-  spotlightElement.querySelector(".spotlight-order").addEventListener("click", function () {
+  var orderElement = spotlightElement.querySelector(".spotlight-order");
+  if (orderElement) { orderElement.addEventListener("click", function () {
     if (isClosing || orderButton.isDisabled) { return; }
     var preselectedAddonIndexes = mapSpotlightAddonsToProductIndexes(menuProduct, details.addons, selectedAddonIndexes);
     dismissSpotlight(function () {
       if (typeof onOrder === "function") { onOrder(); return; }
       openProductSheet(business, menuProduct, { preselectedAddonIndexes: preselectedAddonIndexes });
     });
-  });
+  }); }
 }
 
 if (typeof module !== "undefined" && module.exports) {

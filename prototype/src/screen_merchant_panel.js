@@ -90,8 +90,8 @@ function renderMerchantPanelScreen(screenRootElement) {
     '<h2 class="section-heading">Acabou algum produto? Marque e pronto</h2>' +
     '<div class="business-list" style="padding:0 14px">' + buildSoldOutSwitchesHtml(business) + "</div>" +
     '<div style="text-align:center; margin:14px 0"><a class="ghost-button" href="#/loja/' + escapeHtmlText(business.businessSlug) + '">Ver como o cliente vê</a> <a class="ghost-button" href="#/divulgar">Folheto com QR code</a> <a class="ghost-button" href="#/planos">Comparar planos</a></div>' +
-    '<h2 class="section-heading">Pedidos de hoje (exemplos)</h2>' +
-    '<p class="muted-text" style="margin:0 16px">Os pedidos chegam no WhatsApp do comércio, já organizados assim:</p>' +
+    '<h2 class="section-heading">' + (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? "Exemplo de pedido (demonstração)" : "Pedidos de hoje (exemplos)") + "</h2>" +
+    '<p class="muted-text" style="margin:0 16px">' + (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? "Nesta versão o app não recebe nem envia pedidos. É só um exemplo do formato." : "Os pedidos chegam no WhatsApp do comércio, já organizados assim:") + "</p>" +
     '<div class="whatsapp-preview-backdrop" id="panel-sample-orders">' + buildSampleOrdersHtml(business) + "</div>" +
     '<div class="demo-footer-note">Simulação: as mudanças valem só até recarregar a página.</div>';
 

@@ -24,9 +24,10 @@ function buildOwnerDailyHtml(business) {
   return '<section class="owner-daily" aria-labelledby="owner-daily-title"><h2 class="section-heading" id="owner-daily-title">Hoje na loja</h2>' +
     buildOperatingOwnerCardHtml(business) +
     '<div class="owner-daily-card"><label class="owner-daily-switch"><input type="checkbox" id="closed-today-switch"' + (isClosedToday ? " checked" : "") + ">" +
-    "<span><strong>Fechado hoje</strong><span class=\"muted-text block-text\">Imprevisto? Um toque e a loja aparece fechada até amanhã, sem receber pedido.</span></span></label></div>" +
+    "<span><strong>Fechado hoje</strong><span class=\"muted-text block-text\">Imprevisto? Um toque e a loja aparece fechada até amanhã" + (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? "." : ", sem receber pedido.") + "</span></span></label></div>" +
     '<div class="owner-daily-card"><p class="owner-daily-card-title"><strong>Feito hoje</strong> <span class="muted-text">a etiqueta some sozinha amanhã</span></p>' + madeTodayRows + "</div>" +
     '<form class="owner-daily-card" id="leftover-form" novalidate><p class="owner-daily-card-title"><strong>Sobrou hoje</strong> <span class="muted-text">sacola do fim do dia, com retirada</span></p>' +
+    (typeof PILOT_MODE !== "undefined" && PILOT_MODE ? '<p class="muted-text" id="leftover-pilot-note">No piloto, a sacola não aparece para o cliente.</p>' : "") +
     '<p class="muted-text leftover-status" id="leftover-status" aria-live="polite">' + escapeHtmlText(offerStatusText) + "</p>" +
     '<div class="field-group"><label class="field-label" for="leftover-content-input">O que vem na sacola</label>' +
     '<input id="leftover-content-input" class="field-input" maxlength="' + LEFTOVER_CONTENT_MAX_CHARS + '" value="' + escapeHtmlText(currentOffer.contentText || "") + '" placeholder="Ex.: pães doces e salgados, uns 6"></div>' +

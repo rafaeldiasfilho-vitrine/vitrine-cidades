@@ -24,7 +24,7 @@ function wireSaveStoreButton(screenRootElement, business) {
 
 function buildMyStoreCardHtml(view) {
   var business = view.business;
-  var orderLink = view.lastOrderCode ? '<a class="ghost-button my-store-action" href="#/pedido/' + escapeHtmlText(view.lastOrderCode) + '">Ver último pedido e pedir de novo</a>' : "";
+  var orderLink = view.lastOrderCode && !PILOT_MODE ? '<a class="ghost-button my-store-action" href="#/pedido/' + escapeHtmlText(view.lastOrderCode) + '">Ver último pedido e pedir de novo</a>' : "";
   return '<li class="my-store-card">' + buildBusinessRowHtml(business) + '<div class="my-store-actions">' + orderLink +
     '<button type="button" class="ghost-button my-store-action" data-unsave-store="' + escapeHtmlText(business.businessSlug) + '" aria-label="Tirar ' + escapeHtmlText(business.businessName) + ' de Minhas lojas">Tirar da lista</button></div></li>';
 }

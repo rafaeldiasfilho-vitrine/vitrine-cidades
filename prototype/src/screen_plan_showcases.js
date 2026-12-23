@@ -10,6 +10,7 @@ var PUBLIC_STORE_BASE_URL = "https://rafaeldiasfilho-vitrine.github.io/vitrine-c
 /* One short line for whoever is buying (Rafael 10/12, after Dona Lurdes): which plan this demo store shows, and a link that opens
    that same plan on "Planos". The "No Plus: ..." offer stays out of the store page; it lives on "Planos". */
 function buildPlanDemoBandHtml(business) {
+  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return ""; }
   var planNote = buildPlanDemoNote(business);
   if (!planNote.showBand) { return ""; }
   return '<a class="plan-demo-band plan-demo-' + planNote.planName + '" href="' + planNote.plansLinkHash + '">' +
@@ -19,6 +20,7 @@ function buildPlanDemoBandHtml(business) {
 }
 
 function buildPlanToolsHtml(business) {
+  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return ""; }
   var toolButtons = [];
   if (isMerchantFeatureEnabled(business, "store_qr_code")) {
     toolButtons.push('<button type="button" class="showcase-chip" data-plan-tool="qr" aria-expanded="false" aria-controls="store-qr-panel">' +
@@ -68,6 +70,7 @@ function buildSeasonGarlandHtml(business) {
 
 /* Above the menu only the date decoration and "Destaques da casa"; the plan note and the QR/video/story tools live in "Sobre a loja". */
 function buildPlanShowcasesHtml(business) {
+  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return ""; }
   var showcaseHtml = buildSeasonGarlandHtml(business);
   if (isStoreExtraEffectOn(business, "prateleira")) { return showcaseHtml + buildShelfShowcaseHtml(business); }
   return showcaseHtml;

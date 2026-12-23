@@ -23,6 +23,7 @@ function buildCityMomentsHtml() {
 }
 
 function buildCityLeftoversHtml() {
+  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return ""; }
   var leftoverRows = getAllDemoBusinesses().map(function (business) {
     return { business: business, offerResult: resolveLeftoverOfferNow(business) };
   }).filter(function (leftoverRow) { return leftoverRow.offerResult.code === "SUCCESS_OFFER_ACTIVE"; });

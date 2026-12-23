@@ -40,6 +40,7 @@ function getBusinessOpenStatusNow(business) {
 
 function buildOpenStatusChipHtml(business) {
   var openStatus = getBusinessOpenStatusNow(business);
+  if (PILOT_MODE) { openStatus = presentPilotOpenStatus(openStatus); }
   var operating = openStatus.operating;
   var chipClass = operating.stateKind === "confirmed_open" || operating.stateKind === "on_duty" ? "chip-open"
     : operating.stateKind === "usual_unconfirmed" ? "chip-usual" : "chip-closed";
@@ -59,6 +60,7 @@ function buildBusinessRowHtml(business) {
   var deliveryText = business.deliveryAvailable ? "entrega " + describeDeliveryFee(business.deliveryFeeCents).feeText : "só retirada";
   if (Array.isArray(business.serviceSections)) { deliveryText = describeServiceRequestKind(business).listLabel; } /* service shop: no delivery, no pickup */
   if (Array.isArray(business.catalogSections)) { deliveryText = "pergunte pelo WhatsApp"; } /* retail: no stock in real time, no delivery promise */
+  if (PILOT_MODE) { deliveryText = ""; }
   return '<a class="storefront" href="#/loja/' + escapeHtmlText(business.businessSlug) + '" style="' + buildStoreColorStyle(business) + '">' +
     buildStoreBrandStripHtml(business) + '<span class="storefront-body">' +
     buildStoreBrandRowMarkHtml(business) +
@@ -305,7 +307,9 @@ function renderCurrentRoute(routeChangeEvent) {
 }
 
 function renderRouteScreen(screenRootElement, routeName, routeParam, routeExtra) {
-  if (routeName === "") { renderHomeScreen(screenRootElement); markActiveNavigationTab("home"); }
+  /* Read PILOT_MODE directly: if its file is missing this throws and the screen fails closed. */
+  if (PILOT_MODE && isPilotBlockedRoute(routeName)) { renderPilotUnavailableScreen(screenRootElement, routeName, routeParam); markActiveNavigationTab(""); }
+  else if (routeName === "") { renderHomeScreen(screenRootElement); markActiveNavigationTab("home"); }
   else if (routeName === "categoria") { renderCategoryScreen(screenRootElement, routeParam); markActiveNavigationTab("home"); }
   else if (routeName === "loja") { renderBusinessScreen(screenRootElement, routeParam, routeExtra); markActiveNavigationTab("home"); }
   else if (routeName === "buscar") { renderSearchScreen(screenRootElement, routeParam); markActiveNavigationTab("search"); }
@@ -339,6 +343,7 @@ function renderRouteScreen(screenRootElement, routeName, routeParam, routeExtra)
 }
 
 window.addEventListener("hashchange", function (hashChangeEvent) {
+  if (window.vitrineLoadFailed) { return; } /* carga incompleta: fica o aviso do index.html */
   var useScreenTransition = shouldUseScreenTransition({
     isDesktopLayout: typeof readIsDesktopLayout === "function" && readIsDesktopLayout(), prefersReducedMotion: readPrefersReducedMotion(),
     hasViewTransitionApi: typeof document.startViewTransition === "function", isHashChange: true
@@ -355,7 +360,9 @@ document.addEventListener("click", function (clickEvent) {
   showToastMessage("Demonstração: o número é fictício. No app real, este botão liga para a farmácia.");
 });
 window.addEventListener("DOMContentLoaded", function () {
+  if (window.vitrineLoadFailed) { return; }
   document.documentElement.classList.toggle("plans-archived", arePlanScreensArchived());
+  document.documentElement.classList.toggle("pilot-mode", PILOT_MODE);
   loadCartStateFromStorage();
   wireDesktopTopBar();
   renderCurrentRoute();

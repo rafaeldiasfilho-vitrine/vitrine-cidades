@@ -13,7 +13,8 @@ function buildHelpTopicsHtml() {
 
 function renderHelpScreen(screenRootElement) {
   screenRootElement.innerHTML = '<div class="screen-header"><a class="back-button" href="#/" aria-label="Voltar">←</a><h1 class="screen-title">Como funciona</h1></div>' +
-    '<p class="muted-text" style="margin:0 16px 14px">Respostas curtas para as dúvidas mais comuns.</p>' + buildHelpTopicsHtml() +
+    (PILOT_MODE ? '<p class="muted-text" style="margin:0 16px 14px">O Vitrine mostra as lojas da cidade, o que cada uma informou e como falar com elas. Não faz pedido, não cobra e não reserva. Horário e preço podem mudar: confirme com a loja.</p>'
+      : '<p class="muted-text" style="margin:0 16px 14px">Respostas curtas para as dúvidas mais comuns.</p>' + buildHelpTopicsHtml()) +
     '<p class="home-session-links home-resident-links"><a href="#/privacidade">Privacidade e meus dados</a> · <a href="#/entrar">Entrar</a></p>' +
-    '<div class="demo-footer-note">Demonstração com comércios, preços e telefones fictícios.</div>';
+    '<div class="demo-footer-note">Demonstração com comércios, preços e telefones fictícios, exceto a RD Engenharia, que é real.</div>';
 }

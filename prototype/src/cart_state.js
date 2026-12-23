@@ -6,6 +6,7 @@ var CURRENT_CART_STATE = createEmptyCartState();
 var LAST_GENERATED_ORDER = null; /* { messageText, businessName, whatsappNumber } */
 
 function loadCartStateFromStorage() {
+  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return; }
   try {
     var storedText = window.localStorage.getItem(CART_STORAGE_KEY);
     if (!storedText) { return; }
@@ -17,6 +18,7 @@ function loadCartStateFromStorage() {
 }
 
 function persistCartStateToStorage() {
+  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return; }
   try { window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(CURRENT_CART_STATE)); } catch (storageError) { /* ignore */ }
 }
 
@@ -31,6 +33,7 @@ function clearCurrentCartState() {
 }
 
 function addProductToCurrentCart(businessSlug, product, quantity, selectedAddons, noteText) {
+  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return { code: "ERROR_PILOT_NO_ORDERS" }; }
   var addResult = addItemToCartState(CURRENT_CART_STATE, businessSlug, product, quantity, selectedAddons, noteText);
   if (addResult.code === "SUCCESS_ITEM_ADDED") { replaceCurrentCartState(addResult.cartState); }
   return addResult;

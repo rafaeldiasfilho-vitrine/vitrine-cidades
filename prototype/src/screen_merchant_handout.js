@@ -9,7 +9,7 @@ function renderMerchantHandoutScreen(screenRootElement) {
   screenRootElement.innerHTML = '<div class="screen-header no-print"><button type="button" class="back-button" id="handout-back-button" aria-label="Voltar">←</button>' +
     '<h1 class="screen-title">Folheto para o balcão</h1></div>' +
     '<div class="handout-card" id="handout-card">' +
-    '<p class="handout-kicker">Peça pelo celular</p>' +
+    '<p class="handout-kicker">' + (PILOT_MODE ? "Veja pelo celular" : "Peça pelo celular") + "</p>" +
     '<p class="handout-title">Vitrine de ' + escapeHtmlText(DEMO_CITY.cityName) + "</p>" +
     '<div class="handout-qr">' + (qrSvg || '<p class="muted-text">Não deu para gerar o QR code.</p>') + "</div>" +
     '<p class="handout-instructions">Aponte a câmera do celular para o código</p>' +

@@ -22,6 +22,7 @@ var STORE_BRAND_ICONS = {
 };
 
 function buildStoreBrandStatusHtml(openStatus) {
+  if (typeof PILOT_MODE !== "undefined" && PILOT_MODE) { return ""; }
   var signContent = buildDoorSignContent(openStatus);
   return '<p class="brand-status brand-status-' + signContent.signVariant + '"><span class="brand-status-title">' + escapeHtmlText(signContent.signTitle) + "</span>" +
     (signContent.signDetail ? '<span class="brand-status-detail">' + escapeHtmlText(signContent.signDetail) + "</span>" : "") + "</p>";
