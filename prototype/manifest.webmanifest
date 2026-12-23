@@ -1,7 +1,7 @@
 {
   "name": "Vitrine Ibirá",
   "short_name": "Vitrine Ibirá",
-  "description": "Catálogo, horário e contato dos comércios da cidade. Demonstração com comércios inventados.",
+  "description": "Catálogo, horário e contato dos comércios da cidade. Demonstração: lojas inventadas, salvo a RD Engenharia (real).",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",

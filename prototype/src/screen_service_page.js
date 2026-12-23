@@ -125,6 +125,12 @@ var SERVICE_REQUEST_ERROR_MESSAGES = {
   ERROR_REQUEST_PROBLEM_MISSING: "Conte o que está acontecendo, do seu jeito."
 };
 
+function buildRealServiceContactNoticeHtml(business) {
+  if (!resolveServiceWhatsappNumber(business, "").isRealShop) { return ""; }
+  return '<p class="muted-text"><strong>Contato real:</strong> este é o WhatsApp de ' +
+    escapeHtmlText(business.businessName) + '. Se você só está testando, use uma loja fictícia.</p>';
+}
+
 function buildServiceRequestFieldsHtml(business) {
   var nameField = '<div class="field-group"><label class="field-label" for="service-name">Seu nome</label><input id="service-name" class="field-input" maxlength="60" autocomplete="given-name"></div>';
   if (readServiceRequestKind(business) !== "quote") {
@@ -160,7 +166,7 @@ function openServiceRequestSheet(business, service, opener) {
   overlayElement.innerHTML = '<div class="product-sheet" role="dialog" aria-modal="true" aria-labelledby="service-title">' +
     '<div class="sheet-head"><h2 class="sheet-title" id="service-title" tabindex="-1">' + escapeHtmlText(service.serviceName) + "</h2>" +
     '<button type="button" class="sheet-close-button" id="service-close" aria-label="Fechar">✕</button></div>' +
-    '<p class="muted-text">' + escapeHtmlText(leadText) + "</p>" + buildServiceRequestFieldsHtml(business) +
+    '<p class="muted-text">' + escapeHtmlText(leadText) + "</p>" + buildRealServiceContactNoticeHtml(business) + buildServiceRequestFieldsHtml(business) +
     '<p class="field-error-text error-visible" id="service-error" role="alert"></p>' +
     '<button type="button" class="primary-button" id="service-make" style="margin:0">Preparar mensagem</button>' +
     '<div id="service-result"></div></div>';
@@ -179,7 +185,7 @@ function openServiceRequestSheet(business, service, opener) {
     var linkResult = numberResult.whatsappNumber ? buildWhatsappShareLink(numberResult.whatsappNumber, messageResult.messageText) : { code: "ERROR_NO_DEMO_NUMBER" };
     overlayElement.querySelector("#service-result").innerHTML = '<div class="whatsapp-bubble service-message-preview">' + messageAsHtml + "</div>" +
       (linkResult.code === "SUCCESS_LINK_BUILT"
-        ? '<a class="primary-button whatsapp-send-button" href="' + escapeHtmlText(linkResult.linkUrl) + '" target="_blank" rel="noopener">' + (numberResult.isRealShop ? "Enviar para o WhatsApp de " + escapeHtmlText(business.businessName) : "Enviar no WhatsApp de teste") + "</a>"
+        ? '<a class="primary-button whatsapp-send-button" href="' + escapeHtmlText(linkResult.linkUrl) + '" target="_blank" rel="noopener">' + (numberResult.isRealShop ? "Abrir WhatsApp " + (business.businessSlug === "rd-engenharia" ? "da " : "de ") + escapeHtmlText(business.businessName) : "Enviar no WhatsApp de teste") + "</a>"
         : '<p class="muted-text">Demonstração: o número de ' + escapeHtmlText(business.businessName) + " é fictício. No app real, aqui abre o WhatsApp de " + escapeHtmlText(business.businessName) + ".</p>") +
       '<button type="button" class="ghost-button" id="service-copy" style="margin:8px 0 0">Copiar mensagem</button>';
     overlayElement.querySelector("#service-copy").addEventListener("click", function () {

@@ -7,8 +7,8 @@
 var PAGE_META_PUBLISH_STRUCTURED_DATA = false; /* turn on only with real shops and real addresses (see the SEO plan) */
 var PAGE_META_DESCRIPTION_MAX_CHARS = 155;
 var PAGE_META_DEFAULT_DESCRIPTION = typeof PILOT_MODE !== "undefined" && PILOT_MODE
-  ? "Lojas, catálogo, horário informado e contato dos comércios da cidade. Demonstração com comércios inventados."
-  : "Cardápio, horário e pedido pelo WhatsApp das lanchonetes, comida caseira, sorveterias e farmácias. Demonstração com comércios inventados.";
+  ? "Lojas, catálogo, horário informado e contato dos comércios da cidade. Demonstração: lojas inventadas, salvo a RD Engenharia (real)."
+  : "Cardápio, horário e pedido pelo WhatsApp das lanchonetes, comida caseira, sorveterias e farmácias. Demonstração: lojas inventadas, salvo a RD Engenharia (real).";
 
 function trimMetaText(rawText, maxChars) {
   var cleanText = String(rawText == null ? "" : rawText).replace(/\s+/g, " ").trim();
