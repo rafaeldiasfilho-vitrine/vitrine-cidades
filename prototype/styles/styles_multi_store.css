@@ -129,3 +129,9 @@
 .send-step.receipt .send-step-alt a { color: var(--accent-text); }
 .send-step-button[aria-busy="true"], .send-step-button[aria-busy="true"]:disabled { cursor: progress; opacity: 1; background: var(--awning); border-color: var(--awning); color: var(--on-awning); }
 .send-step-button.is-sent { background: var(--wa-green); border-color: var(--wa-green); color: #FFFFFF; }
+
+/* Modo de teste com servidor (server_orders_state.js). */
+.server-mode-banner { margin: 0; padding: 8px 12px; text-align: center; font-size: 0.85rem; font-weight: 700; background: #ffe08a; color: #231c00; }
+.inbox-signin { display: grid; gap: 10px; max-width: 320px; }
+.inbox-signin label { display: grid; gap: 4px; font-weight: 700; }
+.inbox-signin input { min-height: 44px; padding: 8px 10px; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 8px; }

@@ -150,7 +150,7 @@ button.store-trust-fact:hover { background: var(--paper); }
 .manager-row + .manager-row, .manager-item + .manager-item { border-top: 1px solid var(--line); padding-top: 14px; }
 .manager-meta { display: block; margin: 2px 0 0; font-size: var(--text-small); color: var(--ink-soft); }
 .manager-item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.manager-chip { flex: none; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.manager-chip { flex: 0 1 auto; min-width: 0; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--card); color: var(--ink); }
 /* Theme colors, so the chips stay readable in the dark theme (fixed #1F6B3A read at about 2.6:1 there, Dona Lurdes 10/12). */
 .manager-chip-documents_checked, .manager-chip-fixed, .manager-chip-to_register { border-color: var(--open-green); color: var(--open-green); }
 .manager-chip-open, .manager-chip-not_claimed { border-color: var(--tag-ink); color: var(--tag-ink); }

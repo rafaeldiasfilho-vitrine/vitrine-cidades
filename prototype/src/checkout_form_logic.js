@@ -30,6 +30,10 @@ function resolveDeliveryModeForBusiness(selectedDeliveryMode, business) {
 /* Minimal LGPD notice for the order form (not legal advice). The app has no backend: name and address
    only go inside the WhatsApp message the customer chooses to send. */
 function buildOrderPrivacyNoticeText(businessName, includesAppOrders) {
+  /* No modo de teste com servidor os dados são gravados no banco: "somem sozinhos" seria falso. */
+  if (includesAppOrders === true && typeof isServerMode === "function" && isServerMode()) {
+    return "Teste com servidor: seu nome e endereço são gravados no banco para a loja ver. Use só dados inventados.";
+  }
   var trimmedName = typeof businessName === "string" ? businessName.trim() : "";
   var receiverName = trimmedName || "o comércio";
   /* With app orders (prototype: kept in this browser only, gone in 2 days), "o app não guarda" would be false. */

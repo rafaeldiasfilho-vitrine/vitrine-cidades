@@ -323,8 +323,8 @@ function renderRouteScreen(screenRootElement, routeName, routeParam, routeExtra)
   else if (routeName === "planos" && !arePlanScreensArchived()) { renderPlansScreen(screenRootElement, routeParam); markActiveNavigationTab(""); }
   else if (routeName === "o-que-voce-paga") { renderWhatYouPayScreen(screenRootElement); markActiveNavigationTab(""); }
   else if (routeName === "cartoes") { renderWalletCardsScreen(screenRootElement); markActiveNavigationTab(""); }
-  else if (routeName === "painel") { renderMerchantPanelScreen(screenRootElement); markActiveNavigationTab(""); }
-  else if (routeName === "aparencia") { renderStoreLookScreen(screenRootElement); markActiveNavigationTab(""); }
+  else if (routeName === "painel") { renderMerchantPanelScreen(screenRootElement, routeParam); markActiveNavigationTab(""); }
+  else if (routeName === "aparencia") { renderStoreLookScreen(screenRootElement, routeParam); markActiveNavigationTab(""); }
   else if (OWNER_DASHBOARD_ROUTE_NAMES.indexOf(routeName) !== -1) { renderOwnerDashboardScreen(screenRootElement, routeParam); markActiveNavigationTab(""); }
   else if (routeName === "pedido-gerado") { renderOrderMessageScreen(screenRootElement, routeParam); markActiveNavigationTab("cart"); }
   else if (routeName === "enviar") { renderOrderSendScreen(screenRootElement); markActiveNavigationTab("cart"); }
@@ -339,6 +339,7 @@ function renderRouteScreen(screenRootElement, routeName, routeParam, routeExtra)
 }
 
 window.addEventListener("hashchange", function (hashChangeEvent) {
+  if (window.vitrineLoadFailed) { return; } /* carga incompleta: fica o aviso do index.html */
   var useScreenTransition = shouldUseScreenTransition({
     isDesktopLayout: typeof readIsDesktopLayout === "function" && readIsDesktopLayout(), prefersReducedMotion: readPrefersReducedMotion(),
     hasViewTransitionApi: typeof document.startViewTransition === "function", isHashChange: true
@@ -355,6 +356,7 @@ document.addEventListener("click", function (clickEvent) {
   showToastMessage("Demonstração: o número é fictício. No app real, este botão liga para a farmácia.");
 });
 window.addEventListener("DOMContentLoaded", function () {
+  if (window.vitrineLoadFailed) { return; }
   document.documentElement.classList.toggle("plans-archived", arePlanScreensArchived());
   loadCartStateFromStorage();
   wireDesktopTopBar();

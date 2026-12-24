@@ -72,8 +72,20 @@ function buildInboxOrderCardHtml(appOrder) {
     (actionButtons ? '<div class="inbox-actions">' + actionButtons + "</div>" : "") + "</li>";
 }
 
+/* Teste com servidor: a loja entra com a conta criada no Supabase antes de ver pedidos. */
+function buildStoreSignInHtml() {
+  return '<section class="owner-card owner-inbox" id="owner-inbox" aria-labelledby="owner-inbox-title"><div class="owner-card-head">' +
+    '<h2 class="owner-card-title" id="owner-inbox-title">Pedidos pelo app</h2></div>' +
+    '<form class="inbox-signin" id="inbox-signin"><p class="owner-lead">Entre com a conta de lojista de teste para ver os pedidos.</p>' +
+    '<label>E-mail <input type="email" name="email" autocomplete="username" required></label>' +
+    '<label>Senha <input type="password" name="password" autocomplete="current-password" required></label>' +
+    '<button type="submit" class="primary-button">Entrar</button></form></section>';
+}
+
 function buildOwnerInboxHtml(business) {
-  var inboxOrders = listInboxOrdersForBusiness(loadAppOrders(), business.businessSlug);
+  var isServerInbox = typeof isServerStore === "function" && isServerStore(business.businessSlug);
+  if (isServerInbox && !isStoreSignedIn()) { return buildStoreSignInHtml(); }
+  var inboxOrders = listInboxOrdersForBusiness(loadStoreInboxOrders(), business.businessSlug);
   var openHtml = inboxOrders.openOrders.length
     ? '<ul class="inbox-list">' + inboxOrders.openOrders.map(buildInboxOrderCardHtml).join("") + "</ul>"
     : '<p class="owner-lead">Nenhum pedido aberto. Faça um pedido em <a href="#/loja/' + escapeHtmlText(business.businessSlug) + '">' + escapeHtmlText(business.businessName) +
@@ -87,7 +99,8 @@ function buildOwnerInboxHtml(business) {
   return '<section class="owner-card owner-inbox" id="owner-inbox" aria-labelledby="owner-inbox-title"><div class="owner-card-head">' +
     '<h2 class="owner-card-title" id="owner-inbox-title">Pedidos pelo app' +
     (inboxOrders.newCount ? ' <span class="inbox-new-badge">' + inboxOrders.newCount + (inboxOrders.newCount === 1 ? " novo" : " novos") + "</span>" : "") + "</h2></div>" +
-    howItWorksHtml + '<div aria-live="polite">' + openHtml + "</div>" + closedHtml + "</section>";
+    howItWorksHtml + '<div aria-live="polite">' + openHtml + "</div>" + closedHtml +
+    (isServerInbox ? '<button type="button" class="link-button" id="inbox-signout">Sair da conta da loja</button>' : "") + "</section>";
 }
 
 /* focusOrderCode: after a tap, focus stays on that order; a change from another tab redraws without moving focus. */
@@ -108,6 +121,16 @@ function wireOwnerInbox(business) {
   var inboxElement = document.getElementById("owner-inbox");
   if (!inboxElement) { return; }
   inboxElement.querySelector(".owner-card-title").setAttribute("tabindex", "-1");
+  var signInForm = inboxElement.querySelector("#inbox-signin");
+  if (signInForm) {
+    signInForm.addEventListener("submit", function (submitEvent) {
+      submitEvent.preventDefault();
+      signInStore(signInForm.elements.email.value.trim(), signInForm.elements.password.value).then(function () { refreshOwnerInbox(business); },
+        function () { showToastMessage("Não deu para entrar. Confira o e-mail e a senha."); });
+    });
+  }
+  var signOutButton = inboxElement.querySelector("#inbox-signout");
+  if (signOutButton) { signOutButton.addEventListener("click", function () { signOutStore(); refreshOwnerInbox(business); }); }
   inboxElement.addEventListener("click", function (clickEvent) {
     var cancelToggle = clickEvent.target.closest("[data-inbox-cancel-open], [data-inbox-cancel-close]");
     if (cancelToggle) {
@@ -118,11 +141,24 @@ function wireOwnerInbox(business) {
     var actionButton = clickEvent.target.closest("[data-inbox-action]");
     if (!actionButton) { return; }
     var orderCode = actionButton.getAttribute("data-order-code");
-    var appOrder = findAppOrderByCode(orderCode);
-    var actionResult = applyAppOrderAction(appOrder, actionButton.getAttribute("data-inbox-action"), Date.now(), actionButton.getAttribute("data-cancel-reason") || "");
+    var appOrder = loadStoreInboxOrders().find(function (order) { return order.orderCode === orderCode && order.businessSlug === business.businessSlug; }) || null;
+    var actionName = actionButton.getAttribute("data-inbox-action");
+    var cancelReason = actionButton.getAttribute("data-cancel-reason") || "";
     INBOX_CANCEL_OPEN_CODE = "";
+    if (appOrder && appOrder.serverId) {
+      actionButton.disabled = true;
+      changeServerOrderStatus(appOrder.serverId, actionName, cancelReason).then(function (serverResult) { showInboxActionResult(business, orderCode, serverResult); },
+        function () { actionButton.disabled = false; showToastMessage("Sem conexão. Tente de novo."); });
+      return;
+    }
+    var actionResult = applyAppOrderAction(appOrder, actionName, Date.now(), cancelReason);
+    if (actionResult.code === "SUCCESS_ACTION_APPLIED") { saveAppOrder(actionResult.appOrder); }
+    showInboxActionResult(business, orderCode, actionResult);
+  });
+}
+
+function showInboxActionResult(business, orderCode, actionResult) {
     if (actionResult.code !== "SUCCESS_ACTION_APPLIED") { showToastMessage("Esse pedido já mudou. Veja como está agora."); refreshOwnerInbox(business, orderCode); return; }
-    saveAppOrder(actionResult.appOrder);
     if (actionResult.appOrder.status === "completed") {
       recordCompletedAppOrderActivity(business, actionResult.appOrder);
       renderOwnerDashboardScreen(document.getElementById("screen-root"), business.businessSlug, true);
@@ -131,5 +167,4 @@ function wireOwnerInbox(business) {
       refreshOwnerInbox(business, orderCode);
     }
     showToastMessage("Pedido " + orderCode + ": " + describeInboxStatus(actionResult.appOrder).toLowerCase() + ". O cliente já vê no app.");
-  });
 }

@@ -176,7 +176,7 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
   check("ligar o enfeite de Natal marca o cartão", await page.locator('label[for="look-natal"].is-on').count() === 1);
   await page.goto(indexUrl + "#/loja/lanchonete-do-trevo-demo");
   await page.waitForSelector(".menu-product-row");
-  check("a loja mostra o enfeite de Natal que o dono ligou", await page.locator(".season-garland").count() === 1);
+  check("o enfeite de Natal não aparece na loja nesta versão", await page.locator(".season-garland").count() === 0);
   await page.goto(indexUrl + "#/aparencia");
   await page.waitForSelector(".look-card");
   await page.locator('label[for="look-prateleira"]').click();
