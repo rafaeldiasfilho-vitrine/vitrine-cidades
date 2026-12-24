@@ -1,8 +1,16 @@
 # CONTEXT — Vitrine Cidades (nome provisório)
 
-Versão 0.4 (rascunho) · 2026-12-22 · Camada enxuta e viva do conceito.
+Versão 0.4 (rascunho) · 2026-12-23 · Camada enxuta e viva do conceito.
 A referência profunda continua em `prototype/docs/PRD.md`, `prototype/docs/TECH_SPEC.md` e no documento de projeto local.
 Onde aparece **❓ Rafael decide**, a resposta é só dele; o resto é a melhor leitura até aqui.
+
+## Situação em 23/12: o que é protótipo e o que ainda é proposta
+
+- **Protótipo:** tudo roda no navegador de quem testa. Aparência da loja, cadastro, login e pedidos são locais; nada passa para outro aparelho.
+- **Ainda não existe:** pedido real pelo servidor, autenticação real, estoque sincronizado e plano pago. O servidor de pedidos é um candidato à parte (PR 105, rascunho), ainda não liberado.
+- **Publicado:** o site mostra o `main`, de 15/12 (commit `881a8b7`). O que entrou depois está só no `develop`. Atualizar esta linha a cada publicação, com o commit final.
+- **Preços, limites e efeitos por plano** citados aqui são os gravados no código do protótipo, não a oferta comercial do piloto.
+- **Identidade:** "Vitrine" é nome provisório, sobre a base visual neutra.
 
 ## 1. Essência
 
@@ -30,15 +38,16 @@ O app tem dois lados, e **os dois precisam ver que ele resolve o problema deles*
 
 | | Grátis | Plus | Pro |
 |---|---|---|---|
-| Preço por mês | R$ 0 | R$ 140 | R$ 200 |
-| Efeitos (como está no protótipo) | Só a capa suave, igual para todas as lojas | Capa suave e **até 3 extras** à escolha | **A galeria inteira**, inclusive a capa cortina |
+| Preço por mês (no protótipo) | R$ 0 | R$ 140 | R$ 200 |
+| Efeitos (no protótipo) | Só a capa suave, igual para todas as lojas | Capa suave e **até 3 extras** à escolha | **A galeria inteira**, inclusive a capa cortina |
 | Painel | Hoje e a semana | + o mês e os cliques | + relatórios e planilha |
 
 - O dono troca os efeitos quando quiser, sem limite de trocas.
-- **Efeitos de datas comemorativas** só ficam disponíveis no mês da data. Hoje só existe o de Natal, no Plus e no Pro.
+- **Efeitos de datas comemorativas** só ficam disponíveis no mês da data. Só o de Natal foi feito, para Plus e Pro. O PR 103, ainda não mesclado, deixa de mostrar o enfeite na página da loja e mantém só a escolha em "Aparência".
 - ❓ **Rafael decide (#87):** quais efeitos formam o conjunto final do Grátis.
-- ❓ **Rafael decide (#88):** os efeitos de data entram no limite de 3 do Plus, ou são extras? No protótipo o Natal fica fora do limite; isso não vale como regra para outras datas.
-- Preços definidos pelo Rafael em 10/12. Nenhum plano é cobrado ainda.
+- ❓ **Rafael decide (#88):** os efeitos de data entram no limite de 3 do Plus, ou são extras? No código do protótipo o Natal fica fora do limite; isso não vale como regra para outras datas.
+- ❓ **Rafael decide (#79):** limite de produtos do Grátis. A especificação prevê até 12 produtos e 3 com foto; o protótipo usa até 30 (Plus 150, Pro sem limite).
+- Os preços do protótipo são de 10/12. Nenhum plano é cobrado, e eles não são a oferta do piloto.
 
 ## 5. O que o app NÃO é
 
@@ -63,7 +72,7 @@ Se o comércio da cidade estiver junto num app, com vitrine bonita e sem comiss�
 
 ## 8. Ainda em aberto (fora deste rascunho)
 
-Nome do produto; parecer jurídico da farmácia; hospedagem do produto pago (não pode ser o GitHub Pages).
+Nome do produto; oferta comercial do piloto (preços e limites); parecer jurídico da farmácia; hospedagem do produto pago (não pode ser o GitHub Pages).
 
 ## 9. Telas como atualizações
 
@@ -76,7 +85,7 @@ O Rafael trouxe a **Especificação Mestra v1.1** (documento longo de produto, c
 1. **Pedido:** continua o pedido pelo app com a sacola de várias lojas (a especificação não conhecia essa decisão). Os toques do dono ("aceitar", "saiu", "entregue") são os "estados marcados pelo comerciante" que a especificação pede, e nada vira venda sem esse toque.
 2. **Efeitos:** a galeria continua, só com efeitos leves. Esteira e órbita saem (a especificação as proíbe pelo nome).
 3. **Visual:** o esqueleto do app passou para a base neutra da especificação (fundo quase branco, botão escuro, letra Inter, contraste conferido). A cor fica na capa de cada loja. Feito em 09/12 (PR 34).
-4. **Planos:** voltaram em 10/12, com os preços e efeitos da seção 4. O QR da loja é grátis. Diferença em aberto: a especificação prevê o Grátis com até 12 produtos e 3 com foto; o protótipo usa até 30 no Grátis, 150 no Plus e sem limite no Pro.
+4. **Planos:** voltaram ao protótipo em 10/12, com os preços e efeitos da seção 4. O QR da loja é grátis. O limite de produtos do Grátis segue em aberto (seção 4).
 5. **Farmácia:** só diretório (feito em 09/12).
 6. **Painel do dono:** sem a palavra "venda" (feito em 09/12).
 

@@ -1,7 +1,7 @@
 # Telas como atualizações — Vitrine Cidades
 
-Versão 0.4 · 2026-12-22 · Parte do [CONTEXT.md](CONTEXT.md). Cada item é uma atualização própria (um PR), na ordem abaixo.
-Os cinco itens foram entregues; do item 4, só o Natal. As próximas tarefas ficam nas issues do GitHub.
+Versão 0.4 · 2026-12-23 · Parte do [CONTEXT.md](CONTEXT.md). Cada item é uma atualização própria (um PR), na ordem abaixo.
+Os cinco itens foram entregues no protótipo; do item 4, só o Natal. "Feito" aqui quer dizer pronto na demonstração, que roda só no navegador, e não no produto (ver a situação no CONTEXT). As próximas tarefas ficam nas issues do GitHub.
 
 ## 1. Galeria de efeitos (lógica, sem tela nova) — FEITO em 09/12
 
@@ -25,11 +25,11 @@ Entregue: tela "Aparência da loja" (`#/aparencia`), com capa, extras e datas co
 
 ## 4. Efeitos de datas comemorativas — FEITO em 10/12 só para o Natal (PR 41)
 
-Entregue: enfeite de Natal, que só existe em dezembro, na galeria e na loja. Farmácia não recebe. Páscoa, festa junina, Dia das Mães e outras datas ainda não existem.
+Entregue em 10/12: enfeite de Natal, só em dezembro, na galeria e na loja. Farmácia não recebe. O PR 103, ainda não mesclado, deixa de mostrar o enfeite na página da loja; a escolha em "Aparência" continua guardada. Páscoa, festa junina, Dia das Mães e outras datas ainda não existem.
 
 ## 5. Planos voltam, já no conceito novo — FEITO em 10/12 (PR 44)
 
-Entregue: `#/planos` mostra o que cada plano libera, a chave `PLAN_SCREENS_ARCHIVED` foi desligada e "Ver como plano" voltou ao painel. Regras em `store_effect_plan_logic.js`: Grátis = só a capa suave; Plus = até 3 extras à escolha; Pro = todos, inclusive a capa cortina. Os preços entraram depois (PRs 49 e 53).
+Entregue: `#/planos` mostra o que cada plano libera, a chave `PLAN_SCREENS_ARCHIVED` foi desligada e "Ver como plano" voltou ao painel. Regras em `store_effect_plan_logic.js`: Grátis = só a capa suave; Plus = até 3 extras à escolha; Pro = todos, inclusive a capa cortina. Os preços entraram depois (PRs 49 e 53) e são os do protótipo, não a oferta do piloto.
 
 ## Junto, em outras frentes
 
@@ -39,4 +39,5 @@ Entregue: `#/planos` mostra o que cada plano libera, a chave `PLAN_SCREENS_ARCHI
 ## Decisões em aberto (do Rafael)
 
 - Quais efeitos formam o conjunto do Grátis (#87). Hoje o protótipo libera só a capa suave.
-- Se efeito de data conta nos 3 do Plus ou é extra (#88). Hoje o Natal fica fora do limite no Plus; isso não define a regra das outras datas.
+- Se efeito de data conta nos 3 do Plus ou é extra (#88). No código, o Natal fica fora do limite no Plus; isso não define a regra das outras datas.
+- Limite de produtos do Grátis (#79): 12, com 3 fotos, na especificação; 30 no protótipo.
