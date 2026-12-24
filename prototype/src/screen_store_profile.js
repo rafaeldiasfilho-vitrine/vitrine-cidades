@@ -107,7 +107,7 @@ function buildReminderFormHtml(business) {
   var documentOptions = ((profile && profile.reminderDocuments) || []).map(function (reminderDocument) {
     return '<option value="' + escapeHtmlText(reminderDocument.key) + '">' + escapeHtmlText(reminderDocument.label) + "</option>";
   }).join("");
-  return '<p class="muted-text">A RD avisa você antes de o documento vencer. Aqui nada fica guardado: o aviso vai pelo WhatsApp.</p>' +
+  return buildRealServiceContactNoticeHtml(business) + '<p class="muted-text">A RD avisa você antes de o documento vencer. Aqui nada fica guardado: o aviso vai pelo WhatsApp.</p>' +
     '<div class="field-group"><label class="field-label" for="reminder-document">Documento</label><select id="reminder-document" class="field-input">' + documentOptions + "</select></div>" +
     '<p class="muted-text" id="reminder-tip"></p>' +
     '<div class="field-group"><label class="field-label" for="reminder-expiry">Vence em (opcional, mês/ano)</label><input id="reminder-expiry" class="field-input" maxlength="7" inputmode="numeric" placeholder="Ex.: 08/2027"></div>' +
@@ -122,7 +122,7 @@ function buildProfileSendHtml(business, messageText) {
   var linkResult = numberResult.whatsappNumber ? buildWhatsappShareLink(numberResult.whatsappNumber, messageText) : { code: "ERROR_NO_DEMO_NUMBER" };
   return '<div class="whatsapp-bubble service-message-preview">' + escapeHtmlText(messageText).replace(/\*([^*\n]+)\*/g, "<strong>$1</strong>") + "</div>" +
     (linkResult.code === "SUCCESS_LINK_BUILT"
-      ? '<a class="primary-button whatsapp-send-button" href="' + escapeHtmlText(linkResult.linkUrl) + '" target="_blank" rel="noopener">' + (numberResult.isRealShop ? "Enviar para o WhatsApp de " + escapeHtmlText(business.businessName) : "Enviar no WhatsApp de teste") + "</a>"
+      ? '<a class="primary-button whatsapp-send-button" href="' + escapeHtmlText(linkResult.linkUrl) + '" target="_blank" rel="noopener">' + (numberResult.isRealShop ? "Abrir WhatsApp " + (business.businessSlug === "rd-engenharia" ? "da " : "de ") + escapeHtmlText(business.businessName) : "Enviar no WhatsApp de teste") + "</a>"
       : '<p class="muted-text">Demonstração: aqui abre o WhatsApp da loja.</p>');
 }
 

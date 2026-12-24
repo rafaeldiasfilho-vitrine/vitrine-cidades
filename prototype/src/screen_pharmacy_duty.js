@@ -49,7 +49,8 @@ function buildDutyTodayCardHtml() {
   var callButtonHtml = "";
   if (callAction.code === "SUCCESS_LINK_BUILT") { callButtonHtml = '<a class="call-button" href="' + callAction.linkUrl + '">Ligar agora</a>'; }
   if (callAction.code === "SUCCESS_DEMO_CALL") { callButtonHtml = '<button type="button" class="call-button" data-demo-call>Ligar agora</button>'; }
-  return '<div class="duty-today-card"><span class="duty-banner-label">' + escapeHtmlText(buildDutyEndDayLabel(todayDutyResult.periodEndDate)) + "</span>" +
+  var demoLabelHtml = callAction.code === "SUCCESS_DEMO_CALL" ? '<span class="duty-banner-label block-text">Plantão de demonstração (fictício)</span>' : "";
+  return '<div class="duty-today-card">' + demoLabelHtml + '<span class="duty-banner-label">' + escapeHtmlText(buildDutyEndDayLabel(todayDutyResult.periodEndDate)) + "</span>" +
     '<h2 class="duty-banner-name" style="font-size:22px">' + escapeHtmlText(dutyPharmacy.businessName) + "</h2>" +
     '<div class="business-head-meta">' + escapeHtmlText(dutyPharmacy.addressLine) + "<br>" + escapeHtmlText(dutyPharmacy.phoneLine) +
     "<br>Semana de " + formatDateRangeAsPt(todayDutyResult.periodStartDate, todayDutyResult.periodEndDate) + "</div>" +

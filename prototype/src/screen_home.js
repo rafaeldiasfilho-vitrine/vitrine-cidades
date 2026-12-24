@@ -12,7 +12,7 @@ function buildDutyBannerHtml() {
   if (callAction.code === "SUCCESS_DEMO_CALL") { callButtonHtml = '<button type="button" class="call-button call-button-compact" data-demo-call>Ligar</button>'; }
   /* One line on the home (12/12): label, name and "Ligar". Address, week and when the roster was updated stay on #/farmacias. */
   return '<div class="duty-banner duty-banner-compact"><a class="duty-banner-link" href="#/farmacias">' +
-    '<span class="duty-banner-label">Farmácia de plantão hoje</span>' +
+    '<span class="duty-banner-label">' + (callAction.code === "SUCCESS_DEMO_CALL" ? "Plantão de demonstração (fictício)" : "Farmácia de plantão hoje") + "</span>" +
     '<span class="duty-banner-name">' + escapeHtmlText(dutyPharmacy.businessName) + "</span></a>" +
     callButtonHtml + "</div>";
 }

@@ -14,7 +14,7 @@ function buildSignupSummaryHtml(signup) {
 function buildSignupFirstStepsHtml(signup) {
   var canEditMenu = OWN_STORE_EDITABLE_CATEGORIES.indexOf(signup.categorySlug) !== -1;
   var editorSteps = [
-    ["Coloque pelo menos 5 produtos no cardápio, com preço.", "A loja entra na vitrine assim que tiver o primeiro produto à vista.", "#/editar-loja", "Montar o cardápio"],
+    ["Coloque pelo menos 5 produtos no cardápio, com preço.", "A loja entra na vitrine deste navegador (demonstração) assim que tiver o primeiro produto à vista.", "#/editar-loja", "Montar o cardápio"],
     ["Confira endereço, horário de cada dia, entrega e formas de pagamento.", "Os dados do cadastro já estão lá, é só acertar o que faltar.", "#/editar-loja/dados", "Dados e horário"]
   ];
   var steps = (canEditMenu ? editorSteps : [["O editor da loja para o seu tipo de comércio vem em seguida.", "Por enquanto o gestor da cidade acompanha o seu cadastro.", "#/meu-cadastro", "Voltar ao cadastro"]]).concat([
@@ -40,8 +40,8 @@ function buildSignupStatusBodyHtml(signup) {
       '<p class="manager-meta">Conferido por ' + escapeHtmlText(signup.decidedByName) + " em " + formatManagerDateTime(signup.decidedAtMs) + ".</p></div>" +
       buildSignupSummaryHtml(signup) + nextHtml;
   }
-  return '<div class="signup-status signup-status-pending" role="status"><h1 class="screen-title">Cadastro em análise</h1><p>Recebemos o cadastro de <strong>' + escapeHtmlText(signup.businessName) +
-    "</strong>. O gestor da cidade vai conferir se o comércio existe e se você tem ligação com ele. Nada aparece na vitrine antes disso, e não prometemos prazo.</p></div>" +
+  return '<div class="signup-status signup-status-pending" role="status"><h1 class="screen-title">Cadastro em análise</h1><p>O cadastro de <strong>' + escapeHtmlText(signup.businessName) +
+    "</strong> ficou guardado neste navegador. Nesta demonstração nada é enviado: o gestor só decide no painel do gestor deste mesmo navegador. Nada aparece na vitrine antes disso.</p></div>" +
     buildSignupSummaryHtml(signup) +
     '<p class="muted-text" style="margin:12px 16px">Quer conferir como ficará? <a class="signup-inline-link" href="#/seu-comercio">Veja a prévia da loja</a>.</p>' +
     '<div class="demo-footer-note">Demonstração: o gestor decide em <a class="signup-inline-link" href="#/gestor">painel do gestor</a>, neste mesmo aparelho.</div>';
