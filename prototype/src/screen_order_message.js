@@ -19,8 +19,8 @@ function storeDemoWhatsappNumber(whatsappNumber) {
 function buildDemoSendBlockHtml(demoWhatsappNumber, messageText) {
   var linkResult = demoWhatsappNumber ? buildWhatsappShareLink(demoWhatsappNumber, messageText) : { code: "ERROR_NO_DEMO_NUMBER" };
   if (linkResult.code === "SUCCESS_LINK_BUILT") {
-    return '<a class="primary-button whatsapp-send-button" href="' + escapeHtmlText(linkResult.linkUrl) + '" target="_blank" rel="noopener">Enviar no WhatsApp de teste</a>' +
-      '<p class="muted-text" style="margin:0 16px 10px; text-align:center">Vai para ' + escapeHtmlText(maskDemoWhatsappNumber(demoWhatsappNumber)) +
+    return '<a class="primary-button whatsapp-send-button" href="' + escapeHtmlText(linkResult.linkUrl) + '" target="_blank" rel="noopener">Abrir WhatsApp com a mensagem</a>' +
+      '<p class="muted-text" style="margin:0 16px 10px; text-align:center">Teste: vai para ' + escapeHtmlText(maskDemoWhatsappNumber(demoWhatsappNumber)) +
       ' · <button type="button" class="link-button" id="change-demo-number-button">trocar número</button></p>';
   }
   return '<form id="demo-number-form" novalidate><div class="field-group"><label class="field-label" for="demo-number-input">Para testar: seu WhatsApp recebe o pedido</label>' +
@@ -35,7 +35,9 @@ function renderOrderMessageScreen(screenRootElement, routeParam) {
   dropStaleOrderSendBatch();
   var sendStep = routeParam ? findSendStep(routeParam) : null;
   if (routeParam && !sendStep) { window.location.hash = ORDER_SEND_BATCH ? "#/enviar" : "#/carrinho"; return; }
-  if (!requireAvailableStep(sendStep)) { return; }
+  /* A store that closed or ran out of an item cannot be opened in WhatsApp, but the person can still register a message
+     already sent (so no redirect here): the link is replaced by the reason and the bag stays as it is. */
+  var blockReason = getSendStepBlockReason(sendStep);
   if (sendStep) { LAST_GENERATED_ORDER = { messageText: sendStep.messageText, businessName: sendStep.businessName, businessSlug: sendStep.businessSlug }; }
   if (!LAST_GENERATED_ORDER) { window.location.hash = ORDER_SEND_BATCH ? "#/enviar" : "#/carrinho"; return; }
   var isBatchStep = Boolean(sendStep);
@@ -46,9 +48,11 @@ function renderOrderMessageScreen(screenRootElement, routeParam) {
     '<p class="muted-text" style="margin:0 16px">É assim que o pedido chega no WhatsApp de ' + escapeHtmlText(LAST_GENERATED_ORDER.businessName) + ":</p>" +
     /* The message comes out of a printer slot like a comanda (21st receipt-checkout reference); still text, not an image. */
     '<div class="whatsapp-preview-backdrop"><div class="print-slot" aria-hidden="true"></div><div class="whatsapp-bubble">' + messageAsHtml + "</div></div>" +
-    buildDemoSendBlockHtml(readStoredDemoWhatsappNumber(), LAST_GENERATED_ORDER.messageText) +
-    (isBatchStep && !isAlreadySent ? '<p class="muted-text send-mark-hint">Mandou por outro jeito? <button type="button" class="link-button" id="mark-sent-button">Marcar como enviado</button></p>' : "") +
-    (isAlreadySent ? '<p class="send-mark-hint" role="status">✓ Enviado. Pode mandar de novo se precisar.</p>' : "") +
+    (blockReason ? '<p class="send-step-blocked" role="alert"><strong>Não dá para abrir o WhatsApp agora.</strong> ' + escapeHtmlText(blockReason) + " " + (isAlreadySent ? "Você já marcou esta comanda como enviada; isso continua valendo. Dá para ver e copiar a mensagem." : "Os itens continuam na sacola. Se você já mandou esta mensagem, pode confirmar abaixo.") + "</p>"
+      : buildDemoSendBlockHtml(readStoredDemoWhatsappNumber(), LAST_GENERATED_ORDER.messageText)) +
+    (isBatchStep && !isAlreadySent ? '<p class="muted-text send-mark-hint">Abrir o WhatsApp não envia nada: é só tocar em enviar lá. Depois de mandar, volte e confirme aqui. Quem confirma é você; isso não vale como "Recebido pela loja".</p>' +
+      '<button type="button" class="ghost-button send-confirm-button" id="mark-sent-button">Já enviei pelo WhatsApp</button>' : "") +
+    (isAlreadySent ? '<p class="send-mark-hint" role="status">✓ Você marcou como enviado. Pode mandar de novo se precisar.</p>' : "") +
     '<div style="display:flex; gap:8px; justify-content:center; margin-bottom:10px">' +
     '<button class="ghost-button" id="copy-message-button">Copiar mensagem</button>' +
     (isBatchStep ? '<a class="ghost-button" href="#/enviar">Voltar para os envios</a>' : '<a class="ghost-button" href="#/">Voltar ao início</a>') + "</div>" +
@@ -94,14 +98,18 @@ function renderOrderMessageScreen(screenRootElement, routeParam) {
       showToastMessage(copyResult.code === "SUCCESS_TEXT_COPIED" ? "Mensagem copiada." : "Não deu para copiar. Selecione o texto e copie manualmente.");
     });
   });
-  /* Tapping the send link opens WhatsApp in a new tab; back here, the store is already marked and out of the bag. */
-  var sendLinkElement = screenRootElement.querySelector("a.whatsapp-send-button");
-  if (sendLinkElement && isBatchStep) {
-    sendLinkElement.addEventListener("click", function () {
-      completeSendStep(sendStep.businessSlug, "whatsapp");
-      window.setTimeout(function () { if (document.body.contains(screenRootElement)) { window.location.hash = "#/enviar"; } }, 400);
+  /* The state can change while this screen is open: the link is checked again at the tap and does not open if the store closed
+     or an item ran out. Nothing is marked either way. */
+  var openLinkElement = screenRootElement.querySelector("a.whatsapp-send-button");
+  if (openLinkElement && isBatchStep) {
+    openLinkElement.addEventListener("click", function (clickEvent) {
+      if (!getSendStepBlockReason(sendStep)) { return; }
+      clickEvent.preventDefault();
+      renderOrderMessageScreen(screenRootElement, routeParam);
+      showToastMessage("O WhatsApp não foi aberto: a loja mudou. Os itens continuam na sacola.");
     });
   }
+  /* Opening WhatsApp, copying or coming back does NOT complete the store (bug 18/12): only "Já enviei pelo WhatsApp" does. */
   var markSentButton = document.getElementById("mark-sent-button");
   if (markSentButton) {
     markSentButton.addEventListener("click", function () {
