@@ -25,6 +25,13 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
   check("início mostra as lojas", await page.locator(".storefront").count() > 2);
   check("no celular a página rola, não uma caixa", await page.evaluate(() => document.documentElement.scrollHeight > innerHeight &&
     getComputedStyle(document.querySelector(".phone-screen")).overflowY === "visible"));
+  /* #117: achado pelo texto, não pela classe; se a classe do plantão for renomeada no HTML ou no CSS, o estilo some. */
+  check("aviso do plantão no início aparece com o estilo dele", await page.evaluate(() => {
+    const dutyLink = [...document.querySelectorAll('a[href="#/farmacias"]')].find((link) => link.textContent.includes("Farmácia de plantão hoje"));
+    if (!dutyLink) { return false; }
+    const bannerStyle = getComputedStyle(dutyLink.parentElement);
+    return bannerStyle.display === "flex" && bannerStyle.borderLeftWidth === "5px" && dutyLink.getBoundingClientRect().height > 0;
+  }));
 
   await page.goto(indexUrl + "#/loja/lanchonete-do-trevo-demo");
   await page.waitForSelector(".menu-product-row");
