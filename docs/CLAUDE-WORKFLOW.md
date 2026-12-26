@@ -5,10 +5,10 @@
 | Coordenador | chat do projeto | escopo, SHA-base, separa frentes, abre o revisor | implementar; dar o próprio parecer como revisão |
 | Executor | thread da tarefa | teste que falha, correção, suíte, handoff | aprovar o próprio trabalho |
 | Revisor independente | thread **nova** | lê só base, diff, critérios e comandos; repete antes/depois; tenta um contraexemplo | ler o resumo do executor; corrigir o que revisa |
-| Revisor humano | Gustavo | aprova o PR | |
+| Revisor humano | quem da dupla não escreveu o PR (nos PRs do Claude na conta do Rafael, Gustavo) | aprova o PR | |
 | CI | GitHub Actions | `Testes (node --test) (18)` e `(22)`, `Fluxo no navegador (iPhone simulado)`, `Revisar todas as telas` | substituir navegador real, aparelho ou banco |
 
-O revisor é o mesmo tipo de modelo que o executor e pode repetir os mesmos pontos cegos. Por isso o parecer dele não libera merge: faltam CI do SHA exato e a aprovação do Gustavo.
+O revisor é o mesmo tipo de modelo que o executor e pode repetir os mesmos pontos cegos. Por isso o parecer dele não libera merge: faltam CI do SHA exato e a aprovação humana de quem não escreveu o PR ([CONTRIBUTING](../CONTRIBUTING.md)).
 
 ## Agentes do repositório (quando ativos)
 Quésia (`regression-qa`), Rui (`rules-keeper`), Sérgio (`skills-scout`) e Dona Lurdes (`dona-lurdes-revisora`). Arquivo presente não é agente carregado: confira a lista da sessão. Se não estiver, escreva "não usado". As definições de Quésia e Rui dependem do PR #114.
@@ -17,7 +17,7 @@ Quésia (`regression-qa`), Rui (`rules-keeper`), Sérgio (`skills-scout`) e Dona
 `SHA/árvore-base | head do candidato (commit e árvore) | onde está o diff (SHA-256) | critérios de aceite | comandos | limites`. Sem conclusões, resultados ou opinião do executor.
 
 ## Revisão cega
-Worktrees e subpastas do mesmo repositório dividem a auto-memória ([onde fica](https://code.claude.com/docs/en/memory#storage-location)): o que o executor anota entra no contexto do revisor. Para revisar, use um clone separado (confira que `autoMemoryDirectory` não aponta para a mesma pasta) ou uma sessão com `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` só nela. A memória do projeto na nuvem é comum às threads e suas notas podem entrar sozinhas no contexto: o executor só registra resultado em memória, handoff, issue ou PR depois do parecer. O revisor declara o que de histórico e memória tinha à vista. Não mude configuração global nem afrouxe proteção para isso.
+Worktrees e subpastas do mesmo repositório dividem a auto-memória ([onde fica](https://code.claude.com/docs/en/memory#storage-location)): o que o executor anota entra no contexto do revisor. Para revisar, use um clone separado (confira que `autoMemoryDirectory` não aponta para a mesma pasta) ou uma sessão com `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` só nela. A memória do projeto na nuvem é comum às threads e suas notas podem entrar sozinhas no contexto: o executor só registra resultado em memória, handoff, issue ou comentário de PR depois do parecer. Os testes pedidos pelo template vão na descrição do PR, que o revisor não recebe. O revisor declara o que de histórico e memória tinha à vista. Não mude configuração global nem afrouxe proteção para isso.
 
 ## Parecer do revisor
 `APROVA / PEDE MUDANÇA / NÃO CONSEGUIU VERIFICAR`, com o que ele mesmo rodou, o contraexemplo tentado e o que não verificou.
