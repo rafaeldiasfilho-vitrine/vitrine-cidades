@@ -17,7 +17,7 @@ Quésia (`regression-qa`), Rui (`rules-keeper`), Sérgio (`skills-scout`) e Dona
 `SHA/árvore-base | onde está o diff (SHA-256) | critérios de aceite | comandos | limites`. Sem conclusões, resultados ou opinião do executor.
 
 ## Revisão cega
-Thread ou worktree novo não garante revisão cega: a auto-memória do Claude Code pode ser compartilhada no repositório ([onde fica](https://code.claude.com/docs/en/memory#storage-location)) e a memória do projeto é comum às threads. O executor só registra resultado em memória, handoff, issue ou PR depois do parecer. O revisor declara o que de histórico e memória tinha à vista. Não mude configuração global nem afrouxe proteção para isso.
+Worktrees e subpastas do mesmo repositório dividem a auto-memória ([onde fica](https://code.claude.com/docs/en/memory#storage-location)): o que o executor anota entra no contexto do revisor. Para revisar, use um clone separado ou uma sessão com `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` só nela. A memória do projeto na nuvem é comum às threads: o executor só registra resultado em memória, handoff, issue ou PR depois do parecer. O revisor declara o que de histórico e memória tinha à vista. Não mude configuração global nem afrouxe proteção para isso.
 
 ## Parecer do revisor
 `APROVA / PEDE MUDANÇA / NÃO CONSEGUIU VERIFICAR`, com o que ele mesmo rodou, o contraexemplo tentado e o que não verificou.
@@ -28,4 +28,8 @@ Thread ou worktree novo não garante revisão cega: a auto-memória do Claude Co
 ## Prova de carga do guia
 Arquivo presente não é guia carregado. Por padrão, um `CLAUDE.md`, `.claude/CLAUDE.md` ou `CLAUDE.local.md` no diretório ou acima faz o `AGENTS.md` ser ignorado ([regra](https://code.claude.com/docs/en/memory#when-claude-code-reads-agentsmd)). Registre o que de fato carregou, a versão do Claude Code e o SHA, numa sessão limpa e no ambiente em que se vai trabalhar. Se precisar dos dois arquivos, proponha `@AGENTS.md` dentro do `CLAUDE.md`, sem duplicar regras.
 
-Caso observado em 26/12 (2.1.358, headless, nuvem): um checkout dentro da pasta temporária da sessão não carregou nem `AGENTS.md` nem `CLAUDE.md`; em pasta comum, o `AGENTS.md` carregou.
+Observado em 26/12 (2.1.358, headless, nuvem, head `0fb3e4755be7d32c01037dda7a95c76c6371b97c`, uma sessão por caso):
+- só `AGENTS.md`: carregou, no checkout e num worktree dele;
+- com `CLAUDE.md` ou só `CLAUDE.local.md`: o `AGENTS.md` não entrou;
+- com `CLAUDE.md` contendo `@AGENTS.md`: entrou;
+- checkout dentro da pasta temporária da sessão: nenhum dos dois arquivos carregou. É um caso dessa pasta, não regra geral.
