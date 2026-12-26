@@ -6,7 +6,7 @@
 | Executor | thread da tarefa | teste que falha, correção, suíte, handoff | aprovar o próprio trabalho |
 | Revisor independente | thread **nova** | lê só base, diff, critérios e comandos; repete antes/depois; tenta um contraexemplo | ler o resumo do executor; corrigir o que revisa |
 | Revisor humano | Gustavo | aprova o PR | |
-| CI | GitHub Actions | `Testes (node --test)`, `Fluxo no navegador (iPhone simulado)`, `Revisar todas as telas` | substituir navegador real, aparelho ou banco |
+| CI | GitHub Actions | `Testes (node --test) (18)` e `(22)`, `Fluxo no navegador (iPhone simulado)`, `Revisar todas as telas` | substituir navegador real, aparelho ou banco |
 
 O revisor é o mesmo tipo de modelo que o executor e pode repetir os mesmos pontos cegos. Por isso o parecer dele não libera merge: faltam CI do SHA exato e a aprovação do Gustavo.
 
@@ -14,22 +14,24 @@ O revisor é o mesmo tipo de modelo que o executor e pode repetir os mesmos pont
 Quésia (`regression-qa`), Rui (`rules-keeper`), Sérgio (`skills-scout`) e Dona Lurdes (`dona-lurdes-revisora`). Arquivo presente não é agente carregado: confira a lista da sessão. Se não estiver, escreva "não usado". As definições de Quésia e Rui dependem do PR #114.
 
 ## O que o coordenador entrega ao revisor
-`SHA/árvore-base | onde está o diff (SHA-256) | critérios de aceite | comandos | limites`. Sem conclusões, resultados ou opinião do executor.
+`SHA/árvore-base | head do candidato (commit e árvore) | onde está o diff (SHA-256) | critérios de aceite | comandos | limites`. Sem conclusões, resultados ou opinião do executor.
 
 ## Revisão cega
-Worktrees e subpastas do mesmo repositório dividem a auto-memória ([onde fica](https://code.claude.com/docs/en/memory#storage-location)): o que o executor anota entra no contexto do revisor. Para revisar, use um clone separado ou uma sessão com `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` só nela. A memória do projeto na nuvem é comum às threads: o executor só registra resultado em memória, handoff, issue ou PR depois do parecer. O revisor declara o que de histórico e memória tinha à vista. Não mude configuração global nem afrouxe proteção para isso.
+Worktrees e subpastas do mesmo repositório dividem a auto-memória ([onde fica](https://code.claude.com/docs/en/memory#storage-location)): o que o executor anota entra no contexto do revisor. Para revisar, use um clone separado (confira que `autoMemoryDirectory` não aponta para a mesma pasta) ou uma sessão com `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` só nela. A memória do projeto na nuvem é comum às threads e suas notas podem entrar sozinhas no contexto: o executor só registra resultado em memória, handoff, issue ou PR depois do parecer. O revisor declara o que de histórico e memória tinha à vista. Não mude configuração global nem afrouxe proteção para isso.
 
 ## Parecer do revisor
 `APROVA / PEDE MUDANÇA / NÃO CONSEGUIU VERIFICAR`, com o que ele mesmo rodou, o contraexemplo tentado e o que não verificou.
 
 ## Handoff do executor
-`issue | base/árvore | objetivo e exclusões | arquivos | teste antes/depois | suíte | o que não foi testado | próximo passo`. Curto, com links, sem transcrição nem log inteiro.
+`issue | base/árvore | head (commit/árvore) | objetivo e exclusões | arquivos | teste antes/depois | suíte | o que não foi testado | próximo passo`. Curto, com links, sem transcrição nem log inteiro.
 
 ## Prova de carga do guia
-Arquivo presente não é guia carregado. Por padrão, um `CLAUDE.md`, `.claude/CLAUDE.md` ou `CLAUDE.local.md` no diretório ou acima faz o `AGENTS.md` ser ignorado ([regra](https://code.claude.com/docs/en/memory#when-claude-code-reads-agentsmd)). Registre o que de fato carregou, a versão do Claude Code e o SHA, numa sessão limpa e no ambiente em que se vai trabalhar. Se precisar dos dois arquivos, proponha `@AGENTS.md` dentro do `CLAUDE.md`, sem duplicar regras.
+Arquivo presente não é guia carregado. Por padrão, um `CLAUDE.md`, `.claude/CLAUDE.md` ou `CLAUDE.local.md` no diretório ou acima faz o `AGENTS.md` ser ignorado ([regra](https://code.claude.com/docs/en/memory#when-claude-code-reads-agentsmd)). Para ver o que carregou, use `/context all` (seção **Memory files**) ou `claude -p ... --debug-file <arquivo>` (ler `AGENTS.md` direto exige 2.1.277 ou mais nova). Registre o resultado, a versão do Claude Code e o SHA, numa sessão limpa e no ambiente em que se vai trabalhar. Se precisar dos dois arquivos, proponha `@AGENTS.md` dentro do `CLAUDE.md`, sem duplicar regras.
 
 Observado em 26/12 (2.1.358, headless, nuvem, head `0fb3e4755be7d32c01037dda7a95c76c6371b97c`, uma sessão por caso):
 - só `AGENTS.md`: carregou, no checkout e num worktree dele;
 - com `CLAUDE.md` ou só `CLAUDE.local.md`: o `AGENTS.md` não entrou;
 - com `CLAUDE.md` contendo `@AGENTS.md`: entrou;
-- checkout dentro da pasta temporária da sessão: nenhum dos dois arquivos carregou. É um caso dessa pasta, não regra geral.
+- checkout no scratchpad de uma sessão: nenhum dos dois arquivos carregou.
+
+Não faça o checkout no scratchpad de uma sessão nem em `.artifact-work`: a 2.1.358 não carrega o guia de lá. Uma pasta temporária comum (`mktemp` em `/tmp`) carregou.
