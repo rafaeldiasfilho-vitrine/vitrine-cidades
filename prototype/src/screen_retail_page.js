@@ -63,18 +63,7 @@ function openRetailQuestionSheet(business, product, opener) {
     '<p class="field-error-text error-visible" id="retail-error" role="alert"></p>' +
     '<button type="button" class="primary-button" id="retail-make" style="margin:0">Preparar pergunta</button>' +
     '<div id="retail-result"></div></div>';
-  document.body.appendChild(overlayElement);
-  document.body.classList.add("sheet-open");
-  function closeSheet() {
-    document.removeEventListener("keydown", onKeydown);
-    overlayElement.remove();
-    document.body.classList.remove("sheet-open");
-    if (opener && opener.focus) { opener.focus(); }
-  }
-  function onKeydown(keyEvent) { if (keyEvent.key === "Escape") { closeSheet(); } }
-  document.addEventListener("keydown", onKeydown);
-  overlayElement.addEventListener("click", function (clickEvent) { if (clickEvent.target === overlayElement) { closeSheet(); } });
-  overlayElement.querySelector("#retail-close").addEventListener("click", closeSheet);
+  wireSimpleSheet(overlayElement, "#retail-close", opener);
   overlayElement.querySelector("#retail-make").addEventListener("click", function () {
     var chosenOptions = {};
     overlayElement.querySelectorAll("[data-variation-name]").forEach(function (selectElement) {

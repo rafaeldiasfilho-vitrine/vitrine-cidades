@@ -5,6 +5,14 @@ var checkoutClockApi = (typeof module !== "undefined" && module.exports) ? requi
 
 var PAYMENT_PLACEHOLDER_LABEL = "Escolha como vai pagar";
 
+/* "Cartão na entrega" não cabe na retirada, nem "cartão na loja/balcão" na entrega. A mesma regra está no banco. */
+function isPaymentAllowedForMode(methodName, deliveryMode) {
+  var text = String(methodName || "");
+  if (deliveryMode === "pickup") { return !/entrega/i.test(text); }
+  if (deliveryMode === "delivery") { return !/na loja|balc[aã]o/i.test(text); }
+  return true;
+}
+
 function buildPaymentOptionList(paymentMethods) {
   if (!Array.isArray(paymentMethods)) { return { code: "ERROR_NO_PAYMENT_METHODS", options: [] }; }
   var validMethods = paymentMethods.filter(function (paymentMethod) {
@@ -89,6 +97,6 @@ function checkCartItemsAvailable(business, cartItems, findProductBySlug) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { checkCartItemsAvailable: checkCartItemsAvailable, buildPaymentOptionList: buildPaymentOptionList, resolveDeliveryModeForBusiness: resolveDeliveryModeForBusiness,
+  module.exports = { checkCartItemsAvailable: checkCartItemsAvailable, buildPaymentOptionList: buildPaymentOptionList, isPaymentAllowedForMode: isPaymentAllowedForMode, resolveDeliveryModeForBusiness: resolveDeliveryModeForBusiness,
     buildOrderPrivacyNoticeText: buildOrderPrivacyNoticeText, buildEarliestOrderDateText: buildEarliestOrderDateText };
 }

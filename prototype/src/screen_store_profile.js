@@ -68,12 +68,11 @@ function openSampleDocumentSheet(sample, opener, business, options) {
     '<div class="sample-sheet-layout">' + infoHtml + '<div class="sample-sheet-pictures"><p class="muted-text">' + escapeHtmlText(sample.caption) + "</p>" +
     (sample.coverSrc ? '<h3>Capa</h3><img class="profile-sample-large" src="' + escapeHtmlText(sample.coverSrc) + '" alt="Capa: ' + altText + '" width="794" height="1123">' : "") +
     '<h3>Página de exemplo</h3><img class="profile-sample-large" src="' + escapeHtmlText(sample.src) + '" alt="Página: ' + altText + '" width="794" height="1123"></div></div></div>';
-  wireSimpleSheet(overlayElement, "#sample-sheet-close", opener);
-  var closeButton = overlayElement.querySelector("#sample-sheet-close");
+  var closeSheet = wireSimpleSheet(overlayElement, "#sample-sheet-close", opener);
   var requestButton = overlayElement.querySelector("#sample-sheet-request");
-  if (requestButton) { requestButton.addEventListener("click", function () { closeButton.click(); openServiceRequestSheet(business, service, opener); }); }
+  if (requestButton) { requestButton.addEventListener("click", function () { closeSheet(function () { openServiceRequestSheet(business, service, opener); }); }); }
   var moreButton = overlayElement.querySelector("#sample-sheet-more");
-  if (moreButton) { moreButton.addEventListener("click", function () { closeButton.click(); openServiceDetailSheet(business, service, opener); }); }
+  if (moreButton) { moreButton.addEventListener("click", function () { closeSheet(function () { openServiceDetailSheet(business, service, opener); }); }); }
   overlayElement.querySelector("#sample-sheet-title").focus();
 }
 
@@ -94,7 +93,7 @@ function buildStoreProfileBottomHtml(business) {
   }).join("");
   var mapLinks = buildProfileMapLinks(business);
   var mapHtml = mapLinks.code !== "SUCCESS_MAP_LINKS_BUILT" ? "" : '<section class="menu-section profile-map"><h2 class="section-heading">Onde fica</h2><p class="muted-text">' + escapeHtmlText(business.addressLine) +
-    '</p><div class="profile-choice-row">' + mapLinks.links.map(function (mapLink) {
+    '</p>' + buildRealLinksNoteHtml(business) + '<div class="profile-choice-row">' + mapLinks.links.map(function (mapLink) {
       return '<a class="ghost-button" href="' + escapeHtmlText(mapLink.linkUrl) + '" target="_blank" rel="noopener">' + escapeHtmlText(mapLink.label) + "</a>";
     }).join("") + "</div></section>";
   return leadHtml + (faqHtml ? buildProfileFoldHtml("Dúvidas frequentes", "faq-fold", faqHtml) : "") +
@@ -141,7 +140,7 @@ function openServiceDetailSheet(business, service, opener) {
     (sampleForService ? '<button type="button" class="ghost-button" id="profile-sheet-sample">Ver exemplo de documento</button>' : "") +
     '<p class="muted-text">Valor e prazo: a equipe confirma cada caso.</p><button type="button" class="primary-button" id="profile-sheet-request" style="margin:0">Pedir orçamento deste serviço</button></div>';
   var closeSheet = wireSimpleSheet(overlayElement, "#profile-sheet-close", opener);
-  overlayElement.querySelector("#profile-sheet-request").addEventListener("click", function () { closeSheet(); openServiceRequestSheet(business, service, opener); });
+  overlayElement.querySelector("#profile-sheet-request").addEventListener("click", function () { closeSheet(function () { openServiceRequestSheet(business, service, opener); }); });
   var sampleButton = overlayElement.querySelector("#profile-sheet-sample");
   if (sampleButton) { sampleButton.addEventListener("click", function () { openSampleDocumentSheet(sampleForService, sampleButton, business, { fromDetail: true }); }); }
   overlayElement.querySelector("#profile-sheet-title").focus();

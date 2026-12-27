@@ -4,6 +4,7 @@
    de cada tela e um relatório curto em pt-BR. Não corrige nada.
    Uso, dentro de prototype/:  node tools/screen_patrol.js [--saida revisor-saida] [--estrito] [--sem-toques] [--so celular-claro]
    Precisa do Playwright (no CI ele é instalado antes). Sai com 1 só no modo --estrito e se houver achado grave. */
+const { launchOffline } = require("./offline_browser.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const { chromium, devices } = require("playwright");
@@ -18,7 +19,8 @@ const outputDirectory = path.resolve(readArgValue("--saida", path.join(__dirname
 const isStrict = commandArgs.includes("--estrito");
 const skipClicks = commandArgs.includes("--sem-toques");
 const onlyVariantId = readArgValue("--so", "");
-const indexUrl = "file://" + path.join(__dirname, "..", "index.html");
+/* A demonstração só abre na cópia local descartável (presentation_copy.js). */
+const indexUrl = "file://" + path.join(require("./presentation_copy.js").createPresentationCopy(), "index.html");
 const FIXED_TIME = new Date("2026-12-02T20:00:00-03:00"); /* quarta, 20h: a lanchonete está aberta (o mesmo do smoke_flow) */
 const SETTLE_MS = 350;
 
@@ -292,9 +294,10 @@ async function openScenarioFresh(page, scenario) {
   await page.goto("about:blank");
   await page.goto(indexUrl + "#/");
   /* Limpa e recarrega: o app lê o carrinho do armazenamento ao abrir, então a limpeza tem de vir antes. */
-  await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (storageError) { /* ok */ } });
+  await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (storageError) { /* ok */ } return typeof resetSendGate === "function" ? resetSendGate(true) : null; });
   await page.reload();
-  if (scenario.setup) { await page.evaluate("(" + PATROL_SETUP_SCRIPTS[scenario.setup].toString() + ")()"); }
+  /* A sacola só muda dentro da própria vez: a receita roda nela. */
+  if (scenario.setup) { await page.evaluate("withCartLock(" + PATROL_SETUP_SCRIPTS[scenario.setup].toString() + ")"); }
   await page.evaluate((targetHash) => {
     if (location.hash === targetHash) { window.dispatchEvent(new HashChangeEvent("hashchange")); } else { location.hash = targetHash; }
   }, scenario.hash);
@@ -418,7 +421,7 @@ async function patrolVariant(browser, variant, scenarios, allFindings, runStats)
   fs.mkdirSync(outputDirectory, { recursive: true });
   const launchOptions = { args: ["--lang=pt-BR"] }; /* campos de hora em 24 h, como no celular de um cliente daqui */
   if (process.env.CHROMIUM_PATH) { launchOptions.executablePath = process.env.CHROMIUM_PATH; }
-  const browser = await chromium.launch(launchOptions);
+  const browser = await launchOffline(chromium, launchOptions);
   const probeContext = await browser.newContext({ locale: "pt-BR", timezoneId: "America/Sao_Paulo" });
   const probePage = await probeContext.newPage();
   await probePage.goto(indexUrl);

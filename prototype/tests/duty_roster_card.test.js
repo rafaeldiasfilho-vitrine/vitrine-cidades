@@ -19,7 +19,7 @@ test("the card has the pharmacy on duty, the period, address, phone and the sour
   assert.equal(card.width, 1080);
   assert.equal(card.height, 1920);
   assert.equal(card.lines.pharmacyName, "Farmácia A");
-  assert.equal(card.lines.validityText, "Semana de 9 a 15 de novembro");
+  assert.equal(card.lines.validityText, "Semana de 9 a 15 de novembro de 2026");
   assert.match(card.lines.sourceText, /Fonte: associação\. Atualizada em 8 de novembro por Maria\./);
   assert.equal(card.lines.linkText, "https://vitrine.example/ibira");
   assert.match(card.lines.demoText, /fictícios/);
@@ -72,4 +72,87 @@ test("wiring: the duty screen shows the source, offers the card and 'informar er
   const indexHtml = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
   assert.ok(indexHtml.indexOf("src/duty_card_logic.js") > indexHtml.indexOf("src/pharmacy_duty_logic.js"));
   assert.ok(indexHtml.indexOf("src/screen_duty_card.js") < indexHtml.indexOf("src/screen_pharmacy_duty.js"));
+});
+
+/* A folha pode ficar aberta horas: "Salvar imagem" confere a escala outra vez, na hora do toque. */
+function openSheetAt(changes) {
+  const vm = require("node:vm");
+  const listeners = {}, removed = [];
+  const element = (name) => ({ name, addEventListener(type, fn) { listeners[name + ":" + type] = fn; }, focus() {}, remove() { removed.push(name); },
+    getContext: () => ({ fillRect() {}, fillText() {}, measureText: () => ({ width: 1 }) }), toDataURL: () => "data:image/png;base64,AAAA" });
+  const canvas = element("canvas"), download = element("download"), close = element("close"), title = element("title");
+  const notice = { innerHTML: "" };
+  const overlay = Object.assign(element("overlay"), { querySelector(selector) {
+    return { "[data-duty-card-canvas]": canvas, "[data-duty-card-download]": download, "[data-duty-card-close]": close,
+      "#duty-card-title": title, "[data-duty-card-body]": notice }[selector]; } });
+  const state = { roster: ROSTER, now: WEDNESDAY };
+  const sandbox = { window: { location: { protocol: "file:", origin: "", pathname: "" } },
+    document: { createElement: () => overlay, body: { appendChild() {}, classList: { add() {}, remove() {} } }, addEventListener() {}, removeEventListener() {} },
+    Date: function () { return state.now; }, getActiveDutyRoster: () => state.roster, buildDutyCardContent: C.buildDutyCardContent,
+    wrapCardText: C.wrapCardText, escapeHtmlText: String };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "src", "screen_duty_card.js"), "utf8"), sandbox);
+  sandbox.openDutyCardSheet(ROSTER, PHARMACY, null);
+  Object.assign(state, changes);
+  let blocked = false;
+  const target = { href: "#" };
+  listeners["download:click"]({ currentTarget: target, preventDefault() { blocked = true; } });
+  return { blocked, href: target.href, notice: notice.innerHTML };
+}
+
+test("Salvar imagem: escala ainda igual exporta o PNG", () => {
+  const result = openSheetAt({});
+  assert.equal(result.blocked, false);
+  assert.match(result.href, /^data:image\/png/);
+});
+
+test("Salvar imagem: semana virada, farmácia trocada ou escala sem confirmação não exportam a folha antiga", () => {
+  const swapped = Object.assign({}, ROSTER, { entries: [{ pharmacySlug: "farm-b", startDate: "2026-11-09", endDate: "2026-11-15" }] });
+  for (const changes of [{ now: new Date(Date.UTC(2026, 10, 16, 15, 0, 0)) }, { roster: swapped }, { roster: Object.assign({}, ROSTER, { isConfirmed: false }) }]) {
+    const result = openSheetAt(changes);
+    assert.equal(result.blocked, true);
+    assert.equal(result.href, "#");
+    assert.match(result.notice, /escala mudou/);
+  }
+});
+
+/* O link "Compartilhar no grupo da família" é montado quando a tela abre: com a tela velha, não pode sair.
+   onScreen é o href já desenhado; slug é a escala no momento da ligação e do toque. */
+function tapShare(onScreen, slugAtWiring, slugAtTap) {
+  const vm = require("node:vm");
+  const listeners = {}, toasts = []; let renders = 0;
+  const button = (name) => ({ addEventListener(type, fn) { listeners[name] = fn; }, getAttribute: () => onScreen });
+  const card = button("card"), share = button("share");
+  const root = { querySelector: (s) => ({ "[data-duty-card-open]": card, ".duty-today-card .share-button": share }[s] || null) };
+  const state = { slug: slugAtWiring };
+  const sandbox = { getActiveDutyRoster: () => ROSTER, wireCommunityReports() {}, showToastMessage: (m) => toasts.push(m),
+    findPharmacyOnDutyForDate: () => state.slug ? { code: "SUCCESS_DUTY_FOUND", pharmacySlug: state.slug, periodEndDate: WEDNESDAY } : { code: "ERROR_NO_DUTY_FOR_DATE" },
+    findDemoBusinessBySlug: (slug) => ({ businessSlug: slug }) };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "src", "screen_pharmacy_duty.js"), "utf8"), sandbox);
+  sandbox.buildDutyShareUrl = (pharmacy) => "link:" + pharmacy.businessSlug;
+  sandbox.renderPharmacyDutyScreen = () => { renders += 1; };
+  sandbox.wireDutyTodayCard(root);
+  state.slug = slugAtTap;
+  let blocked = false;
+  assert.ok(listeners.share, "o link na tela precisa sempre ter a conferência");
+  listeners.share({ preventDefault() { blocked = true; } });
+  return { blocked, renders, toasts };
+}
+
+test("Compartilhar: o href da tela igual à escala de agora segue", () => {
+  assert.deepEqual(tapShare("link:farm-a", "farm-a", "farm-a"), { blocked: false, renders: 0, toasts: [] });
+});
+
+test("Compartilhar: escala trocada antes do toque, antes da ligação ou sem escala válida bloqueia e atualiza a tela", () => {
+  for (const [atWiring, atTap] of [["farm-a", "farm-b"], ["farm-b", "farm-b"], [null, null]]) {
+    const result = tapShare("link:farm-a", atWiring, atTap);
+    assert.equal(result.blocked, true);
+    assert.equal(result.renders, 1);
+    assert.match(result.toasts[0], /escala mudou/);
+  }
+});
+
+test("cartão de virada de ano mostra os dois anos", () => {
+  const roster = Object.assign({}, ROSTER, { updatedAtIso: "2026-12-20", entries: [{ pharmacySlug: "farm-a", startDate: "2026-12-29", endDate: "2027-01-03" }] });
+  const card = C.buildDutyCardContent(roster, PHARMACY, new Date(2026, 11, 30, 12, 0), {});
+  assert.equal(card.lines.validityText, "Semana de 29 de dezembro de 2026 a 3 de janeiro de 2027");
 });

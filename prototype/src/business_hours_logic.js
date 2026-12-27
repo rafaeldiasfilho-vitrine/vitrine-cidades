@@ -114,6 +114,13 @@ function buildTodayHoursLabel(weeklyHours, referenceDate) {
   var cityToday = businessHoursClockApi.getCityClockParts(referenceDate);
   if (!cityToday) { return "hoje: fechado"; }
   var todayTurns = readValidTurnsForDay(weeklyHours, WEEKDAY_KEYS_BY_JS_DAY[cityToday.weekday]);
+  var previous = readValidTurnsForDay(weeklyHours, WEEKDAY_KEYS_BY_JS_DAY[(cityToday.weekday + 6) % 7]);
+  var minute = cityToday.hours * 60 + cityToday.minutes;
+  var spill = previous.find(function (pair) { return isTurnCrossingMidnight(pair) && minute < parseClockTimeToMinutes(pair[1]); });
+  if (spill) {
+    return "hoje: aberto até " + spill[1] + " (turno de ontem)" +
+      (todayTurns.length ? " · " + todayTurns.map(function (pair) { return pair.join(" às "); }).join(" e ") : "");
+  }
   if (todayTurns.length === 0) { return "hoje: fechado"; }
   return "hoje: " + todayTurns.map(function (turnPair) { return turnPair[0] + " às " + turnPair[1]; }).join(" e ");
 }
@@ -131,6 +138,7 @@ var CLOSING_SOON_MINUTES = 30;
 
 function buildDoorSignContent(openStatus) {
   var safeStatus = openStatus || {};
+  if (safeStatus.isUnchecked) { return { signVariant: "closed", signTitle: "Sem conferir", signDetail: "confirme pelo telefone" }; }
   if (safeStatus.isOnDuty) { return { signVariant: "duty", signTitle: "Plantão", signDetail: "atende a semana toda" }; }
   if (safeStatus.isOpenNow && Number.isInteger(safeStatus.closesInMinutes) && safeStatus.closesInMinutes > 0 && safeStatus.closesInMinutes <= CLOSING_SOON_MINUTES) {
     return { signVariant: "open", signTitle: "Aberto", signDetail: "fecha em " + safeStatus.closesInMinutes + " min", isClosingSoon: true };

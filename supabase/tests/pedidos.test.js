@@ -57,8 +57,8 @@ test.before(function () {
   run(fs.readFileSync(path.join(ROOT, "seed.sql"), "utf8"));
   run(fs.readFileSync(path.join(ROOT, "seed.sql"), "utf8")); /* rodar de novo não duplica */
   run("insert into auth.users values ('" + [CLIENT_A, CLIENT_B, OWNER_TREVO, OWNER_ICE].join("'),('") + "');" +
-    "insert into public.membros select id, '" + OWNER_TREVO + "' from public.lojas where slug = '" + TREVO + "';" +
-    "insert into public.membros select id, '" + OWNER_ICE + "' from public.lojas where slug = 'sorveteria-geladinho-demo';");
+    "insert into public.membros (loja_id, confirmado_em, user_id) select id, now(), '" + OWNER_TREVO + "' from public.lojas where slug = '" + TREVO + "';" +
+    "insert into public.membros (loja_id, confirmado_em, user_id) select id, now(), '" + OWNER_ICE + "' from public.lojas where slug = 'sorveteria-geladinho-demo';");
   clock("2026-12-23 19:00:00-03");
 });
 test.after(function () {
@@ -166,7 +166,7 @@ test("cada cliente vê só os seus; cada loja vê só os dela", function () {
 
 test("ninguém grava direto, nem lê as chaves; visitante sem sessão não envia nem lê pedidos", function () {
   ["update public.pedidos set total_centavos = 0;", "delete from public.pedidos;", "update public.itens set preco_centavos = 1;",
-    "insert into public.membros select id, '" + CLIENT_A + "' from public.lojas limit 1;", "select * from public.tentativas;",
+    "insert into public.membros (loja_id, confirmado_em, user_id) select id, now(), '" + CLIENT_A + "' from public.lojas limit 1;", "select * from public.tentativas;",
     "truncate public.pedidos cascade;"].forEach(function (sql) {
     assert.throws(function () { as(CLIENT_A, sql); }, /permission denied/, sql);
   });
@@ -192,7 +192,7 @@ test("só a loja do pedido muda o estado, na ordem certa", function () {
 
 test("Acabou: só a loja dona do item marca, e o envio seguinte é recusado", function () {
   var itemId = run("select id from public.itens where slug = 'x-salada';");
-  var mark = function (user) { return JSON.parse(as(user, "select public.marcar_acabou('" + itemId + "', true);")); };
+  var mark = function (user) { return JSON.parse(as(user, "select public.marcar_acabou('" + itemId + "', true, 0);")); };
   assert.strictEqual(mark(OWNER_ICE).erro, "ITEM_NAO_ENCONTRADO");
   assert.strictEqual(mark(OWNER_TREVO).ok, true);
   assert.ok(codes(send(CLIENT_A, order())).includes("ACABOU"));
@@ -217,4 +217,141 @@ test("freio: no máximo 10 pedidos por hora por sessão", function () {
   run("delete from public.pedidos;");
   for (var i = 0; i < 10; i += 1) { assert.ok(send(CLIENT_A, order()).pedido); }
   assert.strictEqual(send(CLIENT_A, order()).erro, "MUITOS_PEDIDOS");
+});
+
+test("bug loja fecha enquanto o pedido espera o item: o fechamento só vale depois que o pedido termina", async function () {
+  var background = function (sql) {
+    return new Promise(function (resolve, reject) {
+      var psql = child.execFile(path.join(BIN, "psql"), PSQL, { encoding: "utf8" }, function (error, stdout) { if (error) { reject(error); } else { resolve(stdout.trim()); } });
+      psql.stdin.end(sql);
+    });
+  };
+  var wait = function (ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); };
+  clock("2026-12-23 19:00:00-03");
+  var holdItem = background("begin; select 1 from public.itens where slug = 'x-salada' for update; select pg_sleep(1.5); commit;");
+  await wait(400);
+  var before = count();
+  var sending = background(asSql(CLIENT_B, "select public.enviar_pedido(" + lit(order()) + ");", true));
+  await wait(400);
+  await background("update public.lojas set fechada_hoje_em = date '2026-12-23' where slug = '" + TREVO + "';");
+  var whenClosed = count();
+  await Promise.all([holdItem, sending]);
+  run("update public.lojas set fechada_hoje_em = null where slug = '" + TREVO + "';");
+  assert.strictEqual(count(), whenClosed, "um pedido foi gravado depois que o fechamento já valia");
+  assert.strictEqual(count(), before + 1);
+});
+
+var runBackground = function (sql) {
+  return new Promise(function (resolve, reject) {
+    var psql = child.execFile(path.join(BIN, "psql"), PSQL, { encoding: "utf8" }, function (error, stdout) { if (error) { reject(error); } else { resolve(stdout.trim()); } });
+    psql.stdin.end(sql);
+  });
+};
+var pause = function (ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); };
+
+test("bug o horário vira enquanto o pedido espera o item: o pedido é recusado", async function () {
+  run("create table public.relogio (agora timestamptz not null); insert into public.relogio values ('2026-12-23 19:00:00-03');" +
+    "create or replace function private.agora() returns timestamptz language sql volatile security definer set search_path = '' as $f$ select agora from public.relogio $f$;");
+  var holdItem = runBackground("begin; select 1 from public.itens where slug = 'x-salada' for update; select pg_sleep(1.5); commit;");
+  await pause(400);
+  var sending = runBackground(asSql(CLIENT_B, "select public.enviar_pedido(" + lit(order()) + ");", true));
+  await pause(400);
+  run("update public.relogio set agora = '2026-12-24 04:00:00-03';");
+  var answer = await sending;
+  await holdItem;
+  run("drop table public.relogio cascade;");
+  clock("2026-12-23 19:00:00-03");
+  assert.deepStrictEqual(codes(JSON.parse(answer.split("\n").pop())), ["LOJA_FECHADA"]);
+});
+
+var CARD_CLIENT = "00000000-0000-0000-0000-00000000000d";
+test("cartão na entrega não vale na retirada, nem cartão na loja na entrega", function () {
+  run("insert into auth.users values ('" + CARD_CLIENT + "') on conflict do nothing;");
+  run("update public.lojas set meios_pagamento = array['Pix','Cartão na entrega','Cartão na loja'], faz_retirada = true where slug = '" + TREVO + "';");
+  var pickup = send(CARD_CLIENT, order({ modo: "pickup", meio: "Cartão na entrega", troco_para_centavos: null, total_centavos: 4200 }));
+  var delivery = send(CARD_CLIENT, order({ meio: "Cartão na loja", troco_para_centavos: null }));
+  var counter = send(CARD_CLIENT, order({ modo: "pickup", meio: "Cartão na loja", troco_para_centavos: null, total_centavos: 4200 }));
+  assert.deepStrictEqual(codes(pickup), ["MEIO_NAO_ACEITO"]);
+  assert.deepStrictEqual(codes(delivery), ["MEIO_NAO_ACEITO"]);
+  assert.ok(counter.pedido, JSON.stringify(counter));
+  run("update public.lojas set meios_pagamento = array['Pix','Dinheiro','Cartão na entrega'] where slug = '" + TREVO + "';");
+});
+
+test("painel: a conta da loja lê o próprio vínculo com o nome da loja; sem vínculo não lê nenhum", function () {
+  var mine = "select count(l.slug) from public.membros m join public.lojas l on l.id = m.loja_id;";
+  assert.ok(Number(as(OWNER_TREVO, mine)) > 0);
+  assert.strictEqual(Number(as(CLIENT_A, mine, true)), 0);
+});
+
+/* --- patch de segurança: abuso e dados mínimos --- */
+var SPAMMER = "00000000-0000-0000-0000-0000000000f1", QUITTER = "00000000-0000-0000-0000-0000000000f2", BUYER = "00000000-0000-0000-0000-0000000000f3";
+var keyFor = function (tag, i) { return tag + "-" + String(i).padStart(24, "0"); };
+var attemptsOf = function (user) { return Number(run("select count(*) from public.tentativas where cliente_id = '" + user + "';")); };
+
+test("bug recusas sem limite: depois de 30 tentativas em 1 hora nada novo é gravado, e a repetição continua respondendo", function () {
+  run("insert into auth.users values ('" + SPAMMER + "') on conflict do nothing;");
+  var bad = function (i) { return send(SPAMMER, order({ chave: keyFor("abuso", i), total_centavos: 1 })); };
+  var first = bad(0);
+  for (var i = 1; i < 30; i += 1) { bad(i); }
+  assert.strictEqual(bad(30).erro, "MUITAS_TENTATIVAS");
+  assert.strictEqual(attemptsOf(SPAMMER), 30);
+  assert.deepStrictEqual(bad(0), first);
+});
+
+test("bug chaves abandonadas sem limite: no máximo 20 novas por hora; a de um pedido gravado sempre responde", function () {
+  run("insert into auth.users values ('" + QUITTER + "') on conflict do nothing;");
+  var abandon = function (key) { return JSON.parse(as(QUITTER, "select public.abandonar_tentativa('" + key + "');", true)); };
+  var saved = send(QUITTER, order({ chave: keyFor("gravado", 0), meio: "Pix", troco_para_centavos: null }));
+  assert.ok(saved.pedido, JSON.stringify(saved));
+  for (var i = 0; i < 20; i += 1) { assert.ok(abandon(keyFor("desisto", i)).abandonada); }
+  assert.strictEqual(abandon(keyFor("desisto", 20)).erro, "MUITAS_TENTATIVAS");
+  assert.strictEqual(attemptsOf(QUITTER), 21);
+  assert.ok(abandon(keyFor("gravado", 0)).pedido);
+  assert.ok(abandon(keyFor("desisto", 3)).abandonada);
+});
+
+test("bug envio gigante era processado: acima de 32 KB é recusado antes de qualquer trava, sem gastar chave", function () {
+  run("insert into auth.users values ('" + BUYER + "') on conflict do nothing;");
+  var huge = send(BUYER, order({ chave: keyFor("gigante", 0), lixo: "x".repeat(40000) }));
+  assert.strictEqual(huge.erro, "PEDIDO_INVALIDO");
+  assert.strictEqual(attemptsOf(BUYER), 0);
+});
+
+test("bug select=* do app antigo passava a ser recusado: lê tudo, sem o identificador da conta, e cada um só o seu", function () {
+  var keys = function (user, anonymous) { return JSON.parse(as(user, "select coalesce(json_agg(to_jsonb(p)), '[]') from (select * from public.pedidos) p;", anonymous)); };
+  var owner = keys(OWNER_TREVO);
+  assert.ok(owner.length > 0);
+  assert.strictEqual(owner.some(function (row) { return "cliente_id" in row; }), false);
+  assert.strictEqual(keys(SPAMMER, true).length, 0);
+  assert.strictEqual(keys(OWNER_ICE).length, 0);
+  assert.strictEqual(keys(BUYER, true).length, 0);
+  var mine = keys(QUITTER, true);
+  assert.strictEqual(mine.length, 1);
+  assert.strictEqual(Number(as(QUITTER, "select count(*) from public.pedido_itens;", true)), 1);
+  assert.throws(function () { as(OWNER_TREVO, "select * from private.pedido_donos;"); }, /permission denied/);
+  assert.throws(function () { as(OWNER_TREVO, "select cliente_id from public.pedidos;"); }, /does not exist/);
+});
+
+test("apagar a conta continua apagando os pedidos dela, com itens e histórico", function () {
+  var id = JSON.parse(as(QUITTER, "select to_json(id) from public.pedidos;", true));
+  run("delete from auth.users where id = '" + QUITTER + "';");
+  assert.strictEqual(run("select count(*) from public.pedidos where id = '" + id + "';"), "0");
+  assert.strictEqual(run("select count(*) from public.pedido_itens where pedido_id = '" + id + "';"), "0");
+});
+
+/* Proposta, fora das migrações: só roda aqui, no banco descartável, e altera o esquema (fica por último). */
+var LEAVING = "00000000-0000-0000-0000-00000000000e";
+test("proposta de retenção: excluir a conta mantém o pedido da loja sem nome, endereço nem observações", function () {
+  run("insert into auth.users values ('" + LEAVING + "') on conflict do nothing;");
+  run(fs.readFileSync(path.join(ROOT, "propostas", "retencao_anonimizacao.sql"), "utf8"));
+  var mine = send(LEAVING, order({ observacao: "portão azul", quando: "às 20h", itens: [{ item: "x-salada", quantidade: 2, preco_centavos: 1800, observacao: "sem tomate", adicionais: [{ nome: "Bacon", preco_centavos: 300 }] }] }));
+  assert.ok(mine.pedido, JSON.stringify(mine));
+  run("delete from auth.users where id = '" + LEAVING + "';");
+  var id = mine.pedido.id;
+  assert.strictEqual(run("select count(*) from private.pedido_donos where pedido_id = '" + id + "';"), "0");
+  assert.strictEqual(run("select cliente_nome, endereco || referencia || observacao || quando, total_centavos from public.pedidos where id = '" + id + "';"), "(conta excluída)||4700");
+  assert.strictEqual(run("select string_agg(observacao, '') from public.pedido_itens where pedido_id = '" + id + "';"), "");
+  assert.strictEqual(run("select count(*) from public.pedido_historico where pedido_id = '" + id + "';"), "1");
+  assert.strictEqual(run("select count(*) from public.tentativas where cliente_id = '" + LEAVING + "';"), "0");
+  assert.strictEqual(as(OWNER_TREVO, "select count(*) from public.pedidos where id = '" + id + "';"), "1");
 });

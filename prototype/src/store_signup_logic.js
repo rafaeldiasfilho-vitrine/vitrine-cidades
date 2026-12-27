@@ -66,6 +66,14 @@ function validateStoreSignupInput(signupInput, allowedCategorySlugs, listedBusin
   if (addressLine.length < 5) { return { code: "ERROR_SIGNUP_ADDRESS_MISSING" }; }
   var whatsappResult = storeSignupDeps.normalizeDemoWhatsappNumber(String(input.whatsappText || ""));
   if (whatsappResult.code !== "SUCCESS_NUMBER_NORMALIZED") { return { code: "ERROR_SIGNUP_WHATSAPP_INVALID" }; }
+  if (input.weeklyHours !== undefined) {
+    var checkWeek = typeof module !== "undefined" && module.exports ? require("./own_store_logic.js").validOwnWeek : validOwnWeek;
+    if (!input.weeklyHours || !checkWeek(input.weeklyHours)) { return {code:"ERROR_SIGNUP_HOURS_INVALID"}; }
+    var activeDays = STORE_SIGNUP_WEEKDAY_KEYS.filter(function (key) { return input.weeklyHours[key].length > 0; });
+    if (!activeDays.length) { return {code:"ERROR_SIGNUP_NO_OPEN_DAY"}; }
+    var first = input.weeklyHours[activeDays[0]][0];
+    input = Object.assign({},input,{openDays:activeDays,opensAt:first[0],closesAt:first[1]});
+  }
   var openDays = (Array.isArray(input.openDays) ? input.openDays : []).filter(function (dayKey) { return STORE_SIGNUP_WEEKDAY_KEYS.indexOf(dayKey) !== -1; });
   if (openDays.length === 0) { return { code: "ERROR_SIGNUP_NO_OPEN_DAY" }; }
   if (!isValidSignupClock(input.opensAt) || !isValidSignupClock(input.closesAt) || input.opensAt === input.closesAt) { return { code: "ERROR_SIGNUP_HOURS_INVALID" }; }
@@ -74,12 +82,14 @@ function validateStoreSignupInput(signupInput, allowedCategorySlugs, listedBusin
   if (ownerName.length < 3) { return { code: "ERROR_SIGNUP_OWNER_MISSING" }; }
   if (STORE_SIGNUP_ROLE_OPTIONS.indexOf(input.roleText) === -1) { return { code: "ERROR_SIGNUP_ROLE_MISSING" }; }
   if (input.acceptsTerms !== true) { return { code: "ERROR_SIGNUP_TERMS_NOT_ACCEPTED" }; }
-  return { code: "SUCCESS_SIGNUP_VALID", signup: {
+  var result = { code: "SUCCESS_SIGNUP_VALID", signup: {
     businessName: businessName, categorySlug: input.categorySlug, addressLine: addressLine, whatsappNumber: whatsappResult.whatsappNumber,
     openDays: STORE_SIGNUP_WEEKDAY_KEYS.filter(function (dayKey) { return openDays.indexOf(dayKey) !== -1; }),
     opensAt: input.opensAt, closesAt: input.closesAt, deliveryAvailable: Boolean(input.deliveryAvailable), pickupAvailable: Boolean(input.pickupAvailable),
     ownerName: ownerName, roleText: input.roleText
   } };
+  if (input.weeklyHours) { result.signup.weeklyHours = JSON.parse(JSON.stringify(input.weeklyHours)); }
+  return result;
 }
 
 /* The shop's address in the app: its name in plain letters, plus a number when the name is taken. */

@@ -98,7 +98,8 @@ function renderAppOrderTrackScreen(screenRootElement, orderCode) {
     '<div class="send-actions">' + (canReorder ? '<button type="button" class="primary-button" id="track-reorder-button">Pedir de novo</button>' : "") +
     '<a class="ghost-button" href="#/meus-pedidos">Todos os meus pedidos</a></div>' +
     (canReorder ? '<p class="send-hint">“Pedir de novo” põe os itens na sacola com o preço de hoje. Você confere e envia; nada sai sozinho.</p>' : "") +
-    '<div class="demo-footer-note">' + (isUsingServerOrders() ? "Teste com servidor: " : "Demonstração: ") + '<a href="#/dono/' + escapeHtmlText(appOrder.businessSlug) + '">veja como a loja recebe e marca os passos</a>' + (isUsingServerOrders() ? "." : ", neste mesmo aparelho.") + "</div>";
+    (typeof areDemoToolsAllowed === "function" && !areDemoToolsAllowed() ? '<div class="demo-footer-note">' + (isUsingServerOrders() ? "Teste com servidor: quem marca os passos é a loja." : "Demonstração: este pedido fica só neste aparelho.") + "</div>" :
+    '<div class="demo-footer-note">' + (isUsingServerOrders() ? "Teste com servidor: " : "Demonstração: ") + '<a href="#/dono/' + escapeHtmlText(appOrder.businessSlug) + '">veja como a loja recebe e marca os passos</a>' + (isUsingServerOrders() ? "." : ", neste mesmo aparelho.") + "</div>");
   var reorderButton = document.getElementById("track-reorder-button");
   if (reorderButton) { reorderButton.addEventListener("click", function () { handleReorderClick(appOrder); }); }
   watchAppOrdersFromOtherTabs(function () { if (document.body.contains(screenRootElement)) { renderAppOrderTrackScreen(screenRootElement, appOrder.orderCode); } });
@@ -108,9 +109,19 @@ function renderAppOrderTrackScreen(screenRootElement, orderCode) {
 function handleReorderClick(appOrder) {
   var reorderPlan = planReorderFromAppOrder(appOrder, findDemoBusinessBySlug(appOrder.businessSlug));
   if (reorderPlan.code !== "SUCCESS_REORDER_PLANNED") { showToastMessage("Os itens desse pedido não estão no cardápio hoje."); return; }
-  reorderPlan.reorderItems.forEach(function (reorderItem) {
-    addProductToCurrentCart(appOrder.businessSlug, reorderItem.product, reorderItem.quantity, reorderItem.selectedAddons, reorderItem.noteText);
-  });
+  var isNotSaved = false;
+  withCartLock(function () {
+    reorderPlan.reorderItems.forEach(function (reorderItem) {
+      var addResult = addProductToCurrentCart(appOrder.businessSlug, reorderItem.product, reorderItem.quantity, reorderItem.selectedAddons, reorderItem.noteText);
+      if (addResult && addResult.code === "ERROR_CART_NOT_SAVED") { isNotSaved = true; }
+    });
+  }).then(function () {
+    if (isNotSaved) { showToastMessage("Não deu para guardar todos os itens neste aparelho. Confira a sacola."); window.location.hash = "#/carrinho"; return; }
+    announceReorder(reorderPlan);
+  }, function () { /* a trava falhou e já avisou */ });
+}
+
+function announceReorder(reorderPlan) {
   var toastParts = ["Itens de volta na sacola" + (reorderPlan.priceChanged ? ", com o preço de hoje" : "") + ". Confira antes de enviar."];
   if (reorderPlan.skippedNames.length) { toastParts.push("Fora do cardápio hoje: " + reorderPlan.skippedNames.join(", ") + "."); }
   showToastMessage(toastParts.join(" "));

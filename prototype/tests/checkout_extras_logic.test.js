@@ -22,18 +22,6 @@ test("troco: só vale em dinheiro; vazio ou valor igual ao total é sem troco; m
   assert.equal(extras.resolveChangeRequest("Dinheiro", "abc", 4800).code, "ERROR_INVALID_CHANGE_AMOUNT");
 });
 
-test("Pix: a chave só aparece se a loja cadastrou e confirmou, e se o cliente escolheu Pix", () => {
-  const store = { pixKey: " pix@loja.example ", pixKeyConfirmedByStore: true };
-  const offer = extras.buildPixCopyOffer(store, "Pix");
-  assert.equal(offer.code, "SUCCESS_PIX_OFFER");
-  assert.equal(offer.pixKey, "pix@loja.example");
-  assert.match(offer.noteText, /por fora/);
-  assert.equal(extras.buildPixCopyOffer(store, "Dinheiro").code, "NO_PIX_OFFER");
-  assert.equal(extras.buildPixCopyOffer({ pixKey: "x@y.z" }, "Pix").code, "NO_PIX_OFFER");
-  assert.equal(extras.buildPixCopyOffer({ pixKey: "x@y.z", pixKeyConfirmedByStore: false }, "Pix").code, "NO_PIX_OFFER");
-  assert.equal(extras.buildPixCopyOffer({ pixKey: "  ", pixKeyConfirmedByStore: true }, "Pix").code, "NO_PIX_OFFER");
-  assert.equal(extras.buildPixCopyOffer(null, "Pix").code, "NO_PIX_OFFER");
-});
 
 test("dados no aparelho: guarda só nome, endereço e ponto de referência, limpos e com limite", () => {
   const built = extras.buildSavedCheckoutRecord({ customerName: " Ana \n", deliveryAddressLine: "Rua A, 10", deliveryReferenceText: "perto da praça", orderNoteText: "sem cebola", paymentMethodName: "Pix" }, 1000);

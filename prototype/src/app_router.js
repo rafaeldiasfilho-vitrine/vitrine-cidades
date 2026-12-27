@@ -34,7 +34,13 @@ function getBusinessOpenStatusNow(business) {
   if (Array.isArray(business.pharmacyProducts)) {
     openStatus = applyDutyToOpenStatus(openStatus, business.businessSlug, getActiveDutyRoster(), referenceDate);
   }
-  openStatus.operating = resolveOperatingState(business, openStatus, readOperatingConfirmation(business.businessSlug), referenceDate);
+  if (business.serverOperation) { openStatus.isOpenNow = business.serverOperation.aberta; } /* vale o relógio do banco */
+  openStatus.operating = resolveOperatingState(business, openStatus, business.serverOperation ? null : readOperatingConfirmation(business.businessSlug), referenceDate);
+  if (business.operationUnchecked || (business.serverOperation && business.serverOperation.vale && !business.serverOperation.vale())) {
+    openStatus.isOpenNow = false;
+    openStatus.isUnchecked = true;
+    openStatus.operating = { stateKind: "unavailable", chipText: "não conferi se está aberta", noticeText: "Não deu para conferir com a loja. Confirme pelo telefone." };
+  }
   return openStatus;
 }
 
@@ -297,6 +303,7 @@ function renderCurrentRoute(routeChangeEvent) {
     markActiveNavigationTab("");
   }
 
+  hideBlockedLinks(document);
   if (typeof applyPageMetaForRoute === "function") { applyPageMetaForRoute(routeName, routeParam); }
   scrollAppToTop();
   placeCheckoutFooterAboveNavigation();
@@ -305,7 +312,11 @@ function renderCurrentRoute(routeChangeEvent) {
 }
 
 function renderRouteScreen(screenRootElement, routeName, routeParam, routeExtra) {
-  if (routeName === "") { renderHomeScreen(screenRootElement); markActiveNavigationTab("home"); }
+  var access = resolveRouteAccess(readAppProfile(), routeName);
+  if (access === "unavailable") { renderUnavailableScreen(screenRootElement); markActiveNavigationTab(""); }
+  else if (access === "table") { renderTableNoticeScreen(screenRootElement, routeName, routeParam); markActiveNavigationTab(""); }
+  else if (access === "server-inbox") { renderServerStoreInboxScreen(screenRootElement, routeParam); markActiveNavigationTab(""); }
+  else if (routeName === "") { renderHomeScreen(screenRootElement); markActiveNavigationTab("home"); }
   else if (routeName === "categoria") { renderCategoryScreen(screenRootElement, routeParam); markActiveNavigationTab("home"); }
   else if (routeName === "loja") { renderBusinessScreen(screenRootElement, routeParam, routeExtra); markActiveNavigationTab("home"); }
   else if (routeName === "buscar") { renderSearchScreen(screenRootElement, routeParam); markActiveNavigationTab("search"); }
@@ -358,9 +369,26 @@ document.addEventListener("click", function (clickEvent) {
 window.addEventListener("DOMContentLoaded", function () {
   if (window.vitrineLoadFailed) { return; }
   document.documentElement.classList.toggle("plans-archived", arePlanScreensArchived());
-  loadCartStateFromStorage();
   wireDesktopTopBar();
-  renderCurrentRoute();
+  var isStarted = false;
+  var start = function () {
+    if (isStarted) { return; }
+    isStarted = true;
+    if (typeof resumeConfirmedSends === "function") { resumeConfirmedSends(); } /* baixa que uma queda interrompeu */
+    if (typeof startStoreOperation === "function") { startStoreOperation(); }
+    renderCurrentRoute();
+  };
+  /* A tela espera a sacola ser lida; um banco que não responde não pode deixar o app em branco. */
+  if (usesCartDatabase()) {
+    var waiting = window.setTimeout(start, 3000);
+    openStoredCart().then(function () {
+      window.clearTimeout(waiting);
+      if (isStarted) { renderCurrentRoute(); } else { start(); }
+    });
+  } else {
+    openStoredCart();
+    start();
+  }
 });
 /* Offline copy (sw.js) only on the published https site; a local file:// copy never registers it. */
 window.addEventListener("load", function () {

@@ -206,16 +206,13 @@ test("axis ticks are round and cover the maximum; compact money for tight places
   assert.equal(dashboard.formatCompactBRL(200000), "R$ 2 mil");
 });
 
-test("visit funnel never grows from one step to the next", () => {
+test("opening and order counts are the period's own numbers, none limiting another", () => {
   const history = dashboard.generateDemoSalesHistory(buildStore(), FRIDAY_EVENING, 40);
   for (const dayCount of [1, 7, 30]) {
-    const steps = dashboard.buildVisitFunnel(dashboard.summarizeHistoryPeriod(history, dayCount, dayCount === 1 ? 0 : 1));
-    assert.equal(steps.length, 3);
-    assert.ok(steps[0].stepCount >= steps[1].stepCount && steps[1].stepCount >= steps[2].stepCount, "day count " + dayCount);
-    assert.equal(steps[0].keptFromPreviousPercent, null);
+    const summary = dashboard.summarizeHistoryPeriod(history, dayCount, dayCount === 1 ? 0 : 1);
+    assert.deepEqual(dashboard.buildVisitFunnel(summary).map((step) => step.stepCount),
+      [summary.storeVisits, summary.productClicks, summary.orderCount], "day count " + dayCount);
   }
-  const emptySteps = dashboard.buildVisitFunnel({ storeVisits: 0, productViewers: 0, orderCount: 0 });
-  assert.deepEqual(emptySteps.map((step) => step.shareOfFirstPercent), [0, 0, 0]);
 });
 
 test("payment and delivery shares add up to 100 and count every order", () => {

@@ -36,10 +36,18 @@ function buildWhatsappShareLinkWithoutNumber(messageText) {
 }
 
 /* Text the merchant (or a customer) sends to share one store; the link opens straight on its page. */
-function buildStoreShareMessage(businessName, storeLinkUrl) {
+/* Cada ramo oferece uma coisa: farmácia e serviço não têm cardápio nem pedido. */
+function describeStoreShareOffer(business) {
+  if (business && business.categorySlug === "farmacias") { return "horário, telefone e plantão"; }
+  if (business && Array.isArray(business.serviceSections)) { return "serviços e contato"; }
+  if (business && Array.isArray(business.catalogSections)) { return "produtos e contato"; }
+  return "cardápio e pedido";
+}
+
+function buildStoreShareMessage(businessName, storeLinkUrl, business) {
   if (typeof businessName !== "string" || businessName.trim() === "") { return ""; }
   if (typeof storeLinkUrl !== "string" || !/^https:\/\//.test(storeLinkUrl)) { return ""; }
-  return businessName.trim() + ": cardápio e pedido pelo WhatsApp\n" + storeLinkUrl;
+  return businessName.trim() + ": " + describeStoreShareOffer(business) + "\n" + storeLinkUrl;
 }
 
 /* One product: no price in the text, because a price shared today may be old tomorrow; the link opens the product. */
@@ -74,6 +82,7 @@ if (typeof module !== "undefined" && module.exports) {
     maskDemoWhatsappNumber: maskDemoWhatsappNumber,
     buildDutyShareMessage: buildDutyShareMessage,
     buildWhatsappShareLinkWithoutNumber: buildWhatsappShareLinkWithoutNumber,
+    describeStoreShareOffer: describeStoreShareOffer,
     buildStoreShareMessage: buildStoreShareMessage,
     buildProductShareMessage: buildProductShareMessage,
     buildCategoryShareMessage: buildCategoryShareMessage

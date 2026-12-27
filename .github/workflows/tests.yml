@@ -44,3 +44,6 @@ jobs:
       - name: Rodar a regressão do turno noturno com recarga
         working-directory: prototype
         run: node tools/overnight_reload_flow.js
+      - name: Ensaiar o site gerado para publicar (mesmos endereços, troca e volta)
+        working-directory: prototype
+        run: node tools/served_artifact_flow.js

@@ -10,14 +10,17 @@ var COMMUNITY_ERROR_MESSAGES = {
 };
 
 function buildReportErrorButtonHtml(business) {
+  if (typeof areDemoToolsAllowed === "function" && !areDemoToolsAllowed()) { return ""; }
   return '<div class="report-error-line"><button type="button" class="report-error-button" data-report-error-slug="' + escapeHtmlText(business.businessSlug) + '">Algo errado aqui? Informar erro</button></div>';
 }
 
 function buildSuggestStoreLinkHtml(introText) {
+  if (typeof areDemoToolsAllowed === "function" && !areDemoToolsAllowed()) { return ""; }
   return '<a class="suggest-store-link" href="#/sugerir"><span aria-hidden="true">➕</span> ' + escapeHtmlText(introText) + "</a>";
 }
 
 function buildInterestButtonHtml(business, menuProduct) {
+  if (typeof areDemoToolsAllowed === "function" && !areDemoToolsAllowed()) { return ""; }
   var alreadyCounted = readHasInterestToday(business.businessSlug, menuProduct.productSlug);
   return '<div class="interest-line"><button type="button" class="interest-button" data-interest-product="' + escapeHtmlText(menuProduct.productSlug) + '" aria-label="Tenho interesse em ' + escapeHtmlText(menuProduct.productName) + '"' +
     (alreadyCounted ? ' disabled aria-disabled="true">Interesse anotado ✓' : ">Tenho interesse") + "</button></div>";

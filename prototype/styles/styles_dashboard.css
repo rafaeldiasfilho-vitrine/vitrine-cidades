@@ -64,7 +64,7 @@
 .owner-tiles-note { margin: calc(var(--space-2) * -1) var(--space-4) 0; font-size: 13px; color: var(--ink-soft); }
 .owner-period { display: inline-flex; padding: 3px; border-radius: var(--radius-pill); background: var(--card); border: 1px solid var(--line); }
 .owner-period-option {
-  min-height: 38px; min-width: 44px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill);
+  min-height: 44px; min-width: 44px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill);
   background: transparent; color: var(--ink-soft); font-size: var(--text-small); font-weight: 600;
 }
 .owner-period-option[aria-checked="true"] { background: var(--awning); color: var(--on-awning); }
@@ -147,7 +147,7 @@
 .history-search { margin: var(--space-2) 0 0; }
 .history-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 var(--space-1); }
 .history-chip {
-  min-height: 36px; padding: 0 var(--space-3); border-radius: var(--radius-pill); border: 1px solid var(--field-line);
+  min-height: 44px; padding: 0 var(--space-3); border-radius: var(--radius-pill); border: 1px solid var(--field-line);
   background: var(--card); color: var(--ink); font-size: var(--text-small); font-weight: 600;
 }
 .history-chip[aria-pressed="true"] { background: var(--awning); border-color: var(--awning); color: var(--on-awning); }
@@ -162,10 +162,10 @@
 }
 .history-row::-webkit-details-marker { display: none; }
 .history-row:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
-.history-when { font-size: 13px; color: var(--ink-soft); }
+.history-when { font-size: var(--text-small); color: var(--ink-soft); }
 .history-main { display: flex; flex-direction: column; min-width: 0; }
 .history-items { font-weight: 600; }
-.history-meta { font-size: 13px; color: var(--ink-soft); }
+.history-meta { font-size: var(--text-small); color: var(--ink-soft); }
 .history-total { font-weight: 700; }
 .history-total::after { content: "▾"; display: inline-block; margin-left: 6px; color: var(--ink-soft); font-size: 12px; transition: transform 0.15s; }
 .history-details[open] .history-total::after { transform: rotate(180deg); }
@@ -208,15 +208,8 @@
 .tip-icon { font-size: 18px; }
 
 /* ---- funnel: one green, lighter as people drop off ---- */
-.funnel-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.funnel-step { display: flex; flex-direction: column; gap: 3px; }
-.funnel-kept { font-size: 12px; color: var(--ink-soft); padding-left: var(--space-2); border-left: 2px solid var(--line); }
-.funnel-label { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
-.funnel-track { display: block; height: 14px; border-radius: 4px; background: color-mix(in srgb, var(--line) 55%, var(--card)); overflow: hidden; }
-.funnel-bar { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--accent-text); }
-.funnel-step-1 .funnel-bar { background: color-mix(in srgb, var(--accent-text) 75%, var(--card)); }
-.funnel-step-2 .funnel-bar { background: color-mix(in srgb, var(--accent-text) 55%, var(--card)); }
-.funnel-summary { margin: var(--space-3) 0 0; }
+.count-list { list-style: none; margin: 0 0 var(--space-3); padding: 0; }
+.count-row { display: flex; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
 
 /* ---- how people pay ---- */
 .mix-heading { font-family: var(--font-body); font-size: var(--text-small); font-weight: 600; color: var(--ink-soft); margin: var(--space-2) 0 var(--space-1); }

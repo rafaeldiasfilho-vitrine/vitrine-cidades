@@ -32,10 +32,13 @@ function buildDutyCardContent(dutyRoster, pharmacy, referenceDate, options) {
   if (!pharmacy || pharmacy.businessSlug !== dutyResult.pharmacySlug) {
     return { code: "ERROR_DUTY_PHARMACY_NOT_FOUND", message: "Não encontramos a farmácia escalada." };
   }
+  var periodLabel = dutyCardRosterApi.formatDutyPeriodLabel(dutyResult.periodStartDate, dutyResult.periodEndDate);
+  var startYear = dutyResult.periodStartDate.getFullYear();
+  if (startYear !== dutyResult.periodEndDate.getFullYear()) { periodLabel = periodLabel.replace(" a ", " de " + startYear + " a "); }
   var cardLines = {
     kickerText: "Farmácia de plantão",
     pharmacyName: pharmacy.businessName,
-    validityText: "Semana de " + dutyCardRosterApi.formatDutyPeriodLabel(dutyResult.periodStartDate, dutyResult.periodEndDate),
+    validityText: "Semana de " + periodLabel + " de " + dutyResult.periodEndDate.getFullYear(),
     addressLine: pharmacy.addressLine || "",
     phoneLine: pharmacy.phoneLine || "",
     sourceText: dutyCardRosterApi.describeDutyRosterSource(dutyRoster),

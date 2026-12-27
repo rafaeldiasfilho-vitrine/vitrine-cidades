@@ -5,6 +5,7 @@
    Reprova: tela antiga, tela em branco ou "Algo deu errado". HTTPS local, dados fictícios, nada é
    clicado; o Chromium só resolve 127.0.0.1 (vale para o worker).
    Uso: node tools/cache_upgrade_flow.js [--base <ref da main>] [--nova <pasta prototype>] [--etapas]   (precisa de git, tar e openssl) */
+const { launchOffline } = require("./offline_browser.js");
 const https = require("node:https"), fs = require("node:fs"), os = require("node:os"), path = require("node:path"), { execFileSync } = require("node:child_process");
 const { chromium } = require("playwright");
 const argValue = (name, fallback) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback);
@@ -56,8 +57,9 @@ async function main() {
   copyApp(newDir, path.join(nextDir, "prototype")); copyApp(newDir, path.join(laterDir, "prototype"));
   const stageDir = path.join(tmp, "etapa1");
   copyApp(path.join(oldDir, "prototype"), path.join(stageDir, "prototype")); fs.copyFileSync(path.join(newDir, "sw.js"), path.join(stageDir, "prototype", "sw.js"));
-  const laterIndex = path.join(laterDir, "prototype", "index.html");
-  fs.writeFileSync(laterIndex, fs.readFileSync(laterIndex, "utf8").replace(/\?v=[0-9a-f]+/g, "?v=deployseguinte"));
+  /* Um segundo deploy fica com bytes diferentes e SRI/carimbo correspondentes, não só query inventada. */
+  fs.appendFileSync(path.join(laterDir, "prototype", "src", "screen_cart_checkout.js"), "\n/* outro deploy para teste */\n");
+  execFileSync(process.execPath, [path.join(laterDir, "prototype", "tools", "asset_version_stamp.js")]);
   execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", path.join(tmp, "k.pem"), "-out", path.join(tmp, "c.pem"), "-days", "1", "-subj", "/CN=127.0.0.1"], { stdio: "ignore" });
   const state = { root: oldDir, files: [], fault: "corta", down: false };
   const server = https.createServer({ key: fs.readFileSync(path.join(tmp, "k.pem")), cert: fs.readFileSync(path.join(tmp, "c.pem")) }, (req, res) => {
@@ -72,7 +74,7 @@ async function main() {
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = "https://127.0.0.1:" + server.address().port + "/prototype/";
-  const browser = await chromium.launch({ args: ["--ignore-certificate-errors", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
+  const browser = await launchOffline(chromium, { args: ["--ignore-certificate-errors", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] }, { routes: false }); /* sem context.route, que desliga o cache HTTP do Playwright; o coletor local, o DNS fechado e no_network.sh continuam barrando a saída */
   const problems = [], lines = [];
   const show = (s) => s.kind;
   const judge = (tag, label, s, allowed) => {

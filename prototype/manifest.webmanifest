@@ -1,7 +1,7 @@
 {
   "name": "Vitrine Ibirá",
   "short_name": "Vitrine Ibirá",
-  "description": "Cardápio, horário e pedido pelo WhatsApp dos comércios da cidade. Demonstração: lojas inventadas, salvo a RD Engenharia (real).",
+  "description": "Cardápios, horários, serviços e plantão de farmácia dos comércios da cidade. Demonstração: lojas inventadas, salvo a RD Engenharia (real).",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",
@@ -9,7 +9,7 @@
   "background_color": "#FFF6EF",
   "theme_color": "#2340A0",
   "icons": [
-    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+    { "src": "assets/icon.svg?v=13f155ae3e", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "assets/apple-touch-icon.png?v=13f155ae3e", "sizes": "180x180", "type": "image/png" }
   ]
 }

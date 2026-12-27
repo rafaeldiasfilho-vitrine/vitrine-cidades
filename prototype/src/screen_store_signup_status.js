@@ -4,10 +4,13 @@
 function buildSignupSummaryHtml(signup) {
   var category = findDemoCategoryBySlug(signup.categorySlug);
   var dayText = signup.openDays.map(function (dayKey) { return STORE_SIGNUP_DAY_LABELS[dayKey]; }).join(", ");
+  var hoursText = signup.weeklyHours ? signup.openDays.map(function (key) {
+    return STORE_SIGNUP_DAY_LABELS[key] + " " + signup.weeklyHours[key].map(function (pair) { return pair.join(" às "); }).join(" e ");
+  }).join(", ") : dayText + ", " + signup.opensAt + " às " + signup.closesAt;
   var handoffText = [signup.deliveryAvailable ? "entrega" : "", signup.pickupAvailable ? "retirada" : ""].filter(Boolean).join(" e ");
   return '<div class="owner-card signup-summary"><h2 class="owner-card-title">' + escapeHtmlText(signup.businessName) + "</h2>" +
     '<p class="manager-meta">' + escapeHtmlText((category ? category.categoryName : "") + " · " + signup.addressLine) + "</p>" +
-    '<p class="manager-meta">' + escapeHtmlText(dayText + ", " + signup.opensAt + " às " + signup.closesAt + " · " + handoffText) + "</p>" +
+    '<p class="manager-meta">' + escapeHtmlText(hoursText + " · " + handoffText) + "</p>" +
     '<p class="manager-meta">Enviado por ' + escapeHtmlText(signup.ownerName + " · " + signup.roleText) + " em " + formatManagerDateTime(signup.atMs) + "</p></div>";
 }
 

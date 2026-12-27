@@ -88,7 +88,7 @@ function buildPeriodTilesHtml(history, access) {
       trend: dailySeries.map(function (dayPoint) { return dayPoint.orderCount ? dayPoint.revenueCents / dayPoint.orderCount : null; }) }
   ];
   if (access.canSeeTrends) {
-    tiles.push({ label: "Visitas na loja", value: current.storeVisits.toLocaleString("pt-BR"), now: current.storeVisits, before: previous.storeVisits,
+    tiles.push({ label: "Visitas estimadas", value: current.storeVisits.toLocaleString("pt-BR"), now: current.storeVisits, before: previous.storeVisits,
       trend: dailySeries.map(function (dayPoint) { return dayPoint.storeVisits; }) });
   }
   return '<div class="owner-tiles">' + tiles.map(function (tile) {
@@ -246,7 +246,7 @@ function buildWeekColumnsHtml(history) {
   }).join("");
   var summaryText = bestDay && bestDay.orderCount > 0 ? "Dia mais forte: " + bestDay.weekdayLabel.toLowerCase() + ", " + bestDay.dateLabel + ", com " + pluralOrders(bestDay.orderCount) + "."
     : "Nenhum pedido entregue nestes 7 dias.";
-  return '<section class="owner-card owner-week-chart" aria-labelledby="owner-week-chart-title"><h2 class="owner-card-title" id="owner-week-chart-title">Pedidos entregues nos últimos 7 dias</h2>' +
+  return '<section class="owner-card owner-week-chart" aria-labelledby="owner-week-chart-title"><h2 class="owner-card-title" id="owner-week-chart-title">Pedidos entregues nos últimos 7 dias</h2>' + buildDemoNoteHtml() +
     '<ol class="week-columns">' + columnsHtml + "</ol>" + '<p class="owner-lead week-columns-summary">' + escapeHtmlText(summaryText) + "</p></section>";
 }
 
@@ -284,12 +284,12 @@ function buildMonthlyHistoryHtml(history, referenceDate, monthCount) {
       return "<tr><td>" + month.monthLabel + "/" + String(month.year).slice(2) + (month.isPartial ? " (até hoje)" : "") + "</td><td>" + month.orderCount + "</td><td>" +
         formatPriceCentsAsBRL(month.revenueCents) + "</td><td>" + (month.changePercent === null ? "–" : (month.changePercent > 0 ? "+" : "") + month.changePercent + "%") + "</td></tr>";
     }).join("") + "</tbody></table></details>";
-  return '<section class="owner-card owner-months" aria-labelledby="owner-months-title"><h2 class="owner-card-title" id="owner-months-title">Últimos 12 meses</h2>' +
+  return '<section class="owner-card owner-months" aria-labelledby="owner-months-title"><h2 class="owner-card-title" id="owner-months-title">Últimos 12 meses</h2>' + buildDemoNoteHtml() +
     '<p class="owner-lead">Valor dos pedidos entregues em cada mês. O mês de agora, listrado, ainda não fechou.</p>' +
     '<ol class="month-columns">' + columnsHtml + "</ol>" + '<p class="owner-lead month-columns-summary">' + escapeHtmlText(summaryParts.join(" ")) + "</p>" + tableHtml + "</section>";
 }
 
-/* ---------- tips, funnel, how people pay ---------- */
+/* ---------- tips, openings and orders, how people pay ---------- */
 
 function buildOwnerTipsHtml(history) {
   var tips = buildOwnerTips(history, OWNER_DASHBOARD_PERIOD_DAYS, OWNER_PERIOD_OFFSET_DAYS);
@@ -300,17 +300,18 @@ function buildOwnerTipsHtml(history) {
     "</ul></section>";
 }
 
+/* Said next to the numbers, not only in the footer. */
+function buildDemoNoteHtml() {
+  return '<p class="owner-lead owner-demo-note">Demonstração: números inventados, somados aos seus testes neste aparelho.</p>';
+}
+
 function buildVisitFunnelHtml(history) {
-  var funnelSteps = buildVisitFunnel(summarizeHistoryPeriod(history, OWNER_DASHBOARD_PERIOD_DAYS, OWNER_PERIOD_OFFSET_DAYS));
-  var lastStep = funnelSteps[funnelSteps.length - 1];
-  return '<section class="owner-card" aria-labelledby="owner-funnel-title"><h2 class="owner-card-title" id="owner-funnel-title">Da visita ao pedido</h2>' +
-    '<ol class="funnel-list">' + funnelSteps.map(function (step, stepIndex) {
-      return '<li class="funnel-step funnel-step-' + stepIndex + '">' +
-        (step.keptFromPreviousPercent === null ? "" : '<span class="funnel-kept">' + step.keptFromPreviousPercent + "% seguiram</span>") +
-        '<span class="funnel-label"><span>' + step.stepLabel + '</span><strong>' + step.stepCount.toLocaleString("pt-BR") + "</strong></span>" +
-        '<span class="funnel-track"><span class="funnel-bar" style="width:' + Math.max(2, step.shareOfFirstPercent) + '%"></span></span></li>';
-    }).join("") + "</ol>" +
-    '<p class="owner-lead funnel-summary">' + lastStep.shareOfFirstPercent + "% de quem visitou a loja fez pedido.</p></section>";
+  var openingCounts = buildVisitFunnel(summarizeHistoryPeriod(history, OWNER_DASHBOARD_PERIOD_DAYS, OWNER_PERIOD_OFFSET_DAYS));
+  return '<section class="owner-card" aria-labelledby="owner-funnel-title"><h2 class="owner-card-title" id="owner-funnel-title">Aberturas e pedidos</h2>' +
+    buildDemoNoteHtml() + '<ul class="count-list">' + openingCounts.map(function (row) {
+      return '<li class="count-row"><span>' + row.stepLabel + '</span><strong>' + row.stepCount.toLocaleString("pt-BR") + "</strong></li>";
+    }).join("") + "</ul>" +
+    '<p class="owner-lead">Visitas estimadas contam cliques em produtos, não visitas reais. O app não sabe qual abertura virou um pedido.</p></section>';
 }
 
 function buildOrderMixHtml(history) {
@@ -489,8 +490,7 @@ function buildProductRankingHtml(history, access) {
   var maxClicks = Math.max.apply(null, productRows.map(function (productRow) { return productRow.clickCount; }).concat([1]));
   return '<ol class="product-rank">' + productRows.map(function (productRow) {
     var barShare = Math.round((productRow.clickCount / maxClicks) * 100);
-    var detailParts = [productRow.unitsSold + (productRow.unitsSold === 1 ? " vendido" : " vendidos"), formatPriceCentsAsBRL(productRow.revenueCents)];
-    if (access.canSeeReports && productRow.conversionPercent !== null) { detailParts.push(productRow.conversionPercent + "% das olhadas viraram pedido"); }
+    var detailParts = [productRow.unitsSold + (productRow.unitsSold === 1 ? " unidade entregue" : " unidades entregues"), formatPriceCentsAsBRL(productRow.revenueCents)];
     return '<li class="product-rank-row"><span class="product-rank-emoji" aria-hidden="true">' + escapeHtmlText(productRow.productEmoji) + "</span>" +
       '<span class="product-rank-body"><span class="product-rank-name">' + escapeHtmlText(productRow.productName) + "</span>" +
       '<span class="product-rank-track"><span class="product-rank-bar" style="width:' + barShare + '%"></span>' +
@@ -652,7 +652,7 @@ function renderOwnerDashboardScreen(screenRootElement, routeParam, isRerender) {
   var weekColumnsHtml = access.historyChart === "week_columns" ? buildWeekColumnsHtml(history) : "";
   var trendsHtml = access.canSeeTrends
     ? '<section class="owner-card owner-chart-card" aria-labelledby="owner-chart-title"><h2 class="owner-card-title" id="owner-chart-title">Pedidos entregues por ' +
-      (OWNER_DASHBOARD_PERIOD_DAYS > 31 ? "semana" : "dia") + '</h2><div class="owner-chart" id="owner-sales-chart"></div>' + buildChartLegendHtml(chartSeries) + buildSalesChartTableHtml(chartSeries) + "</section>" +
+      (OWNER_DASHBOARD_PERIOD_DAYS > 31 ? "semana" : "dia") + '</h2>' + buildDemoNoteHtml() + '<div class="owner-chart" id="owner-sales-chart"></div>' + buildChartLegendHtml(chartSeries) + buildSalesChartTableHtml(chartSeries) + "</section>" +
       '<section class="owner-card" aria-labelledby="owner-products-title"><h2 class="owner-card-title" id="owner-products-title">Produtos mais vistos</h2>' +
       '<p class="owner-lead">Cada clique é alguém que abriu o produto no cardápio.</p>' + buildProductRankingHtml(history, access) + "</section>" +
       '<div class="owner-pair">' + buildVisitFunnelHtml(history) + buildOrderMixHtml(history) + "</div>"

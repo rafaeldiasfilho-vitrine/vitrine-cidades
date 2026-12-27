@@ -123,6 +123,27 @@ function removeBusinessFromCartState(cartState, businessSlug) {
   return { code: "SUCCESS_BUSINESS_REMOVED", cartState: { items: keptItems } };
 }
 
+/* Linhas que foram num envio: identidade de cada uma na sacola e quantas unidades. */
+function listSentLines(items) { return (items || []).map(function (cartItem) { return { lineId: cartItem.lineId, quantity: cartItem.quantity }; }); }
+
+/* Baixa de um envio aceito. Só mexe nas linhas que foram nele (um item novo igual tem outra identidade) e cada linha
+   anota o envio que já a consumiu, então repetir, fora de ordem ou depois de uma queda, não tira duas vezes. */
+function consumeSentLines(cartState, businessSlug, sentLines, sendKey) {
+  if (!cartState || !Array.isArray(cartState.items)) { return { code: "ERROR_INVALID_CART", cartState: createEmptyCartState() }; }
+  var sentById = {};
+  (sentLines || []).forEach(function (line) { if (line && line.lineId) { sentById[line.lineId] = line.quantity; } });
+  var changed = false;
+  var keptItems = [];
+  cartState.items.forEach(function (cartItem) {
+    var done = cartItem.consumedBy || [];
+    if (cartItem.businessSlug !== businessSlug || !sentById[cartItem.lineId] || done.indexOf(sendKey) !== -1) { keptItems.push(cartItem); return; }
+    changed = true;
+    var left = cartItem.quantity - sentById[cartItem.lineId];
+    if (left > 0) { keptItems.push(Object.assign({}, cartItem, { quantity: left, consumedBy: done.concat([sendKey]) })); }
+  });
+  return { code: changed ? "SUCCESS_LINES_CONSUMED" : "SUCCESS_NOTHING_TO_CONSUME", cartState: { items: keptItems } };
+}
+
 function isValidStoredCartItem(cartItem) {
   if (!cartItem || typeof cartItem !== "object") { return false; }
   if (typeof cartItem.productSlug !== "string" || typeof cartItem.productName !== "string") { return false; }
@@ -168,6 +189,8 @@ if (typeof module !== "undefined" && module.exports) {
     validateStoredCartState: validateStoredCartState,
     groupCartItemsByBusiness: groupCartItemsByBusiness,
     pickBusinessCartState: pickBusinessCartState,
-    removeBusinessFromCartState: removeBusinessFromCartState
+    removeBusinessFromCartState: removeBusinessFromCartState,
+    listSentLines: listSentLines,
+    consumeSentLines: consumeSentLines
   };
 }

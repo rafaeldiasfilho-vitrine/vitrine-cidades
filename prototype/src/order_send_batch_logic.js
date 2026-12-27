@@ -8,11 +8,12 @@ var sendBatchApi = (typeof module !== "undefined" && module.exports)
   ? Object.assign({}, require("./cart_logic.js"), require("./order_whatsapp_message_logic.js"), require("./checkout_form_logic.js"), require("./checkout_extras_logic.js"))
   : {
     groupCartItemsByBusiness: groupCartItemsByBusiness, buildOrderWhatsappMessage: buildOrderWhatsappMessage,
-    resolveDeliveryModeForBusiness: resolveDeliveryModeForBusiness, resolveChangeRequest: resolveChangeRequest
+    resolveDeliveryModeForBusiness: resolveDeliveryModeForBusiness, resolveChangeRequest: resolveChangeRequest,
+    isPaymentAllowedForMode: isPaymentAllowedForMode
   };
 
-/* Pharmacies keep WhatsApp only: an order of medicines kept in an app inbox is health data (LGPD), and pharmacies
-   stay a showcase until there is a legal opinion. Every other store can take orders by the app. */
+/* Pharmacies are a directory only: no order by the app nor by a prepared message (an order of medicines is health
+   data, LGPD). Every other store can take orders. */
 function canBusinessReceiveAppOrders(business) {
   return Boolean(business) && !Array.isArray(business.pharmacyProducts);
 }
@@ -42,12 +43,16 @@ function buildOrderSendBatch(batchInput) {
       heldStores.push(held);
       continue;
     }
+    if (!canBusinessReceiveAppOrders(business)) {
+      heldStores.push({ businessSlug: business.businessSlug, businessName: business.businessName, nextOpeningLabel: "", reason: "farmácia aparece só como diretório: fale direto com ela" });
+      continue;
+    }
     var storeChoice = storeChoices[business.businessSlug] || {};
     var deliveryMode = sendBatchApi.resolveDeliveryModeForBusiness(storeChoice.deliveryMode, business).deliveryMode || "pickup";
     var messageDetails = {
       cityName: safeInput.cityName, businessName: business.businessName, deliveryMode: deliveryMode,
       deliveryAddressLine: customer.deliveryAddressLine, deliveryReferenceText: customer.deliveryReferenceText,
-      paymentMethodName: storeChoice.paymentMethodName || "",
+      paymentMethodName: sendBatchApi.isPaymentAllowedForMode(storeChoice.paymentMethodName, deliveryMode) ? storeChoice.paymentMethodName || "" : "",
       customerName: customer.customerName, deliveryFeeCents: business.deliveryFeeCents,
       orderWhenText: storeChoice.orderWhenText || "", orderNoteText: storeChoice.orderNoteText || "", items: cartGroup.items
     };
@@ -109,7 +114,9 @@ function markBatchStepSent(batch, businessSlug, channel, nowMs, appOrderId) {
   if (currentStep.sentChannel === "app") { return { code: "ERROR_ALREADY_SENT_BY_APP", batch: batch }; }
   if (channel === "app" && !currentStep.canUseApp) { return { code: "ERROR_APP_NOT_AVAILABLE", batch: batch }; }
   var wasSent = currentStep.status === "sent" || currentStep.statusBeforeSending === "sent";
-  var updatedStep = Object.assign({}, currentStep, { status: "sent", statusBeforeSending: null, sentChannel: channel, sentAtMs: nowMs, appOrderId: channel === "app" ? appOrderId || null : null });
+  var updatedStep = Object.assign({}, currentStep, { status: "sent", statusBeforeSending: null, sentChannel: channel, sentAtMs: nowMs, appOrderId: channel === "app" ? appOrderId || null : null,
+    /* A WhatsApp step is marked by the customer ("Já enviei"): the app cannot see WhatsApp, so it is never "received by the store". */
+    confirmedBy: channel === "whatsapp" ? "customer" : "app" });
   var updatedSteps = batch.steps.slice();
   updatedSteps[stepIndex] = updatedStep;
   return { code: wasSent ? "SUCCESS_STEP_RESENT" : "SUCCESS_STEP_SENT", batch: Object.assign({}, batch, { steps: updatedSteps }) };

@@ -64,13 +64,12 @@ test("nenhuma fonte ou folha de estilo vem de outro servidor, e as fontes locais
     .forEach((family) => assert.ok(css.includes('font-family: "' + family + '"'), family));
 });
 
-test("texto de privacidade: sem 'nada sai do aparelho', com o que sai e com o contato pendente declarado", () => {
+test("texto de privacidade: sem 'nada sai do aparelho', com o que sai e com o responsável", () => {
   const screen = read("src/screen_privacy.js");
   assert.doesNotMatch(screen, /nada sai do seu aparelho/);
   assert.match(screen, /endereço de internet \(IP\)/);
   assert.match(screen, /RD Engenharia/);
-  assert.match(screen, /ainda a definir/);
-  assert.match(screen, /Responsável pelos dados: Rafael\./);
+  assert.match(screen, /pelos dados: Rafael\./);
 });
 
 test("RD: nenhum nome ou texto de avaliador do Google no app; nota e link continuam", () => {

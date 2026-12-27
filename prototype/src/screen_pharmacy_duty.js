@@ -22,7 +22,7 @@ function buildGoogleMapsSearchLink(addressLine) {
 }
 
 /* Shares today's duty pharmacy; the app link is added only when served over http(s), never a local file path. */
-function buildDutyShareButtonHtml(dutyPharmacy, periodEndDate) {
+function buildDutyShareUrl(dutyPharmacy, periodEndDate) {
   var isWebPage = /^https?:$/.test(window.location.protocol);
   var shareText = buildDutyShareMessage({
     pharmacyName: dutyPharmacy.businessName, addressLine: dutyPharmacy.addressLine,
@@ -31,8 +31,13 @@ function buildDutyShareButtonHtml(dutyPharmacy, periodEndDate) {
     appUrl: isWebPage ? window.location.origin + window.location.pathname + "#/farmacias" : ""
   });
   var shareLink = buildWhatsappShareLinkWithoutNumber(shareText);
-  if (shareLink.code !== "SUCCESS_LINK_BUILT") { return ""; }
-  return '<a class="ghost-button share-button" href="' + escapeHtmlText(shareLink.linkUrl) + '" target="_blank" rel="noopener">Compartilhar no grupo da família</a>';
+  return shareLink.code === "SUCCESS_LINK_BUILT" ? shareLink.linkUrl : "";
+}
+
+function buildDutyShareButtonHtml(dutyPharmacy, periodEndDate) {
+  var shareUrl = buildDutyShareUrl(dutyPharmacy, periodEndDate);
+  if (shareUrl === "") { return ""; }
+  return '<a class="ghost-button share-button" href="' + escapeHtmlText(shareUrl) + '" target="_blank" rel="noopener">Compartilhar no grupo da família</a>';
 }
 
 function buildDutyTodayCardHtml() {
@@ -74,7 +79,25 @@ function buildUpcomingWeeksHtml() {
   return '<h2 class="section-heading">Próximas semanas</h2><div class="business-list">' + weekRows + "</div>";
 }
 
+/* O link de compartilhar foi escrito quando a tela abriu: no toque, compara o href que está na tela com a escala de agora. */
+function wireDutyShareButton(screenRootElement) {
+  var shareButton = screenRootElement.querySelector(".duty-today-card .share-button");
+  if (!shareButton) { return; }
+  shareButton.addEventListener("click", function (clickEvent) {
+    var current = findPharmacyOnDutyForDate(getActiveDutyRoster(), new Date());
+    var currentPharmacy = current.code === "SUCCESS_DUTY_FOUND" ? findDemoBusinessBySlug(current.pharmacySlug) : null;
+    if (currentPharmacy && buildDutyShareUrl(currentPharmacy, current.periodEndDate) === shareButton.getAttribute("href")) { return; }
+    clickEvent.preventDefault();
+    renderPharmacyDutyScreen(screenRootElement);
+    /* A tela foi redesenhada e o foco se perdeu: vai para o nome de quem está de plantão agora, não para o link. */
+    var focusTarget = screenRootElement.querySelector(".duty-banner-name") || screenRootElement.querySelector(".screen-title");
+    if (focusTarget) { focusTarget.setAttribute("tabindex", "-1"); focusTarget.focus(); }
+    showToastMessage("A escala mudou. Confira quem está de plantão antes de compartilhar.");
+  });
+}
+
 function wireDutyTodayCard(screenRootElement) {
+  wireDutyShareButton(screenRootElement);
   var cardOpenButton = screenRootElement.querySelector("[data-duty-card-open]");
   var todayDutyResult = findPharmacyOnDutyForDate(getActiveDutyRoster(), new Date());
   if (!cardOpenButton || todayDutyResult.code !== "SUCCESS_DUTY_FOUND") { return; }

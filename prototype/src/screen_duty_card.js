@@ -57,10 +57,13 @@ function drawDutyCardOnCanvas(canvasElement, cardContent) {
 
 function openDutyCardSheet(dutyRoster, dutyPharmacy, opener) {
   var isWebPage = /^https?:$/.test(window.location.protocol);
-  var cardContent = buildDutyCardContent(dutyRoster, dutyPharmacy, new Date(), {
-    appUrl: isWebPage && window.location.protocol === "https:" ? window.location.origin + window.location.pathname : "",
-    isDemo: true /* every record in this prototype is fictitious */
-  });
+  function buildContent(roster) {
+    return buildDutyCardContent(roster, dutyPharmacy, new Date(), {
+      appUrl: isWebPage && window.location.protocol === "https:" ? window.location.origin + window.location.pathname : "",
+      isDemo: true /* every record in this prototype is fictitious */
+    });
+  }
+  var cardContent = buildContent(dutyRoster);
   var overlayElement = document.createElement("div");
   overlayElement.className = "sheet-overlay";
   var sheetBodyHtml;
@@ -73,13 +76,21 @@ function openDutyCardSheet(dutyRoster, dutyPharmacy, opener) {
   }
   overlayElement.innerHTML = '<div class="product-sheet" role="dialog" aria-modal="true" aria-labelledby="duty-card-title">' +
     '<div class="sheet-head"><h2 class="sheet-title" id="duty-card-title" tabindex="-1">Imagem para o status do WhatsApp</h2>' +
-    '<button type="button" class="sheet-close-button" data-duty-card-close aria-label="Fechar">✕</button></div>' + sheetBodyHtml + "</div>";
+    '<button type="button" class="sheet-close-button" data-duty-card-close aria-label="Fechar">✕</button></div><div data-duty-card-body>' + sheetBodyHtml + "</div></div>";
   document.body.appendChild(overlayElement);
   document.body.classList.add("sheet-open");
   if (cardContent.code === "SUCCESS_CARD_BUILT") {
     var canvasElement = overlayElement.querySelector("[data-duty-card-canvas]");
     drawDutyCardOnCanvas(canvasElement, cardContent);
     overlayElement.querySelector("[data-duty-card-download]").addEventListener("click", function (clickEvent) {
+      /* A folha pode ter ficado aberta: só salva se a escala de agora ainda produzir a mesma imagem. */
+      var currentContent = buildContent(getActiveDutyRoster());
+      if (currentContent.code !== "SUCCESS_CARD_BUILT" || JSON.stringify(currentContent.lines) !== JSON.stringify(cardContent.lines)) {
+        clickEvent.preventDefault();
+        overlayElement.querySelector("[data-duty-card-body]").innerHTML = '<p class="muted-text" role="alert">A escala mudou desde que esta imagem foi criada, por isso ela não foi salva. Feche, atualize a página e confira quem está de plantão.</p>';
+        overlayElement.querySelector("#duty-card-title").focus();
+        return;
+      }
       try { clickEvent.currentTarget.href = canvasElement.toDataURL("image/png"); } catch (drawError) { clickEvent.preventDefault(); }
     });
   }

@@ -19,8 +19,8 @@ function openCitySelectorSheet(opener) {
     '<div class="sheet-head"><h2 class="sheet-title" id="city-title" tabindex="-1">Sua cidade</h2>' +
     '<button type="button" class="sheet-close-button" id="city-close" aria-label="Fechar">✕</button></div>' +
     '<ul class="city-option-list">' + cityRows + "</ul>" +
-    '<p class="muted-text">Outras cidades entram quando houver comércios nelas. Conhece um comércio de outra cidade? ' +
-    '<a href="#/sugerir" id="city-suggest-link">Sugira um estabelecimento</a>.</p></div>';
+    '<p class="muted-text">Outras cidades entram quando houver comércios nelas.' +
+    (typeof areDemoToolsAllowed === "function" && !areDemoToolsAllowed() ? "" : ' Conhece um comércio de outra cidade? <a href="#/sugerir" id="city-suggest-link">Sugira um estabelecimento</a>.') + "</p></div>";
   document.body.appendChild(overlayElement);
   document.body.classList.add("sheet-open");
   function closeSheet() {
@@ -33,7 +33,8 @@ function openCitySelectorSheet(opener) {
   document.addEventListener("keydown", onKeydown);
   overlayElement.addEventListener("click", function (clickEvent) { if (clickEvent.target === overlayElement) { closeSheet(); } });
   overlayElement.querySelector("#city-close").addEventListener("click", closeSheet);
-  overlayElement.querySelector("#city-suggest-link").addEventListener("click", function () { document.removeEventListener("keydown", onKeydown); overlayElement.remove(); document.body.classList.remove("sheet-open"); });
+  var suggestLink = overlayElement.querySelector("#city-suggest-link");
+  if (suggestLink) { suggestLink.addEventListener("click", function () { document.removeEventListener("keydown", onKeydown); overlayElement.remove(); document.body.classList.remove("sheet-open"); }); }
   overlayElement.querySelector("#city-title").focus();
 }
 

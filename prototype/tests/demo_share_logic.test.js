@@ -65,7 +65,7 @@ test("bug handout QR pointed to a local address: local and private hosts fall ba
 test("store share message has the store name and its https link, and refuses bad input", () => {
   const { buildStoreShareMessage } = require("../src/demo_share_logic.js");
   assert.equal(buildStoreShareMessage("Lanchonete do Trevo", "https://x.github.io/v/#/loja/trevo"),
-    "Lanchonete do Trevo: cardápio e pedido pelo WhatsApp\nhttps://x.github.io/v/#/loja/trevo");
+    "Lanchonete do Trevo: cardápio e pedido\nhttps://x.github.io/v/#/loja/trevo");
   assert.equal(buildStoreShareMessage("", "https://x/#/loja/a"), "");
   assert.equal(buildStoreShareMessage("Loja", "file:///tmp/index.html#/loja/a"), "");
 });

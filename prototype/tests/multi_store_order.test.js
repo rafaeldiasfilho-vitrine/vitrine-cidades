@@ -88,13 +88,13 @@ test("sending one store at a time: progress, resend by WhatsApp, an app order ne
   assert.equal(markBatchStepSent(sendBatch, "trevo", "fax", NOW_MS).code, "ERROR_INVALID_CHANNEL");
 });
 
-test("pharmacies take orders only by WhatsApp (no medicine list kept in an app inbox)", () => {
+test("farmácia é só diretório: não vira pedido nem mensagem pronta", () => {
   assert.equal(canBusinessReceiveAppOrders(FARMACIA), false);
   assert.equal(canBusinessReceiveAppOrders(TREVO), true);
-  let cartState = addItemToCartState(createEmptyCartState(), "farmacia", { productSlug: "dipirona", productName: "Dipirona", priceCents: 900 }, 1, [], "").cartState;
-  const pharmacyBatch = buildOrderSendBatch(batchInput({ cartState: cartState, storeChoices: { farmacia: { deliveryMode: "pickup", paymentMethodName: "Pix" } } })).batch;
-  assert.equal(pharmacyBatch.steps[0].canUseApp, false);
-  assert.equal(markBatchStepSent(pharmacyBatch, "farmacia", "app", NOW_MS, "ABCD").code, "ERROR_APP_NOT_AVAILABLE");
+  const cartState = addItemToCartState(createEmptyCartState(), "farmacia", { productSlug: "dipirona", productName: "Dipirona", priceCents: 900 }, 1, [], "").cartState;
+  const result = buildOrderSendBatch(batchInput({ cartState: cartState, storeChoices: { farmacia: { deliveryMode: "pickup", paymentMethodName: "Pix" } } }));
+  assert.equal(result.code, "ERROR_ALL_STORES_CLOSED");
+  assert.match(result.heldStores[0].reason, /diretório/);
 });
 
 test("app order: built from a step, marked by the store step by step, followed by the customer", () => {
@@ -272,4 +272,45 @@ test("bug comanda text faded in the dark theme: the paper fixes its own text col
   const css = fs.readFileSync(path.join(__dirname, "..", "styles", "styles_multi_store.css"), "utf8");
   const receiptRule = css.slice(css.indexOf(".send-step.receipt {"), css.indexOf("}", css.indexOf(".send-step.receipt {")));
   ["--ink-soft", "--accent-text", "--open-green"].forEach((variableName) => assert.match(receiptRule, new RegExp(variableName + ": #")));
+});
+
+test("bug 18/12: a WhatsApp step is marked by the customer, never by opening or copying (confirmedBy)", () => {
+  const { buildOrderSendBatch, markBatchStepSent, summarizeBatchProgress } = require("../src/order_send_batch_logic.js");
+  const built = buildOrderSendBatch({
+    cartState: { items: [
+      { businessSlug: "trevo", productSlug: "x", productName: "X", quantity: 1, unitPriceCents: 1000, selectedAddons: [] },
+      { businessSlug: "geladinho", productSlug: "c", productName: "C", quantity: 1, unitPriceCents: 500, selectedAddons: [] }] },
+    businesses: [{ businessSlug: "trevo", businessName: "Trevo", paymentMethods: ["Pix"], deliveryFeeCents: 0 }, { businessSlug: "geladinho", businessName: "Geladinho", paymentMethods: ["Pix"], deliveryFeeCents: 0 }],
+    cityName: "Teste", acceptsNowBySlug: { trevo: { accepts: true }, geladinho: { accepts: true } },
+    customer: { customerName: "Ana", deliveryAddressLine: "Rua A, 10" },
+    storeChoices: { trevo: { deliveryMode: "pickup", paymentMethodName: "Pix" }, geladinho: { deliveryMode: "pickup", paymentMethodName: "Pix" } }
+  });
+  assert.equal(built.code, "SUCCESS_BATCH_BUILT");
+  assert.equal(summarizeBatchProgress(built.batch).sentCount, 0, "a new batch has nothing sent");
+  const marked = markBatchStepSent(built.batch, "geladinho", "whatsapp", 1000, null);
+  assert.equal(marked.code, "SUCCESS_STEP_SENT");
+  assert.equal(marked.batch.steps.find((step) => step.businessSlug === "geladinho").confirmedBy, "customer");
+  assert.equal(marked.batch.steps.find((step) => step.businessSlug === "trevo").status, "pending", "only that store is marked");
+  assert.equal(summarizeBatchProgress(marked.batch).sentCount, 1);
+});
+
+test("bug 18/12: opening or copying the WhatsApp message does not complete the store (wiring guard)", () => {
+  const messageScreen = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "src", "screen_order_message.js"), "utf8");
+  const openBlock = messageScreen.slice(messageScreen.indexOf("var openLinkElement"), messageScreen.indexOf("var markSentButton"));
+  const copyBlock = messageScreen.slice(messageScreen.indexOf('getElementById("copy-message-button")'), messageScreen.indexOf("var markSentButton"));
+  [openBlock, copyBlock].forEach((block) => assert.doesNotMatch(block, /completeSendStep|confirmWhatsappSent/));
+  assert.match(messageScreen, /Abrir WhatsApp com a mensagem/);
+  assert.match(messageScreen, /Já enviei pelo WhatsApp/);
+  assert.equal((messageScreen.match(/confirmWhatsappSent\(/g) || []).length, 1, "only the confirmation button completes a WhatsApp step");
+  assert.doesNotMatch(messageScreen, /completeSendStep\(/);
+});
+
+test("bug 18/12: the final summary separates app orders from what the customer marked in WhatsApp (wiring guard)", () => {
+  const sendScreen = fs.readFileSync(path.join(__dirname, "..", "src", "screen_order_send.js"), "utf8");
+  assert.equal(sendScreen.indexOf("Pelo app, cada loja recebeu"), -1);
+  assert.match(sendScreen, /No WhatsApp: você marcou/);
+  assert.match(sendScreen, /Pelo app: /);
+  const messageScreen = fs.readFileSync(path.join(__dirname, "..", "src", "screen_order_message.js"), "utf8");
+  assert.match(messageScreen, /Não dá para abrir o WhatsApp agora/);
+  assert.match(messageScreen, /clickEvent\.preventDefault\(\)/);
 });

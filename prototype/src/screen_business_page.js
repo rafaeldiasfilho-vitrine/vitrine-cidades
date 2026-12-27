@@ -46,6 +46,7 @@ function buildBusinessHeadHtml(business, openStatus) {
     '<span class="facade-window" aria-hidden="true">' + business.coverEmoji + "</span>" + buildDoorSignHtml(openStatus) + "</div>";
   return buildStoreHeroHtml(business, openStatus, coverHtml +
     '<div class="business-head"><h1 class="screen-title">' + escapeHtmlText(business.businessName) + "</h1>" +
+    (typeof buildRealShopIdentityHtml === "function" ? buildRealShopIdentityHtml(business) : "") +
     (business.businessSlug === "seu-comercio-preview" ? "" : '<div class="store-save-row">' + buildSaveStoreButtonHtml(business) + "</div>") +
     '<ul class="store-facts">' + factRows.map(function (factRow) {
       return '<li class="store-fact">' + STORE_FACT_ICONS[factRow[0]] + "<span>" + escapeHtmlText(factRow[1]) + "</span></li>";
@@ -63,7 +64,7 @@ function buildStoreAboutHtml(business) {
   var aboutTitle = Array.isArray(business.pharmacyProducts) ? "Mais dados da farmácia" : "Sobre a loja";
   return '<details class="store-about"><summary class="store-about-summary">' + aboutTitle + '</summary><div class="store-about-body">' +
     buildStorePromiseSealHtml(business) + buildProfileBadgeHtml(business) + buildStoreTrustHtml(business) +
-    buildStoreShareButtonHtml(business) + buildPlanDemoBandHtml(business) + buildPlanToolsHtml(business) + "</div></details>";
+    buildStoreShareButtonHtml(business) + (typeof areDemoToolsAllowed === "function" && !areDemoToolsAllowed() ? "" : buildPlanDemoBandHtml(business) + buildPlanToolsHtml(business)) + "</div></details>";
 }
 
 /* Spec v1.1, seção 6: the page always says whether the hours were confirmed today, or are just the usual ones. */
@@ -88,7 +89,7 @@ function buildOperatingNoticeHtml(openStatus, business) {
 /* "Compartilhar loja": the phone's share menu where there is one, otherwise WhatsApp with the store link. */
 function buildStoreShareButtonHtml(business) {
   var linkResult = buildStoreLinkUrl(PUBLIC_STORE_BASE_URL, business.businessSlug);
-  var shareText = linkResult.code === "SUCCESS_LINK_BUILT" ? buildStoreShareMessage(business.businessName, linkResult.linkUrl) : "";
+  var shareText = linkResult.code === "SUCCESS_LINK_BUILT" ? buildStoreShareMessage(business.businessName, linkResult.linkUrl, business) : "";
   var whatsappLink = buildWhatsappShareLinkWithoutNumber(shareText);
   if (whatsappLink.code !== "SUCCESS_LINK_BUILT") { return ""; }
   return '<div class="store-share-row"><a class="ghost-button store-share-button" id="store-share-button" href="' + escapeHtmlText(whatsappLink.linkUrl) +
@@ -103,7 +104,7 @@ function wireStoreShareButton(screenRootElement, business) {
   shareButton.addEventListener("click", function (clickEvent) {
     clickEvent.preventDefault();
     var shareUrl = shareButton.getAttribute("data-share-url");
-    navigator.share({ title: business.businessName, text: business.businessName + ": cardápio e pedido pelo WhatsApp", url: shareUrl })
+    navigator.share({ title: business.businessName, text: business.businessName + ": " + describeStoreShareOffer(business), url: shareUrl })
       .catch(function () { /* closed the share menu: nothing to do */ });
   });
 }
@@ -311,7 +312,7 @@ function openProductSheet(business, menuProduct, sheetOptions) {
     (Array.isArray(business.pharmacyProducts) ? "" : '<div class="product-share-row">' + buildProductShareLinkHtml(business, menuProduct) + "</div>") +
     '<div class="field-group" style="margin:14px 0"><label class="field-label" for="sheet-note-input">Alguma observação?</label>' +
     '<input id="sheet-note-input" class="field-input" placeholder="Ex.: sem cebola"></div>' +
-    '<div style="display:flex; align-items:center; justify-content:space-between; gap:12px">' +
+    '<div class="sheet-add-row" style="display:flex; align-items:center; justify-content:space-between; gap:12px">' +
     '<span class="quantity-stepper"><button type="button" data-step="-1" aria-label="Menos um">−</button>' +
     '<strong id="sheet-quantity-value" aria-live="polite">1</strong><button type="button" data-step="1" aria-label="Mais um">+</button></span>' +
     '<button class="primary-button confirm-button store-accent-button" id="sheet-add-button" style="flex:1; margin:0;' + buildStoreAccentStyle(business) + '">' +
@@ -384,19 +385,26 @@ function openProductSheet(business, menuProduct, sheetOptions) {
   sheetOverlayElement.querySelectorAll("[data-addon-index]").forEach(function (addonCheckbox) {
     addonCheckbox.addEventListener("change", refreshAddButtonLabel);
   });
+  var isAddingToCart = false; /* a trava da sacola responde depois: um toque duplo não põe duas vezes */
   document.getElementById("sheet-add-button").addEventListener("click", function () {
     var addButtonElement = document.getElementById("sheet-add-button");
-    if (addButtonElement.classList.contains("is-confirmed")) { return; }
+    if (isAddingToCart || addButtonElement.classList.contains("is-confirmed")) { return; }
     var noteText = document.getElementById("sheet-note-input").value.trim();
-    var addResult = addProductToCurrentCart(business.businessSlug, menuProduct, selectedQuantity, readSelectedAddons(), noteText);
-    if (addResult.code !== "SUCCESS_ITEM_ADDED") { showToastMessage("Não deu para adicionar esse item."); return; }
-    updateCartBadgeCount();
-    confirmButtonThenRun(addButtonElement, function () {
-      if (!sheetOverlayElement.isConnected) { return; } /* the person left the store while the button confirmed */
-      closeProductSheet();
-      bumpCartTab();
-      var addedToastText = buildItemAddedToastText(readIsDesktopLayout());
-      if (addedToastText) { showToastMessage(addedToastText); } else { popCartBar(); }
+    var addons = readSelectedAddons();
+    var quantity = selectedQuantity;
+    isAddingToCart = true;
+    withCartLock(function () { return addProductToCurrentCart(business.businessSlug, menuProduct, quantity, addons, noteText); }).catch(function () { return null; }).then(function (addResult) {
+      isAddingToCart = false;
+      if (!addResult) { return; } /* a trava falhou e já avisou */
+      if (addResult.code !== "SUCCESS_ITEM_ADDED") { showToastMessage("Não deu para adicionar esse item."); return; }
+      updateCartBadgeCount();
+      confirmButtonThenRun(addButtonElement, function () {
+        if (!sheetOverlayElement.isConnected) { return; } /* the person left the store while the button confirmed */
+        closeProductSheet();
+        bumpCartTab();
+        var addedToastText = buildItemAddedToastText(readIsDesktopLayout());
+        if (addedToastText) { showToastMessage(addedToastText); } else { popCartBar(); }
+      });
     });
   });
 }

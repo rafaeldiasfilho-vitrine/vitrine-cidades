@@ -24,7 +24,10 @@ function createOwnStoreFromSignup(signup) {
   if (!signup || signup.statusKey !== "approved") { return { code: "ERROR_SIGNUP_NOT_APPROVED" }; }
   if (OWN_STORE_EDITABLE_CATEGORIES.indexOf(signup.categorySlug) === -1) { return { code: "ERROR_EDITOR_NOT_AVAILABLE_FOR_CATEGORY" }; }
   var weeklyHours = {};
-  OWN_STORE_DAY_KEYS.forEach(function (dayKey) { weeklyHours[dayKey] = signup.openDays.indexOf(dayKey) !== -1 ? [[signup.opensAt, signup.closesAt]] : []; });
+  OWN_STORE_DAY_KEYS.forEach(function (dayKey) { weeklyHours[dayKey] = signup.weeklyHours ? signup.weeklyHours[dayKey] :
+    (signup.openDays.indexOf(dayKey) !== -1 ? [[signup.opensAt, signup.closesAt]] : []); });
+  if (!validOwnWeek(weeklyHours)) { return {code:"ERROR_DETAILS_HOURS_INVALID"}; }
+  weeklyHours = JSON.parse(JSON.stringify(weeklyHours));
   return { code: "SUCCESS_OWN_STORE_CREATED", store: {
     signupId: signup.signupId, businessSlug: signup.businessSlug, businessName: signup.businessName, categorySlug: signup.categorySlug,
     addressLine: signup.addressLine, whatsappNumber: signup.whatsappNumber, shortDescription: "", weeklyHours: weeklyHours,
@@ -47,9 +50,10 @@ function updateOwnStoreDetails(store, detailsInput) {
     var day = (input.days || {})[dayKey] || { isOpen: false };
     if (!day.isOpen) { weeklyHours[dayKey] = []; continue; }
     if (!isValidOwnClock(day.opensAt) || !isValidOwnClock(day.closesAt) || day.opensAt === day.closesAt) { return { code: "ERROR_DETAILS_HOURS_INVALID", store: store, dayKey: dayKey }; }
-    weeklyHours[dayKey] = [[day.opensAt, day.closesAt]];
+    weeklyHours[dayKey] = [[day.opensAt, day.closesAt]].concat((store.weeklyHours[dayKey] || []).slice(1));
     openDaysCount += 1;
   }
+  if (!validOwnWeek(weeklyHours)) { return {code:"ERROR_DETAILS_HOURS_INVALID", store:store}; }
   if (openDaysCount === 0) { return { code: "ERROR_DETAILS_NO_OPEN_DAY", store: store }; }
   if (!input.deliveryAvailable && !input.pickupAvailable) { return { code: "ERROR_DETAILS_NO_HANDOFF", store: store }; }
   var feeText = String(input.deliveryFeeText == null ? "" : input.deliveryFeeText).trim();
@@ -95,8 +99,26 @@ function buildBusinessFromOwnStore(store) {
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
+    validOwnWeek: validOwnWeek,
     OWN_STORE_DAY_KEYS: OWN_STORE_DAY_KEYS, OWN_STORE_PAYMENT_OPTIONS: OWN_STORE_PAYMENT_OPTIONS, OWN_STORE_EDITABLE_CATEGORIES: OWN_STORE_EDITABLE_CATEGORIES,
     createOwnStoreFromSignup: createOwnStoreFromSignup, updateOwnStoreDetails: updateOwnStoreDetails, isOwnStorePublished: isOwnStorePublished,
     listVisibleOwnProducts: listVisibleOwnProducts, buildBusinessFromOwnStore: buildBusinessFromOwnStore
   };
+}
+
+function validOwnWeek(hours) {
+  var occupied = new Set();
+  function minutes(time) { return Number(time.slice(0,2))*60 + Number(time.slice(3)); }
+  return OWN_STORE_DAY_KEYS.every(function (key, i) {
+    return Array.isArray(hours[key]) && hours[key].every(function (pair) {
+      if (!Array.isArray(pair) || pair.length !== 2 || !pair.every(isValidOwnClock) || pair[0] === pair[1]) { return false; }
+      var end = minutes(pair[1]) + (pair[0] > pair[1] ? 1440 : 0);
+      for (var j = minutes(pair[0]); j < end; j++) {
+        var slot = (1440 * i + j) % 10080;
+        if (occupied.has(slot)) { return false; }
+        occupied.add(slot);
+      }
+      return true;
+    });
+  });
 }

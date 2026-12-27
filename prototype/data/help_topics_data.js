@@ -13,8 +13,10 @@ var HELP_TOPICS = [
     "A tela “Plantão” mostra a escala informada por uma fonte, com o nome de quem conferiu e a data. Se a escala não estiver confirmada ou estiver velha, o app diz isso e não chuta. Confirme sempre por telefone.",
     "Farmácia no app é só diretório: não há pedido nem venda de remédio pelo app." ] },
   { audienceKey: "resident", question: "O que o app guarda sobre mim?", answerParagraphs: [
-    "Só o que fica neste aparelho: sacola, pedidos recentes, lojas salvas e, se você marcar, nome e endereço lembrados. Em “Privacidade e meus dados” você vê tudo e apaga quando quiser." ] },
-  { audienceKey: "resident", question: "Encontrei um erro ou uma loja que falta.", answerParagraphs: [
+    "Só o que fica neste aparelho: sacola, pedidos recentes, lojas salvas e, se você marcar, nome e endereço lembrados. Em “Privacidade e meus dados” você vê tudo e apaga quando quiser." ],
+    serverAnswerParagraphs: [
+    "Neste teste com servidor, o pedido pelo app, com nome, endereço e itens, é gravado num banco de teste e a loja de teste lê. Use só dados inventados. Apagar no aparelho não apaga o banco." ] },
+  { audienceKey: "resident", question: "Encontrei um erro ou uma loja que falta.", presentationOnly: true, answerParagraphs: [
     "Na página da loja toque em “Informar erro”. Para uma loja que não está no app, use “Sugira um estabelecimento” na tela inicial. O gestor da cidade lê tudo, sem pedir seu nome." ] },
   { audienceKey: "owner", question: "Como coloco minha loja no app?", answerParagraphs: [
     "Toque em “Tem um comércio?” na tela inicial e depois em “Quero cadastrar minha loja”. O gestor da cidade confere o cadastro. Se for aprovado, você entra com o WhatsApp cadastrado, monta o cardápio e a loja aparece na vitrine.",
@@ -24,7 +26,7 @@ var HELP_TOPICS = [
   { audienceKey: "owner", question: "Quanto custa?", answerParagraphs: [
     "Não há comissão sobre pedidos. Os planos Grátis, Plus e Pro mudam só o que a loja pode mostrar; veja “Planos” depois de entrar." ] },
   { audienceKey: "demo", question: "Isto é de verdade?", answerParagraphs: [
-    "Não ainda. É uma demonstração: lojas, preços e telefones são fictícios, e tudo o que você faz fica só neste aparelho porque o app ainda não tem servidor." ] }
+    "Não ainda. É uma demonstração: lojas, preços e telefones são fictícios, menos os da RD Engenharia, que é real, e tudo o que você faz fica só neste aparelho porque o app ainda não tem servidor." ] }
 ];
 var HELP_AUDIENCE_TITLES = { resident: "Para quem pede", owner: "Para quem tem loja", demo: "Sobre a demonstração" };
 

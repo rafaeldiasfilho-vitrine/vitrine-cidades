@@ -31,12 +31,12 @@
   }
   .nav-search { flex: 1 1 280px; min-width: 200px; max-width: 420px; display: flex; margin-right: auto; position: relative; }
   .nav-search-input {
-    width: 100%; min-height: 44px; padding: 8px 48px 8px 16px; border: 1px solid var(--field-line); border-radius: var(--radius-pill);
+    width: 100%; min-height: 52px; padding: 8px 56px 8px 16px; border: 1px solid var(--field-line); border-radius: var(--radius-pill);
     background: var(--paper); color: var(--ink); font: inherit; font-size: var(--text-body);
   }
   .nav-search-input::placeholder { color: var(--ink-soft); }
   .nav-search-button {
-    position: absolute; right: 4px; top: 4px; width: 36px; height: 36px; border: 0; border-radius: 50%;
+    position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; border: 0; border-radius: 50%;
     background: var(--awning); color: var(--on-awning); display: inline-flex; align-items: center; justify-content: center;
   }
   .nav-search-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
@@ -176,7 +176,7 @@
   .side-cart-line .muted-text { color: inherit; opacity: 0.75; font-size: var(--text-small); }
   .side-cart-line-total { white-space: nowrap; }
   .side-cart-stepper { grid-column: 1 / -1; justify-self: start; background: var(--card); color: var(--ink); }
-  .side-cart-stepper button { width: 36px; height: 36px; }
+  .side-cart-stepper button { width: 44px; height: 44px; }
   .side-cart-subtotal { display: flex; justify-content: space-between; padding-top: var(--space-3); font-family: var(--font-display); font-size: 20px; font-weight: 800; }
   .side-cart-note { margin: var(--space-1) 0 var(--space-3); font-size: var(--text-small); opacity: 0.8; }
   .side-cart-wide { width: 100%; margin: var(--space-2) 0 0; }
@@ -193,6 +193,8 @@
   .checkout-side .totals-box { margin: var(--space-4) 0 0; border-radius: 0; }
   .checkout-side .totals-box .totals-grand { display: none; } /* the footer right below already shows the total */
   .checkout-footer { position: static; margin: 0; padding: 16px 14px; background: var(--tag-paper); color: var(--tag-paper-ink); border-top: 1px dashed rgba(27, 24, 56, 0.25); box-shadow: 0 10px 28px rgba(27, 24, 56, 0.14); border-radius: 0 0 var(--radius-card) var(--radius-card); }
+  /* The desktop receipt is light even in dark mode; use its own ink. */
+  .checkout-footer .checkout-footer-fee-note { color: inherit; }
   .checkout-side .demo-footer-note { order: 3; }
   .checkout-side { display: flex; flex-direction: column; }
 
@@ -226,3 +228,6 @@
   .storefront, .menu-section .menu-product-row, .menu-section .menu-product-item { transition: none; }
   .storefront:hover, .menu-section .menu-product-row:not(.product-sold-out):hover, .menu-section .menu-product-item:not(.product-sold-out):hover { transform: none; }
 }
+
+/* Perto de 960 px a busca de 44 px de toque (CSS 01) empurrava o último botão para fora: deixa a caixa encolher. */
+@media (min-width: 960px) and (max-width: 1100px) { .nav-search { min-width: 180px; } }
