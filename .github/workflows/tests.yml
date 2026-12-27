@@ -30,6 +30,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Registrar revisão exata do CI e base da volta
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD HEAD^{tree} refs/remotes/origin/main^{commit}
+          git cat-file -e refs/remotes/origin/main:prototype/sw.js
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -46,4 +54,52 @@ jobs:
         run: node tools/overnight_reload_flow.js
       - name: Ensaiar o site gerado para publicar (mesmos endereços, troca e volta)
         working-directory: prototype
-        run: node tools/served_artifact_flow.js
+        run: |
+          set -euo pipefail
+          base="$(git rev-parse refs/remotes/origin/main^{commit})"
+          echo "Base da volta (main): $base"
+          node tools/served_artifact_flow.js --base "$base"
+      - name: Registrar o manifesto do artefato web gerado
+        working-directory: prototype
+        run: |
+          set -euo pipefail
+          node tools/web_release_build.js "$RUNNER_TEMP/vitrine-site"
+          (cd "$RUNNER_TEMP/vitrine-site" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/vitrine-site.sha256"
+          printf 'commit=%s\ntree=%s\nmain=%s\n' "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" "$(git rev-parse refs/remotes/origin/main^{commit})" > "$RUNNER_TEMP/vitrine-versao.txt"
+          wc -l "$RUNNER_TEMP/vitrine-site.sha256"
+          sha256sum "$RUNNER_TEMP/vitrine-site.sha256"
+      - name: Guardar manifestos de verificação (sem publicar o site)
+        uses: actions/upload-artifact@v7
+        with:
+          name: vitrine-manifestos
+          path: |
+            ${{ runner.temp }}/vitrine-site.sha256
+            ${{ runner.temp }}/vitrine-versao.txt
+          retention-days: 14
+
+  banco:
+    name: Regressão PostgreSQL local (sem Supabase hospedado)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Conferir a revisão do CI e preparar executáveis PostgreSQL 16
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD HEAD^{tree}
+          if [ ! -x /usr/lib/postgresql/16/bin/initdb ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends postgresql-16
+          fi
+          for exe in initdb pg_ctl postgres psql; do
+            test -x "/usr/lib/postgresql/16/bin/$exe"
+            "/usr/lib/postgresql/16/bin/$exe" --version
+          done
+      - name: Executar as regressões em instâncias descartáveis
+        env:
+          PG_BIN: /usr/lib/postgresql/16/bin
+        run: node --test --test-concurrency=1 supabase/tests/*.test.js
