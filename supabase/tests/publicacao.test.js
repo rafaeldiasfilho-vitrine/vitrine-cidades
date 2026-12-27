@@ -14,7 +14,7 @@ var port = String(56000 + (process.pid % 1000));
 var asRoot = process.getuid && process.getuid() === 0;
 var PSQL = ["-h", dir, "-p", port, "-U", "postgres", "-d", "postgres", "-X", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1"];
 function run(sql, extra) { return child.execFileSync(path.join(BIN, "psql"), PSQL.concat(extra || []), { input: sql, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] }).trim(); }
-function pg(command) { if (asRoot) { child.execFileSync("su", ["postgres", "-c", command.join(" ")], { stdio: "ignore" }); } else { child.execFileSync(command[0], command.slice(1), { stdio: "ignore" }); } }
+function pg(command) { if (asRoot) { child.execFileSync("su", ["postgres", "-c", command.map(function (a) { return "'" + a + "'"; }).join(" ")], { stdio: "ignore" }); } else { child.execFileSync(command[0], command.slice(1), { stdio: "ignore" }); } }
 var read = function (file) { return fs.readFileSync(path.join(ROOT, file), "utf8"); };
 
 var TREVO = "lanchonete-do-trevo-demo";
@@ -32,7 +32,7 @@ var NEW_MIGRATIONS = ["20261223160000_fechamento_e_pagamento.sql", "202612231700
 test.before(function () {
   if (asRoot) { child.execFileSync("chown", ["postgres", dir]); }
   pg([path.join(BIN, "initdb"), "-D", path.join(dir, "data"), "-U", "postgres", "--auth=trust", "-E", "UTF8", "--locale=C.UTF-8"]);
-  pg([path.join(BIN, "pg_ctl"), "-D", path.join(dir, "data"), "-l", path.join(dir, "log"), "-o", "'-p " + port + " -k " + dir + " -c listen_addresses='", "-w", "start"]);
+  pg([path.join(BIN, "pg_ctl"), "-D", path.join(dir, "data"), "-l", path.join(dir, "log"), "-o", "-p " + port + " -k " + dir + " -c listen_addresses=''", "-w", "start"]);
   run(read("tests/supabase_local.sql"));
   fs.readdirSync(path.join(ROOT, "migrations")).sort().filter(function (f) { return NEW_MIGRATIONS.indexOf(f) === -1; }).forEach(function (f) { run(read("migrations/" + f)); });
   run(read("seed.sql"));
