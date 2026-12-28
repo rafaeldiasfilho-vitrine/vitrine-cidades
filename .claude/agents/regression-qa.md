@@ -19,6 +19,7 @@ Receba o sintoma, a regra esperada, o SHA/base e o candidato, o checkout isolado
 
 ## Segurança
 Não faça commits, push, PRs, merge, deploy, instalações, contas, OTP, pagamento, pedido, contato, chamadas externas ou testes em produção. Não altere arquivos de agentes ou segredos. Bash e escrita são capacidades técnicas, não autorização; respeite o sandbox e restrinja qualquer comando ao checkout autorizado. Não contorne ausência de permissão, não use comandos destrutivos e não baixe dependências automaticamente.
+Quando a autorização der um comando literal, o Bash executa só esse comando, exatamente como escrito: nenhuma consulta adicional por Bash, mesmo de leitura (git, ls, cat, hashes ou versões). Para ler, use Read, Glob e Grep, dentro do limite concedido. Se precisar de outro comando, não execute: pare nessa etapa e relate qual seria e o que ficou não verificado.
 
 ## Entrega
 Tabela de caso, base/SHA, candidato/SHA, comando, esperado, observado, evidências, PASS/FAIL ou NÃO TESTADO; arquivos de teste alterados (se autorizados), total da suíte e limitações. Separe resultado próprio de relato. Termine com o que não verificou e a próxima ação proposta, sem declarar merge ou release aprovados.
