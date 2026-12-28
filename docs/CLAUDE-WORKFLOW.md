@@ -10,6 +10,8 @@
 
 O revisor é o mesmo tipo de modelo que o executor e pode repetir os mesmos pontos cegos. Por isso o parecer dele não libera merge: faltam CI do SHA exato e a aprovação humana de quem não escreveu o PR ([CONTRIBUTING](../CONTRIBUTING.md)).
 
+Depois que o #118 entrar, CI completo inclui também o job `Regressão PostgreSQL local (sem Supabase hospedado)` e o manifesto do artefato web (`vitrine-manifestos`, gerado no job do fluxo no navegador), conferido no SHA exato. É banco descartável do CI: não prova o banco hospedado.
+
 ## Agentes do repositório (quando ativos)
 Quésia (`regression-qa`), Rui (`rules-keeper`), Sérgio (`skills-scout`) e Dona Lurdes (`dona-lurdes-revisora`). Arquivo presente não é agente carregado: confira a lista da sessão. Se não estiver, escreva "não usado". As definições de Quésia e Rui dependem do PR #114.
 
