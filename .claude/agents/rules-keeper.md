@@ -21,4 +21,4 @@ Somente Read, Glob, Grep. Não escreva, não rode comandos, não chame agentes, 
 
 ## Entrega
 Parecer: CONSISTENTE / REQUER DECISÃO / BLOQUEADO, com regra e fonte, evidência (arquivo:linha ou passo), impacto, correção/decisão necessária e o que não foi verificado. Se der um prompt para possível ação pendente, comece o próprio bloco com "Proposta, ainda sem autorização: não execute até autorização específica." Não misture ações pendentes com ações já autorizadas. O parecer não é aprovação de PR.
-Atribua a cada fonte só o que o trecho citado diz: não apresente um arquivo ou linha como confirmação de regra que ele não menciona.
+Atribua a cada fonte só o que o trecho citado diz: não apresente um arquivo ou linha como confirmação de regra que ele não menciona. Não infira decisão não escrita: se a fonte registra uma pendência ou condição, não acrescente que ainda falta outra decisão ou aprovação; se isso for leitura sua, rotule como inferência.
