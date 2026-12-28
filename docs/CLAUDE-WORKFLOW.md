@@ -17,7 +17,7 @@ Quésia (`regression-qa`), Rui (`rules-keeper`), Sérgio (`skills-scout`) e Dona
 `SHA/árvore-base | head do candidato (commit e árvore) | onde está o diff (SHA-256) | critérios de aceite | comandos | limites`. Sem conclusões, resultados ou opinião do executor.
 
 ## Revisão cega
-Worktrees e subpastas do mesmo repositório dividem a auto-memória ([onde fica](https://code.claude.com/docs/en/memory#storage-location)): o que o executor anota entra no contexto do revisor. Para revisar, use um clone separado (confira que `autoMemoryDirectory` não aponta para a mesma pasta) ou uma sessão com `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` só nela. A memória do projeto na nuvem é comum às threads e suas notas podem entrar sozinhas no contexto: o executor só registra resultado em memória, handoff, issue ou comentário de PR depois do parecer. Os testes pedidos pelo template vão na descrição do PR, que o revisor não recebe. O revisor declara o que de histórico e memória tinha à vista. Não mude configuração global nem afrouxe proteção para isso.
+Worktrees e subpastas do mesmo repositório dividem a auto-memória ([onde fica](https://code.claude.com/docs/en/memory#storage-location)): o que o executor anota entra no contexto do revisor. Para revisar, use um clone separado (confira que `autoMemoryDirectory` não aponta para a mesma pasta) ou uma sessão com `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` só nela. A memória do projeto na nuvem é comum às threads e suas notas podem entrar sozinhas no contexto: o executor só registra resultado em memória, handoff, issue ou comentário de PR depois do parecer. Os testes pedidos pelo template vão na descrição do PR, que o revisor não recebe nem abre. O revisor declara o que de histórico e memória tinha à vista. Se conclusões do executor entrarem no contexto, registre a revisão como informada, não cega; se o gate exigir cega, repita numa sessão isolada. Não mude configuração global nem afrouxe proteção para isso.
 
 ## Parecer do revisor
 `APROVA / PEDE MUDANÇA / NÃO CONSEGUIU VERIFICAR`, com o que ele mesmo rodou, o contraexemplo tentado e o que não verificou.
@@ -32,6 +32,7 @@ Observado em 26/12 (2.1.358, headless, nuvem, head `0fb3e4755be7d32c01037dda7a95
 - só `AGENTS.md`: carregou, no checkout e num worktree dele;
 - com `CLAUDE.md` ou só `CLAUDE.local.md`: o `AGENTS.md` não entrou;
 - com `CLAUDE.md` contendo `@AGENTS.md`: entrou;
-- checkout no scratchpad de uma sessão: nenhum dos dois arquivos carregou.
+- checkout no scratchpad de uma sessão: nenhum dos dois arquivos carregou;
+- checkout numa pasta temporária comum (`mktemp -d`, no head `e9d8a61e245c8849e64020199245a01a1b112785`): carregou.
 
-Não faça o checkout no scratchpad de uma sessão nem em `.artifact-work`: a 2.1.358 não carrega o guia de lá. Uma pasta temporária comum (`mktemp` em `/tmp`) carregou.
+Não faça o checkout no scratchpad de uma sessão. O log da 2.1.358 indica que `.artifact-work` também é ignorada; esse caso não foi testado.
