@@ -9,9 +9,9 @@ A sessão coordenadora seleciona recursos de acordo com a tarefa. Arquivo no rep
 | Quésia (regression-qa) | Reprodução e reteste | Teste na base e candidato exatos, saídas e lacunas. |
 | Dona Lurdes (dona-lurdes-revisora) | UI e linguagem | Relatório de telas/capturas; não corrige. |
 | Claude Code (sessão implementadora) | Implementação | Diff em frente isolada, testes e SHA. |
-| Codex/A.X.E.L. | Revisão independente | Reproduções próprias, diferenças de árvore, limites. |
+| Claude Code (sessão nova, revisora) | Revisão independente (Codex/A.X.E.L. apoia até 31/12/2026) | Reproduções próprias, diferenças de árvore, limites. |
 
-Não duplicar o mesmo teste entre agentes sem uma finalidade de revisão independente. O papel de arquitetura permanece no planejamento; o de execução, na sessão implementadora; o de auditoria independente, no Codex. Não é necessário instalar outro agente para exercer um papel já coberto.
+Não duplicar o mesmo teste entre agentes sem uma finalidade de revisão independente. O papel de arquitetura permanece no planejamento; o de execução, na sessão implementadora; o de auditoria independente, numa sessão nova do Claude, separada da implementadora (Codex/A.X.E.L. apoia até 31/12/2026). A revisão do Gustavo e as aprovações do Rafael continuam valendo. Não é necessário instalar outro agente para exercer um papel já coberto.
 
 ## Aceite deste candidato de agentes
 
