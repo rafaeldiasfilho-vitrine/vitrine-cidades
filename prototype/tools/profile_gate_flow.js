@@ -103,6 +103,41 @@ async function open(page, query, hash, base) {
     await context.close();
   }
 
+  /* 1b. Plantão: "Informar erro" só na demonstração; escala em conflito ou não confirmada não mostra farmácia nem aviso. */
+  {
+    const { context, page } = await newPage(390);
+    const dutyState = () => page.evaluate(() => ({ text: document.getElementById("screen-root").textContent,
+      buttons: document.querySelectorAll("#screen-root [data-report-error-slug]").length, roster: JSON.stringify(getActiveDutyRoster()) }));
+    for (const [profile, base, expected] of [["comprador", undefined, 0], ["apresentação", demoIndex, 1]]) {
+      await open(page, "", "#/farmacias", base);
+      const before = await dutyState();
+      check("plantão " + profile + ": " + expected + " botão de informar erro", before.buttons === expected && /De plantão/.test(before.text));
+      if (expected) {
+        await page.locator("#screen-root [data-report-error-slug]").click();
+        const sheet = await page.locator(".sheet-overlay").innerText();
+        check("plantão " + profile + ": a janela diz que o aviso fica no aparelho", /Demonstração: o aviso fica só neste aparelho e não chega à loja/.test(sheet) && !/loja conferir/.test(sheet));
+        await page.locator(".sheet-overlay input[name=report-reason]").first().check();
+        await page.locator("#report-send").click();
+        await page.waitForTimeout(300);
+        check("plantão " + profile + ": a confirmação não promete entrega", /guardado só neste aparelho/.test(await page.locator("body").innerText()));
+        check("plantão " + profile + ": o aviso não muda a escala", (await dutyState()).roster === before.roster);
+      }
+      for (const [name, change] of [["em conflito", "conflict"], ["não confirmada", "unconfirmed"]]) {
+        await page.evaluate((kind) => {
+          const roster = JSON.parse(JSON.stringify(DEMO_PHARMACY_DUTY_ROSTER));
+          if (kind === "unconfirmed") { roster.isConfirmed = false; }
+          else { roster.entries = roster.entries.concat(roster.entries.map((entry) => Object.assign({}, entry, { pharmacySlug: entry.pharmacySlug + "-outra" }))); }
+          window.getActiveDutyRoster = () => roster;
+          renderPharmacyDutyScreen(document.getElementById("screen-root"));
+        }, change);
+        const seen = await dutyState();
+        check("plantão " + profile + " " + name + ": sem farmácia do dia nem aviso", seen.buttons === 0 && /Não vamos chutar/.test(seen.text));
+      }
+      await page.reload();
+    }
+    await context.close();
+  }
+
   /* "#/gestor?x" cai na Início; o que vale é a tela protegida não aparecer. */
   const closed = (text) => /Área indisponível|O que você procura/.test(text) && !/Painel do gestor|Painel do dono|cartões/i.test(text);
   /* 2. Endereço, # e armazenamento não ligam a apresentação. */

@@ -62,7 +62,7 @@ function buildDutyTodayCardHtml() {
     callButtonHtml + buildDutyShareButtonHtml(dutyPharmacy, todayDutyResult.periodEndDate) +
     '<button type="button" class="ghost-button" data-duty-card-open>Criar imagem para o status do WhatsApp</button>' +
     '<p class="duty-source-note">' + escapeHtmlText(describeDutyRosterSource(getActiveDutyRoster())) + "</p>" +
-    '<div class="report-error-line"><button type="button" class="report-error-button" data-report-error-slug="' + escapeHtmlText(dutyPharmacy.businessSlug) + '">A escala está errada? Informar erro</button></div>' + '<div style="display:flex; gap:8px; margin-top:12px">' +
+    (typeof areDemoToolsAllowed === "function" && !areDemoToolsAllowed() ? "" : '<div class="report-error-line"><button type="button" class="report-error-button" data-report-error-slug="' + escapeHtmlText(dutyPharmacy.businessSlug) + '">A escala está errada? Informar erro</button></div>') + '<div style="display:flex; gap:8px; margin-top:12px">' +
     '<a class="ghost-button" href="' + buildGoogleMapsSearchLink(dutyPharmacy.addressLine) + '" target="_blank" rel="noopener">Como chegar</a>' +
     '<a class="ghost-button" href="#/loja/' + dutyPharmacy.businessSlug + '">Ver a farmácia</a></div></div>';
 }
