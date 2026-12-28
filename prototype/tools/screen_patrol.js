@@ -280,7 +280,14 @@ async function preparePage(context, pageEvents) {
     if (consoleMessage.type() === "error") { pageEvents.push({ kind: "console_error", detail: consoleMessage.text().split("\n")[0].slice(0, 200) }); } });
   page.on("requestfailed", (failedRequest) => {
     const requestUrl = failedRequest.url();
-    if (requestUrl.startsWith("file:")) { pageEvents.push({ kind: "failed_request", target: requestUrl.replace(/^.*\/prototype\//, "") }); }
+    if (requestUrl.startsWith("file:")) {
+      /* Diagnóstico: o motivo do navegador e onde o revisor estava. Só vai para o log; o achado continua o mesmo. */
+      const where = page.patrolContext || {};
+      console.log("FALHA-DE-ARQUIVO " + JSON.stringify({ file: requestUrl.replace(/^.*?\/(assets|data|src|styles)\//, "$1/"),
+        errorText: (failedRequest.failure() || {}).errorText || "(sem motivo)", variant: where.variant, scenario: where.scenario,
+        action: where.action || "", step: where.step, route: page.url().includes("#") ? page.url().slice(page.url().indexOf("#")) : "", ms: Date.now() - (where.since || Date.now()) }));
+      pageEvents.push({ kind: "failed_request", target: requestUrl.replace(/^.*\/prototype\//, "") });
+    }
   });
   page.on("dialog", async (browserDialog) => { pageEvents.push({ kind: "dialog_opened", detail: browserDialog.type() + ": " + browserDialog.message().slice(0, 80) }); await browserDialog.dismiss().catch(() => {}); });
   /* Só as fontes do Google passam (o app de verdade as usa); o resto da internet fica bloqueado. */
@@ -291,11 +298,16 @@ async function preparePage(context, pageEvents) {
 
 /* Abre a tela do zero: página limpa, armazenamento limpo, receita do cenário, e espera assentar. */
 async function openScenarioFresh(page, scenario) {
+  const step = (name) => { page.patrolContext = { variant: page.patrolVariantId, scenario: scenario.scenarioId, step: name, since: Date.now() }; };
+  step("sair da tela anterior");
   await page.goto("about:blank");
+  step("abrir o início");
   await page.goto(indexUrl + "#/");
   /* Limpa e recarrega: o app lê o carrinho do armazenamento ao abrir, então a limpeza tem de vir antes. */
   await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (storageError) { /* ok */ } return typeof resetSendGate === "function" ? resetSendGate(true) : null; });
+  step("recarregar limpo");
   await page.reload();
+  step("abrir a tela");
   /* A sacola só muda dentro da própria vez: a receita roda nela. */
   if (scenario.setup) { await page.evaluate("withCartLock(" + PATROL_SETUP_SCRIPTS[scenario.setup].toString() + ")"); }
   await page.evaluate((targetHash) => {
@@ -317,6 +329,7 @@ async function patrolVariant(browser, variant, scenarios, allFindings, runStats)
   const context = await createVariantContext(browser, variant);
   const pageEvents = [];
   const page = await preparePage(context, pageEvents);
+  page.patrolVariantId = variant.variantId;
   const shotsDirectory = path.join(outputDirectory, "capturas", variant.variantId);
   fs.mkdirSync(shotsDirectory, { recursive: true });
   const clickedKeys = new Set();
@@ -358,6 +371,7 @@ async function patrolVariant(browser, variant, scenarios, allFindings, runStats)
       });
       const before = await readScreenSignature(page);
       runStats.clickCount += 1;
+      page.patrolContext = { variant: variant.variantId, scenario: scenario.scenarioId, step: "toque", action: actionText, since: Date.now() };
       try {
         if (sameTarget.tag === "select") {
           const optionCount = await targetHandle.evaluate((selectElement) => selectElement.options.length);
@@ -404,6 +418,7 @@ async function patrolVariant(browser, variant, scenarios, allFindings, runStats)
         const inputKey = "input|" + inputName + "|" + typedText;
         if (clickedKeys.has(inputKey)) { continue; }
         clickedKeys.add(inputKey);
+        page.patrolContext = { variant: variant.variantId, scenario: scenario.scenarioId, step: "digitar", action: inputName, since: Date.now() };
         await inputHandle.fill(typedText, { timeout: 2000 }).catch(() => {});
         await inputHandle.press("Enter").catch(() => {});
         await page.waitForTimeout(SETTLE_MS);
