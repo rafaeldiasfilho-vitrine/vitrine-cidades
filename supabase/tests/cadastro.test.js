@@ -46,6 +46,8 @@ function draft(n, extra) {
   return Object.assign(data, extra || {});
 }
 function reset() {
+  /* Volta o relógio do banco ao real: um caso anterior pode tê-lo fixado, e aí o "sent" gravado com now() ficava depois do "received". */
+  run("create or replace function private.agora() returns timestamptz language sql volatile set search_path = '' as $$ select clock_timestamp() $$;");
   run("delete from public.pedidos; delete from private.envios;");
   run("delete from public.perfis_aprovados; delete from private.rascunhos; delete from private.midias_publicas; delete from public.membros; delete from public.lojas;");
   run("insert into public.lojas (slug, nome, ativa, aceita_pedidos, farmacia) values ('cad-a','Provisória',false,true,false),('cad-b','Outra',false,false,false),('cad-f','Farmácia',false,false,true);");
