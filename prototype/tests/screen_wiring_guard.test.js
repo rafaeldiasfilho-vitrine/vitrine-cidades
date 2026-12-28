@@ -27,7 +27,7 @@ test("bug copy toast lied: copy button uses the promise-aware helper, not a bare
 });
 
 test("bug payment preselected: checkout builds payment options from the placeholder helper", () => {
-  assert.match(readProjectFile("src/screen_cart_checkout.js"), /buildPaymentOptionList\(business\.paymentMethods\)/);
+  assert.match(readProjectFile("src/screen_cart_checkout.js"), /buildPaymentOptionList\(allowed\)/);
 });
 
 test("bug focus left the sheet on Shift+Tab: product sheet uses the focus-trap helper", () => {
@@ -163,4 +163,8 @@ test("bug prescription photo request: no screen asks the customer to send a pres
 // 2026-12-04, gap (review, LGPD): the order form collected name and address with no notice of where they go.
 test("bug order form without privacy notice: checkout shows the notice from the checkout helper", () => {
   assert.match(readProjectFile("src/screen_cart_checkout.js"), /buildOrderPrivacyNoticeText\(joinNamesInPortuguese\(receiverNames\), appStoresCount > 0\)/);
+});
+
+test("bug liberar o envio preso repetia a mesma chave: a revisão aberta ganha intenção nova", () => {
+  assert.match(readProjectFile("src/screen_order_send.js"), /releaseServerSend\(releasedSlug, releaseButton\.getAttribute\("data-send-key"\)\)\.then[\s\S]{0,300}releasedStep\.sendIntent = newSendIntent\(releasedSlug\)/);
 });

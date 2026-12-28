@@ -2,6 +2,7 @@
 /* Turno noturno + exceção do dono salva pela tela e conferida depois da virada, com e sem recarregar a página.
    Loja fictícia (Lanchonete do Trevo com turno de quinta e sexta das 18h às 02h), nada é enviado e nenhuma rede é usada.
    Uso: NODE_PATH=$(npm root -g) node tools/overnight_reload_flow.js */
+const { launchOffline } = require("./offline_browser.js");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -16,6 +17,7 @@ const check = (name, ok, detail) => { if (!ok) { failures.push(name + (detail ? 
 function makeWork(weeklyHoursText) {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "vitrine-noturno-"));
   fs.cpSync(SOURCE, work, { recursive: true, filter: (from) => !/node_modules|\.git$/.test(from) });
+  require("./presentation_copy.js").allowFilePresentation(work);
   const dataFile = path.join(work, "data", "demo_food_businesses_data.js");
   const data = fs.readFileSync(dataFile, "utf8");
   const hoursStart = data.indexOf("weeklyHours: {", data.indexOf('businessSlug: "' + SLUG + '"'));
@@ -71,7 +73,7 @@ const CASES = [
 ];
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await launchOffline(chromium);
   const works = new Map();
   for (const testCase of CASES) {
     if (!works.has(testCase.week)) { works.set(testCase.week, makeWork(testCase.week)); }

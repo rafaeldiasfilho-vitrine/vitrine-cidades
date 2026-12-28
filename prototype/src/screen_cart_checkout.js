@@ -44,6 +44,13 @@ function readOrderAcceptance(business) {
 // Hours and the owner's exceptions (recess, "fechado hoje") come from the city-dated check; then sold-out items.
 function checkOrderAvailability(business, items) {
   var acceptance = checkBusinessAcceptsOrderToday(business, new Date());
+  if (business.operationUnchecked || (business.serverOperation && business.serverOperation.vale && !business.serverOperation.vale())) {
+    return { code: "ERROR_OPERATION_UNCHECKED", nextOpeningLabel: null, reason: "Não deu para conferir se a loja está aberta. O pedido fica guardado na sacola." };
+  }
+  if (business.serverOperation) {
+    acceptance = business.serverOperation.aberta ? { code: "SUCCESS_BUSINESS_ACCEPTS_ORDER" }
+      : { code: "ERROR_BUSINESS_CLOSED", nextOpeningLabel: acceptance.nextOpeningLabel || null };
+  }
   if (acceptance.code !== "SUCCESS_BUSINESS_ACCEPTS_ORDER") { return acceptance; }
   var availability = checkCartItemsAvailable(business, items, findMenuProductBySlug);
   if (availability.code !== "SUCCESS_ITEMS_AVAILABLE") {
@@ -84,37 +91,32 @@ function buildCartItemRowsHtml(cartGroup) {
       (cartItem.noteText ? '<span class="muted-text block-text">obs: ' + escapeHtmlText(cartItem.noteText) + "</span>" : "") +
       "</span><strong>" + formatPriceCentsAsBRL(calculateItemTotalCents(cartItem)) + "</strong></div>" +
       '<div style="margin-top:8px"><span class="quantity-stepper">' +
-      '<button type="button" data-cart-step="-1" data-item-index="' + itemIndex + '" aria-label="Menos um ' + escapeHtmlText(cartItem.productName) + '">−</button>' +
+      '<button type="button" data-cart-step="-1" data-item-index="' + itemIndex + '" data-line-id="' + escapeHtmlText(cartItem.lineId || "") + '" aria-label="Menos um ' + escapeHtmlText(cartItem.productName) + '">−</button>' +
       "<strong>" + escapeHtmlText(String(cartItem.quantity)) + "</strong>" +
-      '<button type="button" data-cart-step="1" data-item-index="' + itemIndex + '" aria-label="Mais um ' + escapeHtmlText(cartItem.productName) + '">+</button></span></div></div>';
+      '<button type="button" data-cart-step="1" data-item-index="' + itemIndex + '" data-line-id="' + escapeHtmlText(cartItem.lineId || "") + '" aria-label="Mais um ' + escapeHtmlText(cartItem.productName) + '">+</button></span></div></div>';
   }).join("");
 }
 
-/* Troco (cash only) and the store's own Pix key (only if the store registered and confirmed it). Spec v1.1, seção 7. */
+/* Troco (cash only). The app only tells the store how the person will pay: no Pix key, no payment instruction. */
 function buildStorePaymentExtrasHtml(business, storeChoice) {
   var slug = escapeHtmlText(business.businessSlug);
   var isCash = isCashPaymentMethod(storeChoice.paymentMethodName);
-  var pixOffer = buildPixCopyOffer(business, storeChoice.paymentMethodName);
   return '<div class="field-group" data-store-change-group="' + slug + '"' + (isCash ? "" : " hidden") + '><label class="field-label" for="checkout-change-input-' + slug + '">Troco para quanto?</label>' +
     '<input id="checkout-change-input-' + slug + '" class="field-input" inputmode="decimal" placeholder="Opcional: R$ 50,00" autocomplete="off" data-store-change="' + slug + '" aria-describedby="error-change-' + slug + '" value="' + escapeHtmlText(storeChoice.changeForText) + '">' +
-    '<div class="field-error-text" id="error-change-' + slug + '" role="alert"></div></div>' +
-    '<div class="pix-offer" data-store-pix="' + slug + '"' + (pixOffer.code === "SUCCESS_PIX_OFFER" ? "" : " hidden") + ">" + buildPixOfferInnerHtml(pixOffer) + "</div>";
-}
-
-function buildPixOfferInnerHtml(pixOffer) {
-  if (pixOffer.code !== "SUCCESS_PIX_OFFER") { return ""; }
-  return '<p class="pix-offer-key"><span class="muted-text">Chave Pix da loja</span><strong>' + escapeHtmlText(pixOffer.pixKey) + "</strong></p>" +
-    '<button type="button" class="ghost-button" data-copy-pix="' + escapeHtmlText(pixOffer.pixKey) + '">Copiar chave Pix</button>' +
-    '<p class="field-hint-text">' + escapeHtmlText(pixOffer.noteText) + "</p>";
+    '<div class="field-error-text" id="error-change-' + slug + '" role="alert"></div></div>';
 }
 
 function refreshStorePaymentExtras(screenRootElement, business) {
-  var storeChoice = readStoreChoice(business);
   var changeGroup = screenRootElement.querySelector('[data-store-change-group="' + business.businessSlug + '"]');
-  if (changeGroup) { changeGroup.hidden = !isCashPaymentMethod(storeChoice.paymentMethodName); }
-  var pixOffer = buildPixCopyOffer(business, storeChoice.paymentMethodName);
-  var pixContainer = screenRootElement.querySelector('[data-store-pix="' + business.businessSlug + '"]');
-  if (pixContainer) { pixContainer.hidden = pixOffer.code !== "SUCCESS_PIX_OFFER"; pixContainer.innerHTML = buildPixOfferInnerHtml(pixOffer); }
+  if (changeGroup) { changeGroup.hidden = !isCashPaymentMethod(readStoreChoice(business).paymentMethodName); }
+}
+
+function buildStorePaymentOptionsHtml(business, storeChoice) {
+  var allowed = business.paymentMethods.filter(function (method) { return isPaymentAllowedForMode(method, storeChoice.deliveryMode); });
+  return buildPaymentOptionList(allowed).options.map(function (paymentOption) {
+    return '<option value="' + escapeHtmlText(paymentOption.optionValue) + '"' + (paymentOption.optionValue === storeChoice.paymentMethodName ? " selected" : "") + ">" +
+      escapeHtmlText(paymentOption.optionLabel) + "</option>";
+  }).join("");
 }
 
 /* Delivery/pickup and payment of one store, plus its own closed notice and made-to-order hint. */
@@ -125,10 +127,7 @@ function buildStoreOptionsHtml(cartEntry) {
   var modeButtons = "";
   if (business.deliveryAvailable) { modeButtons += '<button type="button" data-store-mode="delivery" data-business-slug="' + businessSlug + '" aria-pressed="' + (storeChoice.deliveryMode === "delivery") + '"' + (storeChoice.deliveryMode === "delivery" ? ' class="segment-active"' : "") + ">Entrega</button>"; }
   if (business.pickupAvailable) { modeButtons += '<button type="button" data-store-mode="pickup" data-business-slug="' + businessSlug + '" aria-pressed="' + (storeChoice.deliveryMode === "pickup") + '"' + (storeChoice.deliveryMode === "pickup" ? ' class="segment-active"' : "") + ">Retirada</button>"; }
-  var paymentOptions = buildPaymentOptionList(business.paymentMethods).options.map(function (paymentOption) {
-    return '<option value="' + escapeHtmlText(paymentOption.optionValue) + '"' + (paymentOption.optionValue === storeChoice.paymentMethodName ? " selected" : "") + ">" +
-      escapeHtmlText(paymentOption.optionLabel) + "</option>";
-  }).join("");
+  var paymentOptions = buildStorePaymentOptionsHtml(business, storeChoice);
   var earliestOrder = buildEarliestOrderDateText(cartEntry.cartGroup.items, new Date(), business.weeklyHours);
   var paymentFieldId = "checkout-payment-select-" + businessSlug;
   return '<div class="cart-store-options"><div class="segmented-control" role="group" aria-label="Entrega ou retirada em ' + escapeHtmlText(business.businessName) + '">' + modeButtons + "</div>" +
@@ -200,7 +199,7 @@ function buildCustomerFieldsHtml(cartEntries) {
 function buildRememberDataHtml() {
   var hasSavedData = readSavedCheckoutCustomer() !== null;
   return '<div class="remember-data"><label class="owner-daily-switch"><input type="checkbox" id="checkout-remember-input"' + (hasSavedData ? " checked" : "") + ">" +
-    '<span><strong>Lembrar meus dados neste aparelho</strong><span class="muted-text block-text">Para o próximo pedido. Não vão para servidor nenhum; somem em ' + SAVED_CHECKOUT_RETENTION_DAYS + " dias.</span></span></label>" +
+    '<span><strong>Lembrar meus dados neste aparelho</strong><span class="muted-text block-text">Para o próximo pedido. ' + (isUsingServerOrders() ? "Esta cópia fica só no aparelho; some em " : "Não vão para servidor nenhum; somem em ") + SAVED_CHECKOUT_RETENTION_DAYS + " dias.</span></span></label>" +
     (hasSavedData ? '<button type="button" class="ghost-button" id="checkout-forget-button">Apagar dados salvos</button>' : "") + "</div>";
 }
 
@@ -233,7 +232,7 @@ function buildCartTotalsHtml(cartEntries) {
   return '<div class="totals-box">' + storeLines +
     '<div class="totals-line totals-grand"><span>' + buildBagTotalLabel(cartEntries) + "</span><span>" +
     formatPriceCentsAsBRL(calculateBagGrandTotalCents(cartEntries)) + "</span></div>" +
-    (cartEntries.length > 1 ? '<p class="totals-split-note">Cada loja cobra a parte dela, na entrega ou no Pix dela.</p>' : "") + "</div>";
+    (cartEntries.length > 1 ? '<p class="totals-split-note">Cada loja cobra a parte dela. A Vitrine só informa a forma que você escolheu.</p>' : "") + "</div>";
 }
 
 /* The footer sits just above the bottom navigation while the form scrolls, so the total and the button are always in
@@ -255,8 +254,10 @@ function countOpenCartStores(cartEntries) {
 function buildSendButtonLabel(cartEntries) {
   var openCount = countOpenCartStores(cartEntries);
   if (openCount === 0) {
-    var hasUnavailableItem = cartEntries.some(function (entry) { return readOrderAcceptance(entry.business).code === "ERROR_PRODUCT_SOLD_OUT"; });
-    return hasUnavailableItem ? "Revise os itens indisponíveis" : "Lojas fechadas agora";
+    var blockCodes = cartEntries.map(function (entry) { return readOrderAcceptance(entry.business).code; });
+    if (blockCodes.indexOf("ERROR_PRODUCT_SOLD_OUT") !== -1) { return "Revise os itens indisponíveis"; }
+    if (blockCodes.indexOf("ERROR_OPERATION_UNCHECKED") !== -1) { return "Não deu para conferir a loja"; }
+    return "Lojas fechadas agora";
   }
   return openCount > 1 ? "Revisar e enviar (" + openCount + " lojas)" : "Revisar e enviar";
 }
@@ -286,24 +287,53 @@ function buildEmptyBagHtml() {
 }
 
 function renderCartScreen(screenRootElement) {
+  /* Sacola que não pôde ser lida não é sacola vazia. */
+  if (typeof isCartUnread === "function" && isCartUnread()) {
+    screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Sacola</h1></div><p class="manager-meta" role="status">Ainda não deu para abrir a sacola deste aparelho. Nada foi apagado.</p><button type="button" class="primary-button" id="cart-retry-button">Tentar de novo</button>';
+    document.getElementById("cart-retry-button").addEventListener("click", function () {
+      openStoredCart().then(function () { if (window.location.hash === "#/carrinho") { renderCartScreen(screenRootElement); } });
+    });
+    return;
+  }
   var cartEntries = readCartBusinesses();
-  if (cartEntries.length === 0) { screenRootElement.innerHTML = buildEmptyBagHtml(); return; }
+  var isLost = typeof isCartLost === "function" && isCartLost();
+  var lostHtml = isLost ? '<div role="status"><p class="manager-meta">A sacola guardada neste aparelho se perdeu. Não foi você que apagou: confira antes de pedir.</p><button type="button" class="ghost-button" id="cart-lost-button">Entendi</button></div>' : "";
+  var wireLostButton = function () {
+    if (!isLost) { return; }
+    document.getElementById("cart-lost-button").addEventListener("click", function () {
+      acknowledgeCartLoss().then(function () { renderCartScreen(screenRootElement); }, function () { /* já avisado */ });
+    });
+  };
+  /* Pergunta pendente: nenhum pedido sai antes da resposta. */
+  if (typeof isCartEraseAsked === "function" && isCartEraseAsked()) {
+    screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Sacola</h1></div><p class="manager-meta" role="status">O aviso desta sacola sumiu ou ficou vazio, talvez por outra versão do Vitrine. A sacola continua guardada. Apagar?</p><button type="button" class="primary-button" id="cart-erase-too-button">Apagar a sacola</button><button type="button" class="ghost-button" id="cart-keep-button">Manter a sacola</button>';
+    var ticket = cartEraseTicket();
+    [["cart-erase-too-button", true], ["cart-keep-button", false]].forEach(function (choice) {
+      document.getElementById(choice[0]).addEventListener("click", function () {
+        answerCartErase(ticket, choice[1]).then(function () { renderCartScreen(screenRootElement); }, function () { /* já avisado */ });
+      });
+    });
+    return;
+  }
+  if (cartEntries.length === 0) { screenRootElement.innerHTML = lostHtml + buildEmptyBagHtml(); wireLostButton(); return; }
   var openStoresCount = countOpenCartStores(cartEntries);
   /* checkout-main / checkout-side are two columns on a computer; on a phone they are display: contents, so the
      footer still sticks above the bottom bar. */
   screenRootElement.innerHTML = '<div class="screen-header"><h1 class="screen-title">Sacola' +
-    (cartEntries.length > 1 ? ' <span class="screen-title-count">· ' + cartEntries.length + " lojas</span>" : "") + "</h1></div>" +
+    (cartEntries.length > 1 ? ' <span class="screen-title-count">· ' + cartEntries.length + " lojas</span>" : "") + "</h1></div>" + lostHtml +
     '<div class="checkout-layout"><div class="checkout-main">' +
     cartEntries.map(buildCartStoreCardHtml).join("") +
     '<a class="cart-add-store" href="#/">+ Pedir em mais uma loja</a>' +
     buildCustomerFieldsHtml(cartEntries) + "</div>" +
     '<div class="checkout-side">' + buildCartTotalsHtml(cartEntries) +
-    '<div class="demo-footer-note">Na demonstração, o pedido pelo app fica neste aparelho (veja no Painel do dono) e o de WhatsApp vai para um número de teste seu.</div>' +
+    '<div class="demo-footer-note">' + (isUsingServerOrders() ? "Teste com servidor: o pedido pelo app é gravado no banco e chega no painel da loja; o de WhatsApp vai para um número de teste seu."
+      : "Na demonstração, o pedido pelo app fica neste aparelho (veja no Painel do dono) e o de WhatsApp vai para um número de teste seu.") + "</div>" +
     '<div class="checkout-footer" id="checkout-footer"><div class="checkout-footer-total"><span>' + buildBagTotalLabel(cartEntries) + "</span>" +
     '<strong id="checkout-footer-total-value">' + buildRollingNumberHtml(formatPriceCentsAsBRL(calculateBagGrandTotalCents(cartEntries))) + "</strong></div>" +
     '<p class="checkout-footer-fee-note" id="checkout-footer-fee-note"' + (cartEntries.some(isStoreFeeToAgree) ? "" : " hidden") + ">+ entrega a combinar com a loja</p>" +
     '<button class="primary-button" id="generate-order-button"' + (openStoresCount === 0 ? " disabled" : "") + ">" + escapeHtmlText(buildSendButtonLabel(cartEntries)) + "</button></div></div></div>";
   placeCheckoutFooterAboveNavigation();
+  wireLostButton();
 
   function refreshTotalsView() {
     cartEntries.forEach(function (cartEntry) {
@@ -338,13 +368,6 @@ function renderCartScreen(screenRootElement) {
       storeInput.addEventListener("input", function () { updateStoreChoice(storeInput.getAttribute(fieldPair[0]), fieldPair[1], storeInput.value); });
     });
   });
-  screenRootElement.addEventListener("click", function (clickEvent) {
-    var copyButton = clickEvent.target.closest ? clickEvent.target.closest("[data-copy-pix]") : null;
-    if (!copyButton) { return; }
-    copyTextWithClipboardApi(navigator.clipboard, copyButton.getAttribute("data-copy-pix")).then(function (copyResult) {
-      showToastMessage(copyResult.code === "SUCCESS_COPIED" ? "Chave Pix copiada. Pague no app do seu banco." : "Não deu para copiar. Toque e segure a chave para copiar.");
-    });
-  });
   var forgetButton = document.getElementById("checkout-forget-button");
   if (forgetButton) {
     forgetButton.addEventListener("click", function () {
@@ -363,18 +386,24 @@ function renderCartScreen(screenRootElement) {
         sameStoreButton.classList.toggle("segment-active", isSelectedMode);
         sameStoreButton.setAttribute("aria-pressed", isSelectedMode ? "true" : "false");
       });
+      var business = findDemoBusinessBySlug(businessSlug);
+      if (!isPaymentAllowedForMode(readStoreChoice(business).paymentMethodName, readStoreChoice(business).deliveryMode)) { updateStoreChoice(businessSlug, "paymentMethodName", ""); }
+      var paymentSelect = screenRootElement.querySelector('[data-store-payment="' + businessSlug + '"]');
+      if (paymentSelect) { paymentSelect.innerHTML = buildStorePaymentOptionsHtml(business, readStoreChoice(business)); }
+      refreshStorePaymentExtras(screenRootElement, business);
       refreshTotalsView();
     });
   });
   screenRootElement.querySelectorAll("[data-cart-step]").forEach(function (stepButton) {
     stepButton.addEventListener("click", function () {
-      var itemIndex = Number(stepButton.getAttribute("data-item-index"));
-      var currentItem = CURRENT_CART_STATE.items[itemIndex];
       var stepDirection = stepButton.getAttribute("data-cart-step");
-      changeCurrentCartItemQuantity(itemIndex, currentItem.quantity + Number(stepDirection));
-      renderCartScreen(screenRootElement);
-      var sameStepButton = screenRootElement.querySelector('[data-cart-step="' + stepDirection + '"][data-item-index="' + itemIndex + '"]');
-      if (sameStepButton) { sameStepButton.focus(); } else { focusScreenHeading(screenRootElement); }
+      var lineId = stepButton.getAttribute("data-line-id");
+      withCartLock(function () { changeCurrentCartItemQuantity(lineId, Number(stepDirection)); }).then(function () {
+        if (window.location.hash.indexOf("#/carrinho") !== 0) { return; }
+        renderCartScreen(screenRootElement);
+        var sameStepButton = screenRootElement.querySelector('[data-cart-step="' + stepDirection + '"][data-line-id="' + lineId + '"]');
+        if (sameStepButton) { sameStepButton.focus(); } else { focusScreenHeading(screenRootElement); }
+      }, function () { /* já avisado */ });
     });
   });
   document.getElementById("generate-order-button").addEventListener("click", function () { handleGenerateOrderClick(cartEntries); });
@@ -405,6 +434,15 @@ function readCheckoutCustomer() {
 
 function handleGenerateOrderClick(cartEntries) {
   clearCheckoutErrors();
+  /* Outra aba pode ter enviado ou mudado a sacola: nunca montar o pedido em cima de uma sacola velha. */
+  var shownCart = JSON.stringify(CURRENT_CART_STATE.items);
+  /* A cópia é atualizada quando outra aba grava; o envio confere de novo dentro da própria vez. */
+  loadCartStateFromStorage();
+  if (JSON.stringify(CURRENT_CART_STATE.items) !== shownCart) {
+    renderCartScreen(document.getElementById("screen-root"));
+    showToastMessage("Sua sacola mudou em outra aba. Confira antes de enviar.");
+    return;
+  }
   var acceptsNowBySlug = {};
   var storeChoices = {};
   cartEntries.forEach(function (cartEntry) {

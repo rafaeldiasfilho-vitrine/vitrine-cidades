@@ -10,14 +10,17 @@ var COMMUNITY_ERROR_MESSAGES = {
 };
 
 function buildReportErrorButtonHtml(business) {
+  if (typeof areDemoToolsAllowed === "function" && !areDemoToolsAllowed()) { return ""; }
   return '<div class="report-error-line"><button type="button" class="report-error-button" data-report-error-slug="' + escapeHtmlText(business.businessSlug) + '">Algo errado aqui? Informar erro</button></div>';
 }
 
 function buildSuggestStoreLinkHtml(introText) {
+  if (typeof areDemoToolsAllowed === "function" && !areDemoToolsAllowed()) { return ""; }
   return '<a class="suggest-store-link" href="#/sugerir"><span aria-hidden="true">➕</span> ' + escapeHtmlText(introText) + "</a>";
 }
 
 function buildInterestButtonHtml(business, menuProduct) {
+  if (typeof areDemoToolsAllowed === "function" && !areDemoToolsAllowed()) { return ""; }
   var alreadyCounted = readHasInterestToday(business.businessSlug, menuProduct.productSlug);
   return '<div class="interest-line"><button type="button" class="interest-button" data-interest-product="' + escapeHtmlText(menuProduct.productSlug) + '" aria-label="Tenho interesse em ' + escapeHtmlText(menuProduct.productName) + '"' +
     (alreadyCounted ? ' disabled aria-disabled="true">Interesse anotado ✓' : ">Tenho interesse") + "</button></div>";
@@ -33,7 +36,7 @@ function openErrorReportSheet(business, opener) {
   overlayElement.innerHTML = '<div class="product-sheet" role="dialog" aria-modal="true" aria-labelledby="report-title">' +
     '<div class="sheet-head"><h2 class="sheet-title" id="report-title" tabindex="-1">Informar erro em ' + escapeHtmlText(business.businessName) + "</h2>" +
     '<button type="button" class="sheet-close-button" id="report-close" aria-label="Fechar">✕</button></div>' +
-    '<p class="muted-text">Seu aviso vai para a loja conferir. Ele não muda nada sozinho e não pede seu nome nem seu telefone.</p>' +
+    '<p class="muted-text">Demonstração: o aviso fica só neste aparelho e não chega à loja. Ele não muda nada sozinho e não pede seu nome nem seu telefone.</p>' +
     '<fieldset class="report-reasons"><legend class="field-label">O que está errado?</legend>' + reasonRows + "</fieldset>" +
     '<div class="field-group" style="margin:14px 0"><label class="field-label" for="report-note">Quer explicar? (opcional)</label>' +
     '<input id="report-note" class="field-input" maxlength="200" placeholder="Ex.: o número agora termina em 45"></div>' +
@@ -61,7 +64,7 @@ function openErrorReportSheet(business, opener) {
       return;
     }
     closeSheet();
-    showToastMessage("Obrigado! A loja vai conferir o aviso.");
+    showToastMessage("Aviso de demonstração guardado só neste aparelho.");
   });
   overlayElement.querySelector("#report-title").focus();
 }

@@ -73,8 +73,8 @@ function buildPlanSwitchHtml(business) {
     '<ul class="plan-feature-list">' + buildPlanFeaturesHtml(business) + "</ul></div>";
 }
 
-function renderMerchantPanelScreen(screenRootElement) {
-  var business = findDemoBusinessBySlug(MERCHANT_PANEL_BUSINESS_SLUG) || DEMO_FOOD_BUSINESSES[0];
+function renderMerchantPanelScreen(screenRootElement, routeBusinessSlug) {
+  var business = DEMO_FOOD_BUSINESSES.filter(function (foodBusiness) { return foodBusiness.businessSlug === routeBusinessSlug; })[0] || findDemoBusinessBySlug(MERCHANT_PANEL_BUSINESS_SLUG) || DEMO_FOOD_BUSINESSES[0];
   MERCHANT_PANEL_BUSINESS_SLUG = business.businessSlug;
   var businessOptions = DEMO_FOOD_BUSINESSES.map(function (foodBusiness) {
     return '<option value="' + escapeHtmlText(foodBusiness.businessSlug) + '"' + (foodBusiness.businessSlug === business.businessSlug ? " selected" : "") + ">" +
@@ -87,13 +87,16 @@ function renderMerchantPanelScreen(screenRootElement) {
     buildOwnerDailyHtml(business) +
     buildPlanSwitchHtml(business) +
     buildProductAdEditorHtml(business) +
-    '<h2 class="section-heading">Acabou algum produto? Marque e pronto</h2>' +
+    '<h2 class="section-heading">Acabou algum produto? Marque aqui</h2>' +
+    '<p class="muted-text sold-out-scope-note" role="note" style="margin:0 16px 8px"><strong>Vale só neste navegador.</strong> A marca não é enviada aos clientes nem a outros aparelhos' +
+    ": quem estiver com a loja aberta em outro lugar ainda vê e pode pedir o produto." +
+    ' Nesta demonstração, não use como aviso aos clientes.</p>' +
     '<div class="business-list" style="padding:0 14px">' + buildSoldOutSwitchesHtml(business) + "</div>" +
-    '<div style="text-align:center; margin:14px 0"><a class="ghost-button" href="#/loja/' + escapeHtmlText(business.businessSlug) + '">Ver como o cliente vê</a> <a class="ghost-button" href="#/divulgar">Folheto com QR code</a> <a class="ghost-button" href="#/planos">Comparar planos</a></div>' +
+    '<div style="text-align:center; margin:14px 0"><a class="ghost-button" href="#/loja/' + escapeHtmlText(business.businessSlug) + '">Ver prévia neste navegador</a> <a class="ghost-button" href="#/divulgar">Folheto com QR code</a> <a class="ghost-button" href="#/planos">Comparar planos</a></div>' +
     '<h2 class="section-heading">Pedidos de hoje (exemplos)</h2>' +
     '<p class="muted-text" style="margin:0 16px">Os pedidos chegam no WhatsApp do comércio, já organizados assim:</p>' +
     '<div class="whatsapp-preview-backdrop" id="panel-sample-orders">' + buildSampleOrdersHtml(business) + "</div>" +
-    '<div class="demo-footer-note">Simulação: as mudanças valem só até recarregar a página.</div>';
+    '<div class="demo-footer-note">Simulação: horário de hoje, “acabou” (até você marcar que voltou) e “feito hoje” ficam só neste navegador e não chegam aos clientes nem a outros aparelhos; o resto vale só até recarregar a página.</div>';
 
   wireOwnerDaily(screenRootElement, business, function () {
     var keptScrollY = window.scrollY;
@@ -107,7 +110,9 @@ function renderMerchantPanelScreen(screenRootElement) {
   });
   document.getElementById("panel-business-select").addEventListener("change", function (changeEvent) {
     MERCHANT_PANEL_BUSINESS_SLUG = changeEvent.target.value;
-    renderMerchantPanelScreen(screenRootElement);
+    /* the chosen store goes into the address (no new history entry), so a reload keeps it */
+    window.history.replaceState(null, "", "#/painel/" + encodeURIComponent(changeEvent.target.value));
+    renderMerchantPanelScreen(screenRootElement, changeEvent.target.value);
   });
   document.getElementById("panel-plan-select").addEventListener("change", function (changeEvent) {
     var switchResult = setMerchantPlanInBusiness(findDemoBusinessBySlug(MERCHANT_PANEL_BUSINESS_SLUG), changeEvent.target.value);
@@ -122,9 +127,10 @@ function renderMerchantPanelScreen(screenRootElement) {
       var toggleResult = setProductSoldOutInBusiness(findDemoBusinessBySlug(MERCHANT_PANEL_BUSINESS_SLUG), productSlug, soldOutCheckbox.checked);
       if (toggleResult.code !== "SUCCESS_SOLD_OUT_UPDATED") { showToastMessage("Não deu para atualizar esse produto."); return; }
       replaceDemoFoodBusiness(toggleResult.business);
+      setProductSoldOutMark(toggleResult.business.businessSlug, productSlug, soldOutCheckbox.checked);
       screenRootElement.querySelector('[data-sold-out-state="' + productSlug + '"]').textContent = soldOutCheckbox.checked ? "esgotado" : "disponível";
       document.getElementById("panel-sample-orders").innerHTML = buildSampleOrdersHtml(toggleResult.business);
-      showToastMessage(soldOutCheckbox.checked ? "Pronto: os clientes já veem como esgotado." : "Pronto: o produto voltou para o cardápio.");
+      showToastMessage(soldOutCheckbox.checked ? "Marcado como esgotado só neste navegador. Os clientes ainda não veem." : "Marcado como disponível de novo, só neste navegador.");
     });
   });
 }

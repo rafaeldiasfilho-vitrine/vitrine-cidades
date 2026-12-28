@@ -1,0 +1,401 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; connect-src https://*.supabase.co"><title>Vitrine Cidades • Minha loja</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#181818;background:#f7f7f5;font:16px/1.5 system-ui;overflow-wrap:anywhere}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{background:white;border-bottom:1px solid #ddd;padding:16px max(5vw,16px)}b.logo{font-size:21px;letter-spacing:-1px}.logo i{font:bold 34px Arial;letter-spacing:-4px;margin-right:12px}.logo i:after{content:"";display:inline-block;background:#e02e34;width:8px;height:8px;border-radius:50%}main{max-width:1040px;margin:auto;padding:32px 16px 70px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:32px}nav{display:flex;flex-direction:column;gap:6px}button,input,select{font:inherit;border:1px solid #ccc;border-radius:10px;color:inherit;background:white;padding:11px 14px;max-width:100%;min-height:46px}button{font-weight:650;cursor:pointer}button:hover{border-color:#111}button.primary,nav strong{background:#151515;color:white;border-color:#151515}nav span,nav strong{padding:12px;border-radius:10px}article,section{background:white;border:1px solid #ddd;border-radius:18px;padding:clamp(14px,3vw,30px);margin-bottom:18px;min-width:0}section{background:#fafaf9;border-radius:12px;padding:16px}h1{font-size:clamp(28px,4vw,42px);line-height:1.09;letter-spacing:-1.4px;margin:8px 0 20px}h2{letter-spacing:-.6px;font-size:21px;margin:10px 0}small,p,nav span{color:#575757}small{font-size:14px}em{font:700 12px system-ui;color:#ae1723;letter-spacing:1.4px;text-transform:uppercase}label{font-size:15px;font-weight:600;display:block;margin:14px 0}input,select{display:block;width:100%;margin-top:5px;min-width:0;font-size:16px;font-weight:400}input[type=checkbox]{accent-color:#111;width:21px;height:21px;min-height:0;margin:0}.check{display:flex;align-items:center;gap:10px;min-height:45px;margin:3px 0}input[type=checkbox]{flex:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:0 16px}footer{padding-top:20px;border-top:1px solid #ddd;margin-top:20px}img{width:125px;height:105px;object-fit:cover;border-radius:10px;margin-right:5px}aside{border-left:4px solid #dc2634;padding:10px 14px;background:#fff1f2;margin:12px 0}dialog{border:0;border-radius:18px;max-width:min(90vw,440px)}dialog::backdrop{background:#0008}:focus-visible{outline:3px solid #bc2231;outline-offset:3px}h1:focus{outline:none}button:disabled{opacity:.45;cursor:default}hr{border:none;border-top:1px solid #ddd;margin:23px 0}
+@media(max-width:720px){main{display:block;padding-top:14px}nav{flex-direction:row;margin-bottom:16px}nav span,nav strong{flex:1;font-size:0;padding:4px;background:#ddd}nav strong{background:#db1c2e}header{padding:10px 14px}.logo{font-size:19px!important}header small{font-size:12px}}
+</style>
+<header><b class="logo"><i>V</i>Vitrine Cidades</b><small id="saved" role="status">Demonstração local</small></header><div style="padding:12px;text-align:center"><a href="index.html#/">Voltar à Vitrine</a><br><span id="where">Simulação neste aparelho • use dados fictícios</span></div><main id="screen-root"><nav></nav><div><article id="app"></article><small id="note">Simulação • Use dados fictícios. Nada é enviado ou publicado. Rascunho salvo neste navegador quando disponível.</small></div></main><dialog><h2 id="message"></h2><p>Simulação encerrada aqui. Nenhum pedido, pagamento, contato ou reserva foi realizado.</p><button onclick="this.closest('dialog').close()">Entendi</button></dialog>
+<script>
+/* O cadastro também pode abrir antes do service worker. Não inicia o formulário/login se um arquivo não carregou. */
+(function () {
+  function fail() {
+    if (window.vitrineSignupLoadFailed) { return; }
+    window.vitrineSignupLoadFailed = true;
+    document.querySelector("#screen-root").innerHTML = '<article><h1>Não deu para abrir o cadastro agora.</h1><p>Conecte-se e tente de novo.</p><button type="button" onclick="location.reload()">Tentar de novo</button></article>';
+  }
+  window.addEventListener("error", function (e) {
+    var target = e.target;
+    if ((target && target.tagName === "SCRIPT" && /\/(src|data)\//.test(target.src || "")) ||
+        (target === window && /\/(src|data)\//.test(e.filename || ""))) { fail(); }
+  }, true);
+})();
+</script>
+<script src="data/environment_config.js?v=0858cc180b" data-integrity="sha256-Yvg1Jr20UyUdDVJLQ3+Qd7kW2s4xNDjNxU5b2dXw0Jk="></script>
+<script src="data/server_config.js?v=0858cc180b" data-integrity="sha256-GiLKGoJjz4stf4/JUH4pSXVLEBUWAWJRJ3Xd0Tsp2cw="></script>
+<script src="src/server_environment_gate.js?v=0858cc180b" data-integrity="sha256-+ll03Ju9ECpuJ7IV068n1wYpHNyrSeOGq/BCHDKaO0c="></script>
+<script src="src/server_orders_logic.js?v=0858cc180b" data-integrity="sha256-BSyYBfdloEZmqrdy5nMpJHGLrrfylgbjGUbViKJREHE="></script>
+<script src="src/server_orders_state.js?v=0858cc180b" data-integrity="sha256-zqtfBFn62DUjqKHk5+tm1rN9Ug/dWTC23pP/d7kYQmE="></script>
+<script src="src/app_profile_logic.js?v=0858cc180b" data-integrity="sha256-pwAmQ3boDS3MpzxE19bDdxJLorssTD4Fx32TH6JIbto="></script>
+<script src="src/local_profile_gate.js?v=0858cc180b" data-integrity="sha256-2o3eP8UkwC3vJOR+Sm5rhe9rXajXiPRbavW3cUqymTU="></script>
+<script src="src/signup_server_logic.js?v=0858cc180b" data-integrity="sha256-+iUCLgqJEORsgn1I2wj+lCU7KcvzBQZR33UpurmQ4Hc="></script>
+<script src="src/signup_server.js?v=0858cc180b" data-integrity="sha256-RyB/yzGOiePwuV8e12BB5SHzpgHQKTYIyAXR1pOjJhw="></script>
+<script>
+/* Interrompe a inicialização antes de ler/escrever estado ou iniciar login. */
+if (window.vitrineSignupLoadFailed) { throw new Error("Carga incompleta do cadastro"); }
+const $=s=>document.querySelector(s),names=['Alimentação','Beleza e horários','Serviços por orçamento','Varejo','Farmácia'],steps=['Nicho','Perfil','Conteúdo','Prévia','Análise']
+let key='vitrine-profile-demo-1'
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const days=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo']
+const blank=()=>days.map(()=>[])
+const fmt=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t)
+const keys=['mon','tue','wed','thu','fri','sat','sun']
+function packed(a){return Object.fromEntries(keys.map((key,i)=>[key,a[i]]))}
+function week(h){let a=keys.map(k=>structuredClone(h[k]))
+ if(!Array.isArray(a)||a.length!==7||a.some(l=>!Array.isArray(l)||l.some(p=>!Array.isArray(p)||p.length!==2||!p.every(fmt))))throw Error()
+ return a}
+function issue(a){
+ let used=new Map()
+ for(let i=0;i<7;i++)for(let [x,y] of a[i]){
+ if(x===y)return days[i]+' precisa de horários diferentes.'
+ let min=t=>+t.slice(0,2)*60 + Number(t.slice(3))
+ for(let j=min(x);j<min(y)+(y<x?1440:0);j++){
+ let k=(1440*i+j)%10080
+ if(used.has(k))return 'Turnos sobrepostos em '+days[Math.floor(k/1440)].toLowerCase()+'. Confira o dia anterior também.'
+ used.set(k,i)
+ }}
+ return ''
+}
+function summary(a,i){
+ let lines=a[i].map(([x,y])=>x+' – '+y+(y<x?' (+1 dia)':''))
+ for(let [x,y] of a[(i+6)%7])if(y<x&&y!=='00:00')lines.unshift('Até '+y+' do turno anterior')
+ return lines.join(' · ')||'Fechado'
+}
+function schedule(a,edit=false){
+ return '<div class=week><h2>Horário semanal</h2><small>Ibirá • horário de Brasília • 24 h<br>'+ (d.n===4?'O plantão é informado à parte.':'Horário de atendimento. Não garante agendamento.')+'</small>'+
+ (edit? '<div id=panel></div><datalist id=clock>'+Array.from({length:48},(_,i)=>'<option value="'+String(i>>1).padStart(2,'0')+(i%2?':30':':00')+'"></option>').join('')+'</datalist>' :'')+days.map((day,i)=>'<div class=day><div><b>'+day+'</b><br>'+summary(a,i)+'</div>'+(edit?'<button type=button id=day'+i+' onclick="single('+i+')">Editar '+day.toLowerCase()+'</button>':'')+'</div>').join('')+'</div>'
+}
+function quick(){return {ids:[],rows:[['','']]}}
+function panel(){
+ let q=d.temp||quick(),one=q.i!==undefined
+ $('#panel').innerHTML='<h3 tabindex=-1>'+(one?days[q.i]+' • ajuste individual':'Mesmo horário em vários dias')+'</h3>'+
+ (one?'': '<div class=chips>'+days.map((day,i)=>'<label><input type=checkbox aria-label="'+day+'" id=c'+i+' '+(q.ids.includes(i)?'checked':'')+' onchange="buffer()">'+day.slice(0,3)+'</label>').join('')+'</div>')+
+ '<small>Use HH:MM. Se terminar antes do início, o turno acaba no dia seguinte.</small>'+
+ q.rows.map(([x,y],i)=>'<div class=times><label>Abre<input id=a'+i+' placeholder="08:00" list=clock maxlength=5 value="'+esc(x)+'" oninput="buffer()"></label><label>Fecha<input id=b'+i+' placeholder="18:00" list=clock maxlength=5 value="'+esc(y)+'" oninput="buffer()"></label></div>'+(q.rows.length>1?btn('Remover turno '+(i+1),'drop('+i+')'):'')).join('')+
+ '<div class=tools>'+btn('+ Adicionar turno','addShift()')+'<label>Copiar horário de<select id=copy onchange="copyDay(this.value)"><option value="">Escolha o dia</option>'+days.map((day,i)=>week(d.weeklyHours)[i].length?'<option value="'+i+'">'+day+'</option>':'').join('')+'</select></label></div><small>Substitui os turnos '+(one?'deste dia':'dos dias marcados')+' ao aplicar.</small><div class=tools>'+btn(one?'Salvar '+days[q.i].toLowerCase():'Aplicar aos dias selecionados','applyHours()',true)+btn(one?'Fechar neste dia':'Marcar como fechados','applyHours(true)')+ (d.temp?btn('Cancelar edição','clearEdit()'):'')+'</div><div role=alert id=warn></div>'
+}
+function buffer(){
+ let q=d.temp||quick()
+ if(q.i===undefined)q.ids=days.map((_,i)=>i).filter(i=>$('#c'+i).checked)
+ q.rows=q.rows.map((_,i)=>[$('#a'+i).value,$('#b'+i).value]);d.temp=q;save()
+ if(!$('#cancel')&&!Array.from($('#panel').querySelectorAll('button')).some(b=>b.textContent==='Cancelar edição'))$('#panel').insertAdjacentHTML('beforeend','<button id=cancel type=button onclick="clearEdit()">Cancelar edição</button>')
+}
+function refresh(){save();panel();$('#panel h3').focus()}
+function clearEdit(){delete d.temp;refresh()}
+function single(i){
+ if(d.temp&&!confirm('Descartar a edição ainda não aplicada?'))return
+ let rows=week(d.weeklyHours)[i];d.temp={i,ids:[i],rows:rows.length?rows:[['','']]};refresh()
+}
+function copyDay(i){if(i==='')return;buffer();d.temp.rows=week(d.weeklyHours)[+i];refresh()}
+function addShift(){buffer();d.temp.rows.push(['','']);refresh();$('#a'+(d.temp.rows.length-1)).focus()}
+function drop(i){buffer();d.temp.rows.splice(i,1);refresh()}
+function applyHours(close=false){
+ buffer();let {ids,rows}=d.temp,a=week(d.weeklyHours),warn=t=>$('#warn').textContent=t
+ if(!ids.length)return warn('Selecione pelo menos um dia.')
+ if(!close&&rows.some(p=>!p.every(fmt)))return warn('Use horários válidos de 00:00 até 23:59.')
+ ids.forEach(i=>a[i]=close?[]:rows)
+ let msg=issue(a);if(msg)return warn(msg)
+ d.weeklyHours=packed(a);delete d.temp;save();render(false);$('#day'+ids[0]).focus()
+}
+
+function set(k,v){let [i,j,f]=k.split('.');if(f)d.items[i][j][f]=v;else d[k]=v;save()}
+function field(k,label,opts,required=true){
+ let [i,j,f]=k.split('.'),v=f?d.items[i][j][f]:d[k],attrs=' id="'+k+'" '+(required?'required ':'')+'oninput="set(this.id,this.value)"'
+ if(opts===true)return '<label class="check"><input type=checkbox id="'+k+'" '+(v?'checked':'')+' onchange="set(this.id,this.checked);save();render(false)">'+label+'</label>'
+ return '<label>'+label+(required?'':' (opcional)')+(Array.isArray(opts)?'<select'+attrs+' onchange="render(false)"><option value="">Escolha</option>'+opts.map(o=>'<option '+(o===v?'selected':'')+'>'+o+'</option>').join('')+'</select>':'<input '+attrs+' value="'+esc(v)+'" '+(opts||'maxlength=150')+'>')+'</label>'
+}
+function btn(t,act,p=false){return '<button type=button class="'+(p?'primary':'')+'" onclick="'+act+'">'+t+'</button>'}
+function example(i){
+ const shared={group:'Destaques',price:'35',priceType:'Fixo',available:true}
+ return Object.assign(shared,[{title:'Prato da casa',extra:'Ovo • R$ 3',daily:true,day:'Hoje',limit:12},{title:'Corte',minutes:45,place:'No salão'},{title:'Regularização residencial',area:'Ibirá e região',project:'Casa Jardim',detail:'Reforma de uma casa térrea',docs:'Planta, medidas e fotos do terreno'},{title:'Camiseta',size:'P, M, G',color:'Preto, azul'}][i])
+}
+function edit(i,j,r){
+ let k=i+'.'+j+'.',f=(n,...args)=>field(k+n,...args),opt=n=>f(n,n==='extra'?'Adicionais e preços':n==='size'?'Tamanhos':'Cores',null,false)
+ return '<section><div class=row><b>'+['Item','Serviço','Especialidade','Produto'][i]+' '+(j+1)+'</b>'+btn('Remover','d.items['+i+'].splice('+j+',1);save();render(false)')+'</div>'+f('group',i===3?'Categoria':'Grupo')+f('title',['Nome do prato','Nome do serviço','Serviço ou especialidade','Nome do produto'][i])+
+ (i===2?f('area','Área atendida')+f('project','Projeto do portfólio',null,false)+f('detail','Descrição do projeto',null,!!r.project)+f('docs','Documentos normalmente solicitados, separados por vírgula')+'<small>Liste só os nomes. Não anexe documentos pessoais.</small>':
+ (i?f('priceType','Tipo de preço',i===1?['Fixo','A partir de','Sob consulta']:['Fixo','Sob consulta']):'')+(r.priceType==='Sob consulta'?'':f('price','Preço em reais','type=number min=0.01 step=0.01'))+
+ (i===0?opt('extra')+f('daily','Comida caseira • cardápio do dia',true)+(r.daily?f('day','Dia ou data')+f('limit','Limite de porções','type=number min=1 max=9999 step=1'):''):i===1?f('minutes','Duração em minutos','type=number min=1 max=1440 step=1')+f('place','Atendimento',['No salão','Em domicílio','Ambos']):opt('size')+opt('color'))+(i!==1?f('available','Disponível',true):''))+
+ (i===2?'Imagem autorizada do projeto fictício. Informe o projeto antes de incluir fotos. ':'')+'<label>Fotos públicas opcionais • até 3<input type=file accept="image/jpeg,image/png,image/webp" multiple onchange="photos(this,'+i+','+j+')"></label>'+pics(r)+((r.photos||[]).length?btn('Excluir fotos','d.items['+i+']['+j+'].photos=[];save();render(false)'):'')+'</section>'
+}
+function pics(r){return (r.photos||[]).map(x=>'<img alt="'+esc(r.title)+'" src="'+esc(x)+'">').join('')}
+async function photos(el,i,j){let row=d.items[i][j];if(i===2&&!row.project?.trim()){el.value='';return error('Informe o projeto antes da imagem.')}busy++;try{let out=[];for(let file of [...el.files].slice(0,3)){if(!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error();let b=await createImageBitmap(file),c=document.createElement('canvas'),m=Math.min(1,600/Math.max(b.width,b.height));c.width=b.width*m;c.height=b.height*m;c.getContext('2d').drawImage(b,0,0,c.width,c.height);out.push(c.toDataURL('image/jpeg',.75));b.close()}row.photos=out;save();render(false)}catch{error('Use uma imagem válida em JPG, PNG ou WebP.')}finally{busy--}}
+function preview(i){
+ if(i===4)return '<section><h2>Farmácia • diretório</h2>Contato e localização<br>'+ (d.duty?'Plantão validado na simulação • 15/01, 18h às 22h':'Plantão sem validação. Consulte a escala oficial.')+'</section>'
+ return '<h2>'+(d.n===1&&i===3?'Produtos do salão':names[i])+'</h2>'+d.items[i].map(r=>'<section><small>'+esc(r.group)+'</small><h2>'+esc(r.title)+'</h2>'+(i===2?'':pics(r))+(i===2?'<p>'+esc(r.area)+'</p>'+ (r.project?'<h3>Portfólio público</h3>'+pics(r):'')+'<b>'+esc(r.project)+'</b><p>'+esc(r.detail)+'</p>Documentos normalmente solicitados<ul>'+r.docs.split(',').map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p><b>'+(r.priceType==='Sob consulta'?'Sob consulta':(r.priceType==='A partir de'?'A partir de ':'')+Number(r.price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}))+'</b></p><p>'+esc(i===0?[r.extra,r.daily?r.day+' • limite de '+r.limit+' porções':''].filter(Boolean).join(' · '):i===1?r.minutes+' min • '+r.place:[r.size,r.color,'Disponibilidade informada, sem reserva'].filter(Boolean).join(' · '))+'</p>')+((i===0||i===3)&&!r.available?'Indisponível':btn(i===0?'Pedir sem cadastro':i===1?'Pedir horário':i===2?'Pedir orçamento':'Consultar produto','show(this)',true))+'</section>').join('')
+}
+function show(b){$('#message').textContent=b.innerText+' • '+b.closest('section').querySelector('h2').textContent;$('dialog').showModal()}
+function error(t){$('#err').innerHTML='<aside role=alert>'+esc(t)+'</aside>';$('#err').scrollIntoView({block:'center'})}
+let busy=0,d,s={step:0,bank:{},live:null},pick=-1,view=false,warning='',remote=null
+const validIndex=n=>Number.isInteger(n)&&n>=0&&n<=4
+const modules=x=>x.n===1&&x.retail?[1,3]:[x.n]
+function check(x,n){
+ if(!x||x.n!==n||!validIndex(n)||!Array.isArray(x.items)||x.items.length!==5||x.mods!==undefined||x.retail!==undefined&&(n!==1||typeof x.retail!=='boolean'))throw Error()
+ week(x.weeklyHours)
+ if(x.temp!==undefined){let {i,ids,rows}=x.temp
+ if(!Array.isArray(ids)||!ids.every(j=>Number.isInteger(j)&&j>=0&&j<7)||i!==undefined&&(ids.length!==1||ids[0]!==i)||!Array.isArray(rows)||!rows.length||rows.some(p=>!Array.isArray(p)||p.length!==2||p.some(t=>typeof t!=='string'||t.length>5)))throw Error()}
+ for(let k in x)if(k!=='temp'&&(!'n items person store city kind contact area weeklyHours bio address pickup delivery channel retail duty'.split(' ').includes(k)||!['items','n','weeklyHours'].includes(k)&&typeof x[k]!==(['retail','pickup','delivery','duty'].includes(k)?'boolean':'string')))throw Error()
+ if(n!==0&&(x.pickup!==undefined||x.delivery!==undefined)||n!==4&&x.duty!==undefined)throw Error()
+ x.items.forEach((a,i)=>{if(!Array.isArray(a)||a.length&&(i===4||i!==n&&!(n===1&&i===3)))throw Error()
+ for(let r of a){if(!r||typeof r!=='object'||Array.isArray(r)||r.photos!==undefined&&(!Array.isArray(r.photos)||r.photos.some(p=>!/^data:image\/jpeg;base64,/.test(p))))throw Error()
+ for(let k in r)if(k!=='photos'&&!(['available','daily'].includes(k)?typeof r[k]==='boolean':['price','minutes','limit'].includes(k)?['string','number'].includes(typeof r[k]):typeof r[k]==='string'))throw Error()}})
+}
+function valid(x){
+ const txt=t=>typeof t==='string'&&t.trim().length>1&&/\p{L}/u.test(t)
+ let phone=String(x.contact||'').replace(/\D/g,'')
+ if(!txt(x.person)||!txt(x.store)||!txt(x.city)||!txt(x.area)||!x.bio?.trim()||!x.weeklyHours||!['Empresa','Autônomo'].includes(x.kind)||!['Telefone','WhatsApp'].includes(x.channel))return 'Confira responsável, nome, cidade, área e dados de atendimento.'
+ if(!/^[0-9 +().-]+$/.test(x.contact)||! /^(55)?[1-9]{2}(9\d{8}|[2-5]\d{7})$/.test(phone)||/^(.)\1+$/.test(phone))return 'Informe um telefone brasileiro com DDD e número válido.'
+ if(x.temp)return 'Aplique ou cancele a edição de horários antes de continuar.'
+ let a=week(x.weeklyHours);if(!a.flat().length)return 'Informe ao menos um turno semanal.';if(issue(a))return issue(a)
+ if(!x.n&&!x.pickup&&!x.delivery)return 'Escolha entrega ou retirada.'
+ if((x.n===4||!x.n&&x.pickup)&&!txt(x.address))return 'Informe o endereço público de atendimento.'
+ for(let i of modules(x)){
+ if(i===4)continue
+ if(!x.items[i].length)return 'Inclua ao menos um registro em '+names[i]+'.'
+ for(let r of x.items[i]){
+ if(!r.title?.trim()||!r.group?.trim())return 'Preencha nome e grupo.'
+ if(i===2){if(!txt(r.area)||!txt(r.docs)||r.photos?.length&&!txt(r.project)||r.project&&!txt(r.detail))return 'Revise área, documentos e projeto.';continue}
+ if(i&&!(i===1?['Fixo','A partir de','Sob consulta']:['Fixo','Sob consulta']).includes(r.priceType))return 'Selecione o tipo de preço.'
+ if((!i||r.priceType!=='Sob consulta')&&(!/^\d+(\.\d{1,2})?$/.test(r.price)||!(+r.price>0&&+r.price<=99999999)))return 'Revise o preço.'
+ if(i===1&&(!Number.isInteger(+r.minutes)||r.minutes<1||r.minutes>1440||!['No salão','Em domicílio','Ambos'].includes(r.place)))return 'Revise a duração e o atendimento.'
+ if(!i&&r.daily&&(!r.day?.trim()||!Number.isInteger(+r.limit)||r.limit<1||r.limit>9999))return 'Revise o limite diário.'
+ }}
+ return ''
+}
+function loadLocal(){try{let data=JSON.parse(localStorage.getItem(key));if(data){
+ if(!Number.isInteger(data.step)||data.step<0||data.step>4||!data.bank||Array.isArray(data.bank)||typeof data.bank!=='object')throw Error()
+ for(let k of Object.keys(data.bank)){if(!/^[0-4]$/.test(k))throw Error();check(data.bank[k],+k)}
+ if(data.live&&!remote){check(data.live,data.live.n);if(valid(data.live))throw Error()}
+ if(data.step&&(!validIndex(data.id)||!data.bank[data.id]))throw Error()
+ if(data.step>=3&&valid(data.bank[data.id]))data.step=1
+ if(data.step===4&&!['Pendente','Aprovado','Recusado',...(remote?['Devolvido','Rascunho','Conferir','Substituido']:[])].includes(data.status))throw Error()
+ s=data
+}}catch{warning=remote?'Dados locais inválidos. Inicie um cadastro limpo.':'Dados locais inválidos. Inicie um cadastro limpo ou redefina a demonstração.'}}
+function save(){if(!allowed()){freeze();return}try{localStorage.setItem(key,JSON.stringify(remote?{...s,live:null}:s));$('#saved').textContent='Salvo neste navegador'}catch{$('#saved').textContent='Sem armazenamento • alterações apenas nesta aba'}}
+function go(n){if(busy)return error('Aguarde as imagens.');s.step=n;view=false;save();render()}
+function choose(n){pick=n;save();render(false);$('#opt'+n).focus()}
+function start(mode){
+ if(!validIndex(pick)||s.step!==0)return
+ let n=pick,x=s.bank[n]
+ if(mode!=='resume'&&x&&!confirm('Substituir somente o rascunho de '+names[n]+'?'))return
+ if(mode==='resume'&&!x)return
+ if(mode!=='resume'){
+ x={n,weeklyHours:packed(blank()),items:[[],[],[],[],[]]}
+ if(mode==='example'){
+ Object.assign(x,{person:'Ana Exemplo',kind:'Autônomo',store:['Cozinha do Sol','Salão Aurora','Linha Projetos','Casa Linha','Farmácia Central'][n],contact:'(17) 90000-0000',channel:'Telefone',city:'Ibirá',area:'Centro e região',weeklyHours:packed(days.map((_,i)=>i<5?[['09:00','18:00']]:[])),bio:'Atendimento local em Ibirá'})
+ if(n===0||n===4)x.address='Praça Exemplo, 10'
+ if(!n)x.pickup=true
+ if(n<4)x.items[n].push(example(n))
+ }
+ s.bank[n]=x}
+ s.id=n;s.status='Rascunho';pick=-1;warning='';go(1)
+}
+/* Só a demonstração. No servidor o estado guarda o rastreio do envio; apagar o aparelho é em Privacidade. */
+function resetAll(){if(serverOn)return;if(confirm('Apagar rascunhos e a versão aprovada desta demonstração v4?')){s={step:0,bank:{},live:null};warning='';pick=-1;go(0)}}
+const serverOn=isServerMode(), initialMode=serverOn?'server':localProfileMode(false), guest=initialMode==='visitor'
+let frozen=false
+function allowed(){return !frozen && (serverOn ? Boolean(remote)&&isStoreSignedIn()&&isServerMode() : initialMode==='demo' && localProfileMode(false)==='demo')}
+function freeze(message){
+ frozen=true
+ $('dialog')?.close()
+ $('#app').innerHTML='<aside role="alert" id="err">'+(typeof message==='string'?message:'Simulação bloqueada. Recarregue ao retornar ao modo local.')+'</aside>'
+ $('nav')?.remove()
+}
+function verify(){
+ if(serverOn){if(frozen||!isServerMode()){freeze();return false}
+  if(remote&&!isStoreSignedIn()){leave('Sua sessão terminou. Entre de novo.');return false}return true}
+ if(frozen||localProfileMode(false)!==initialMode||initialMode==='blocked'){freeze();return false}
+ return true
+}
+for(const type of ['focus','popstate','hashchange','pageshow'])window.addEventListener(type,verify)
+document.addEventListener('visibilitychange',verify)
+/* Dados apagados em outra aba: esta perde o rascunho da memória e volta à entrada, sem guardar nada. */
+window.onStoreAccessEnded=()=>{if(!serverOn||!remote)return
+ leave('Os dados deste aparelho foram apagados em outra aba. Nada daqui será salvo de novo. O que o banco já registrou continua lá: entre de novo para consultar.');key='vitrine-cadastro-servidor:'}
+window.addEventListener('storage',e=>{
+ if(e.key===key||e.key===null)freeze(e.newValue===null?'O rascunho foi apagado em outra aba. Nada dele será salvo de novo. Recarregue para recomeçar.':undefined)
+ else verify()
+})
+for(const type of ['click','input','change','submit','keydown'])document.addEventListener(type,e=>{
+ if(e.target.closest('#app')&&(!verify()||guest)){
+   e.stopImmediatePropagation();e.preventDefault()
+ }
+},true)
+function approve(ok){if(serverOn)return
+if(!allowed())return error('Conta sem vínculo local. Simulação bloqueada.')
+if(s.step!==4||s.status!=='Pendente'||view||valid(d))return
+ if(ok){s.live=structuredClone(d);if(!d.retail&&d.n===1)s.live.items[3]=[]}
+ s.status=ok?'Aprovado':'Recusado';go(4)}
+function render(top=true){
+ if(!verify())return
+ let n=s.step,focus=document.activeElement.id
+ d=view?s.live:s.bank[s.id]
+ let i=d?.n
+ $('nav').innerHTML=steps.map((t,j)=>j===n?'<strong>'+t+'</strong>':'<span>'+t+'</span>').join('')
+ let h='<em>'+ (view?'Página aprovada • simulação':n===0?'Cadastro • 1 de 5':names[i]+' • '+(n+1)+' de 5')+'</em><h1 tabindex="-1">'+(view?esc(d.store):['Qual é seu nicho principal?','Dados do negócio','O que você oferece?','Prévia privada',s.status][n])+'</h1><form>'
+ if(!view&&!n){
+ h+='<p>Escolha uma única atividade. Cada nicho tem seu próprio rascunho. Trocar de nicho não muda a página aprovada.</p>'+(warning?'<aside>'+warning+'</aside>':'')+names.map((t,j)=>remote&&(j===4)!==remote.farm?'':'<label class="choice"><input type=radio name=nicho id=opt'+j+' '+(pick===j?'checked':'')+' onchange="choose('+j+')"><span>'+t+'<small>'+['Cardápio, entrega ou retirada','Serviços e produtos opcionais do salão','Engenharia, projetos e especialidades','Catálogo de produtos','Somente diretório e plantão'][j]+(s.bank[j]?' • Rascunho salvo':'')+'</small></span></label>').join('')
+ if(pick>=0)h+='<hr><div class=row>'+(s.bank[pick]?btn('Retomar rascunho',"start('resume')",true):'')+btn('Começar do zero',"start('empty')",!s.bank[pick])+btn('Usar exemplo',"start('example')")+'</div>'
+ }else if(!view&&n===1){
+ h+='<div class=grid>'+field('person','Responsável privado')+field('kind','Tipo',['Empresa','Autônomo'])+field('store','Nome público')+field('city','Cidade')+field('area','Região atendida')+field('channel','Canal público',['Telefone','WhatsApp'])+field('contact','Telefone com DDD','type=tel maxlength=22')+'</div>'+field('bio','Apresentação pública')
+ if(!i)h+=field('pickup','Retirada',true)+field('delivery','Entrega',true)
+ if(i===4||!i&&d.pickup||i===3)h+=field('address','Endereço público',null,i!==3)
+ else h+='<p>Apenas a região será exibida. Não informe endereço residencial.</p>'
+ h+=schedule(week(d.weeklyHours),true)
+ }else if(!view&&n===2){
+ if(i===1)h+=field('retail','Também ofereço produtos do salão',true)+'<small>Desmarcar retira os produtos da próxima prévia. A lista privada fica guardada.</small>'
+ for(let m of modules(d))h+=m===4?'<p>Diretório informativo, sem medicamentos ou pedidos.</p>'+field('duty','Simular plantão validado • 15/01, 18h às 22h',true):'<h2>'+(m===3&&i===1?'Produtos do salão':names[m])+'</h2>'+(!d.items[m].length?'<p>Lista vazia. Adicione o primeiro registro.</p>':'')+d.items[m].map((r,j)=>edit(m,j,r)).join('')+btn('+ Adicionar '+['item','serviço','especialidade','produto'][m],'d.items['+m+'].push({available:true});save();render(false)')+'<hr>'
+ }else if(view||n===3){
+ h+=(view?'':'<h2>'+esc(d.store)+'</h2>')+esc(d.city)+' · '+esc(d.area)+'<p>'+esc(d.bio)+'</p>'+schedule(week(d.weeklyHours))+'<br>'+esc(d.channel)+' · '+esc(d.contact)+(d.address&&(i===3||i===4||!i&&d.pickup)?'<br>'+esc(d.address):'')+(!i?'<p>'+[d.delivery?'Entrega':'',d.pickup?'Retirada':''].filter(Boolean).join(' • ')+'</p>':i===1?'<p>Pedir horário não garante reserva.</p>':'')+modules(d).map(preview).join('')
+ }else if(remote)h+=remoteStatus()
+ else h+='<aside>'+({Pendente:'Aguardando análise simulada. A página anterior continua como estava.',Recusado:'Revise o contato público e reenvie. A versão anterior foi preservada.',Aprovado:'Perfil atualizado nesta demonstração.'}[s.status])+'</aside>'+(s.status==='Pendente'?btn('Simular recusa','approve(false)')+btn('Simular aprovação','approve(true)',true):btn('Editar cadastro','go(1)')+btn('Trocar nicho','go(0)'))
+ h+='<div id=err role=alert></div><footer>'
+ if(guest)h+="";else if(view)h+=btn('Voltar','view=false;render()')
+ else{
+ if(n>0&&n<4)h+=btn(n===1?'Trocar nicho':'Voltar','go('+(n-1)+')')+'<button class=primary>'+['','Continuar','Ver prévia','Enviar para análise'][n]+' →</button>'
+ if(s.live)h+=btn('Ver página aprovada','view=true;render()')
+ if(n===0&&!serverOn)h+=btn('Redefinir v4','resetAll()')}
+ $('#app').innerHTML=h+'</footer></form>'
+ if(!view&&n===1){panel();$('#panel').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();applyHours()}}}
+ $('form').onsubmit=e=>{e.preventDefault();if(view||n!==s.step||!n||n===4||busy)return
+ let msg=valid(d)
+ if(msg&&(n!==1||!msg.match(/^(Inclua|Preencha|Revise|Selecione)/)))return error(msg)
+ if(n===3&&remote)return remoteSubmit()
+ if(n===3)s.status='Pendente'
+ go(n+1)}
+ if(top){scrollTo(0,0);$('h1').focus()}else document.getElementById(focus)?.focus({preventScroll:true})
+}
+if(serverOn){startServer()}else{loadLocal()
+if(!verify()){ /* blocked */ }else if(guest){
+ if(s.live){view=true;render();$('nav').remove();$('#app').querySelectorAll('button').forEach(b=>b.remove());$('form').replaceWith(...$('form').childNodes)}
+ else $('#app').textContent='Nenhuma versão aprovada neste aparelho.'
+}else if(!allowed())$('#app').textContent='Conta sem vínculo com a simulação local. Cadastro indisponível.'
+else render()}
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+
+/* ---------- Modo com servidor: entrar, escolher a loja, enviar para análise e acompanhar ---------- */
+const sameLoss='Seu acesso a esta loja não está mais ativo. Entre de novo ou fale com quem cuida do cadastro.'
+function panelServer(html){$('nav').innerHTML='';$('#app').innerHTML='<em>Teste com servidor</em>'+html+'<div id=err role=alert></div>'}
+function startServer(){
+ $('#saved').textContent='Teste com servidor';$('#where').textContent='Teste com servidor • use dados fictícios'
+ $('#note').textContent='Teste com servidor: use só dados fictícios. O cadastro enviado fica gravado no banco e só aparece depois de aprovado. As fotos ficam neste aparelho: a publicação de imagens ainda não existe.'
+ if(!isStoreSignedIn())return renderLogin()
+ readSignupToken().then(token=>{if(!token)return renderLogin();return fetchSignupStores(token).then(stores=>isStoreSignedIn()?pickStore(stores,token):renderLogin())})
+  .catch(f=>isSignupAccessLost(f)?leave(sameLoss):panelServer('<h1>Sem conexão</h1><p>Não deu para conferir o seu acesso.</p><button type=button onclick="startServer()">Tentar de novo</button>'))
+}
+function renderLogin(message){
+ $('#saved').textContent='Teste com servidor'
+ panelServer('<h1 tabindex="-1">Entrar para cadastrar a loja</h1>'+(message?'<aside>'+esc(message)+'</aside>':'')+
+  '<form id=login><label>E-mail<input id=mail type=email autocomplete=email required></label><button class=primary>Receber código</button></form>'+
+  '<form id=codeform hidden><label>Código recebido<input id=code inputmode=numeric autocomplete=one-time-code required></label><button class=primary>Entrar</button></form><p id=sent role=status></p>')
+ $('#login').onsubmit=e=>{e.preventDefault();$('#err').innerHTML=''
+  signupRequestCode($('#mail').value).then(()=>{$('#codeform').hidden=false;$('#sent').textContent='Se o e-mail puder receber o código, ele chega em instantes.';$('#code').focus()},
+   ()=>error('Não deu para pedir o código agora. Tente de novo mais tarde.'))}
+ $('#codeform').onsubmit=e=>{e.preventDefault();$('#err').innerHTML=''
+  signupVerifyCode($('#mail').value,$('#code').value).then(()=>startServer(),
+   f=>error(f.message==='SEM_VINCULO'?'Este e-mail ainda não tem vínculo confirmado com uma loja. Nada foi cadastrado.':'Código não aceito. Peça outro e tente de novo.'))}
+}
+function pickStore(stores,token,chosen){
+ if(!stores.length)return leave(sameLoss)
+ if(stores.length>1&&!chosen){
+  panelServer('<h1>Qual loja?</h1>'+stores.map((m,j)=>'<p><button type=button id=store'+j+'>'+esc(m.lojas?m.lojas.nome:m.loja_id)+'</button></p>').join(''))
+  stores.forEach((m,j)=>$('#store'+j).onclick=()=>pickStore(stores,token,m));return}
+ openStore(chosen||stores[0],token)
+}
+function openStore(membership,token){
+ remote={id:membership.loja_id,account:readSignupAccountId(token),farm:Boolean(membership.lojas&&membership.lojas.farmacia),response:null,busy:false}
+ key='vitrine-cadastro-servidor:'+remote.account+':'+remote.id
+ s={step:0,bank:{},live:null,rev:{},ref:{},open:{}};frozen=false
+ loadLocal();s.rev=s.rev||{};s.ref=s.ref||{};s.open=s.open||{}
+ refreshRemote(true)
+}
+function refreshRemote(adopt){
+ const mine=remote
+ return callSignup(mine.id,'ler',null,s.ref[s.id]||null,null).then(response=>{
+  if(remote!==mine)return
+  remote.response=response
+  if(adopt)for(const row of response.rascunhos){
+   const n=row.nicho
+   /* Mesmo conteúdo dos dois lados (resposta perdida, recarga): assume a versão de lá sem perguntar e sem perder as fotos daqui. */
+   if(s.bank[n]&&sameSignupData(buildSignupPayload(s.bank[n]),row.dados)){s.rev[n]=row.revisao;if(row.enviado&&s.step===3&&s.id===n)s.step=4;continue}
+   if(s.bank[n]&&s.rev[n]===row.revisao)continue
+   if(s.bank[n]&&s.rev[n]!==undefined&&!confirm('O rascunho de '+names[n]+' mudou no servidor. Usar a versão de lá? Cancelar mantém a sua.'))continue
+   if(s.bank[n]&&s.rev[n]===undefined&&!confirm('Já existe um rascunho de '+names[n]+' no servidor. Usar a versão de lá? Cancelar mantém a sua.'))continue
+   s.bank[n]={...row.dados};s.rev[n]=row.revisao
+   /* Só larga o próprio envio quando ele já teve decisão e há outro em análise; substituído continua sendo dito. */
+   const mine=findSignupSubmission(response,s.ref[n]);if(row.enviado&&!s.open[n]&&mine&&(mine.estado==='aprovado'||mine.estado==='devolvido'))delete s.ref[n]
+  }
+  /* Quem abre sem rascunho próprio (outro aparelho ou gestor) cai direto na situação do que está em análise. */
+  const waiting=adopt&&s.id===undefined&&response.rascunhos.find(r=>r.enviado)
+  if(waiting){s.id=waiting.nicho;s.step=4}
+  /* Quem não mandou nada deste nicho passa a acompanhar o envio que está em análise. */
+  for(const e of response.envios)if(e.estado==='pendente'&&!s.ref[e.nicho])s.ref[e.nicho]=e.origem
+  s.live=response.aprovado?{...response.aprovado.perfil}:null
+  /* Envio sem confirmação nesta tela: a situação é mostrada em qualquer passo em que a página tenha ficado. */
+  if(adopt&&s.open[s.id]&&s.bank[s.id])s.step=4
+  if(s.step===4&&!s.bank[s.id])s.step=0
+  if(s.step===4){s.status=readSignupSituation(response,s.id,s.ref[s.id]);if(s.status!=='Conferir')delete s.open[s.id];save()}
+  render()
+ }).catch(f=>{if(remote===mine)remoteFailure(f)})
+}
+function remoteFailure(f){
+ if(isSignupAccessLost(f))return leave(sameLoss)
+ const text=describeSignupFailure(f)
+ if(!remote.response)return panelServer('<h1>Não deu para abrir</h1><p>'+esc(text)+'</p><button type=button onclick="refreshRemote(true)">Tentar de novo</button>')
+ render(false);error(text)
+}
+/* Sem acesso: a sessão da loja e o rascunho desta conta saem do aparelho. */
+function leave(message){
+ if(remote){try{localStorage.removeItem(key)}catch{}}
+ remote=null;d=undefined;s={step:0,bank:{},live:null};signOutStore();renderLogin(message)
+}
+function remoteSubmit(){
+ if(remote.busy)return
+ const n=d.n,payload=buildSignupPayload(d),problem=signupServerProblem(payload)
+ if(problem)return error(problem)
+ const mine=remote;mine.busy=true;error('Conferindo e enviando…')
+ const read=()=>callSignup(mine.id,'ler',null,s.ref[n]||null,null).then(response=>{if(remote!==mine)throw {gone:true};mine.response=response;return response.rascunhos.find(r=>r.nicho===n)})
+ const show=status=>{s.step=4;s.status=status;s.live=mine.response.aprovado?{...mine.response.aprovado.perfil}:null;if(status!=='Conferir')delete s.open[n];save();render()}
+ const done=sent=>{if(remote!==mine)return;s.rev[n]=sent.revisao;delete s.open[n];s.step=4;s.status='Pendente';save();return refreshRemote(false)}
+ let tried=null
+ const send=saved=>{s.rev[n]=s.ref[n]=tried=saved.revisao;s.open[n]=true;save();return callSignup(mine.id,'enviar',null,tried,n).then(done)}
+ /* Lê antes de gravar: se o toque anterior chegou e só a resposta se perdeu, nada é gravado nem enviado de novo. */
+ read().then(row=>{
+   /* Um envio anterior sem confirmação vem antes: nada novo sai sem saber dele ou sem a pessoa mandar. */
+   if(s.open[n]){
+     if(findSignupSubmission(mine.response,s.ref[n]))return show(readSignupSituation(mine.response,n,s.ref[n]))
+     if(readSignupSituation(mine.response,n,s.ref[n])!=='Rascunho'&&!confirm('Não deu para confirmar o que aconteceu com o envio anterior. Enviar agora cria outro envio. Enviar mesmo assim?'))return show('Conferir')
+     delete s.open[n];delete s.ref[n]
+   }
+   const plan=planSignupSubmit(row,payload,s.rev[n])
+   if(plan==='already'){const e=mine.response.envios.find(x=>x.estado==='pendente'&&x.nicho===n);if(e)s.ref[n]=e.origem;return done(row)}
+   if(plan==='send')return send(row)
+   if(plan==='conflict')throw {status:400,data:{message:'REVISAO_DESATUALIZADA'}}
+   return callSignup(mine.id,'salvar',payload,row?row.revisao:null,n).then(send)
+  })
+  .catch(f=>{
+   if(remote!==mine||f.gone)return
+   if(isSignupAccessLost(f)||f.status===400)return remoteFailure(f)
+   /* Sem resposta: pergunta o que ficou no servidor antes de dizer qualquer coisa. Nunca reenvia sozinho. */
+   return read().then(row=>{
+     const found=readSignupRecovery(mine.response,n,payload,tried)
+     if(found==='done')return done(row)
+     if(found==='decided'){if(row)s.rev[n]=row.revisao;return show(readSignupSituation(mine.response,n,tried))}
+     if(found==='check')return show('Conferir')
+     if(found==='saved'){s.rev[n]=row.revisao;delete s.open[n];save();return error('O rascunho foi salvo no servidor, mas ainda não foi enviado. Toque em enviar de novo para concluir.')}
+     error(found==='pending_old'?'O envio anterior continua em análise. Esta versão nova não chegou. Toque em enviar de novo.':'Não deu para enviar: nada consta como enviado no servidor. Toque em enviar de novo.')
+    },g=>{
+     if(remote!==mine||g.gone)return
+     if(isSignupAccessLost(g))return remoteFailure(g)
+     error('Não deu para saber se o envio chegou ao servidor. Nada será reenviado sozinho. Quando a conexão voltar, toque em enviar: a situação é conferida antes.')
+    })
+  }).finally(()=>{mine.busy=false})
+}
+function remoteStatus(){
+ const text={Pendente:'Enviado. Aguardando análise. A página aprovada, se houver, continua como estava.',Aprovado:'Perfil aprovado. A loja só aparece ao público depois de ativada.',
+  Devolvido:'Devolvido para ajuste. Revise e envie de novo.',
+  Substituido:'Este envio foi substituído por outro antes da análise: não foi aprovado nem devolvido.',
+  Conferir:'Não deu para confirmar o que aconteceu com o seu envio. Não envie de novo sem antes falar com quem aprova os cadastros. A página aprovada, se houver, é consultada à parte e não confirma este envio.',Rascunho:'Ainda não enviado.'}[s.status]||''
+ return '<aside>'+text+'</aside>'+btn('Atualizar situação','refreshRemote(true)')+btn('Editar cadastro','go(1)')+btn('Trocar nicho','go(0)')+btn('Sair','leave()')
+}
+/* Ao voltar para a aba, confere de novo o vínculo. */
+document.addEventListener('visibilitychange',()=>{if(serverOn&&remote&&!document.hidden){const mine=remote;callSignup(mine.id,'ler',null,null,null).then(r=>{if(remote===mine)mine.response=r},f=>{if(remote===mine&&isSignupAccessLost(f))leave(sameLoss)})}})
+</script>
+<style>.choice{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #aaa;border-radius:12px;cursor:pointer}.choice:has(:checked){border:2px solid #151515;background:#f5f5f5;padding:13px}.choice small{display:block;font-weight:400}.choice input{accent-color:#181818;width:20px;height:20px;flex:none;margin:0;min-height:0}input,select{border-color:#868686}button{border-color:#878787}footer{gap:14px}</style><style>.week{margin:25px 0}.day,.tools,.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.day{padding:14px 0;border-bottom:1px solid #ddd;justify-content:space-between}.day button,.tools button{font-size:14px;padding:9px 11px}.chips label{flex:1 0 46px;text-align:center;background:white;border:1px solid #888;border-radius:10px;margin:4px 0;padding:8px 2px;cursor:pointer}.chips input{display:block;min-height:0;width:18px;height:18px;accent-color:#151515;margin:0 auto 5px}.chips label:has(:checked){background:#181818;color:white}.times{display:grid;grid-template-columns:1fr 1fr;gap:10px}.times label{min-width:0}.tools{margin:12px 0}.tools label{margin:0}#panel{background:#f5f5f5;padding:14px;border-radius:15px;margin:16px 0}#panel h3{margin:0 0 12px}#warn{color:#981220;font-weight:bold}</style></html>

@@ -152,3 +152,13 @@ test("regression: the form error is placed at the field, the role is not wrapped
   assert.doesNotMatch(read("src/screen_store_signup_status.js"), /#\/gestor<\/a>/);
   assert.doesNotMatch(read("src/store_signup_state.js"), /clearStoreSignups/);
 });
+
+test("structured week wins over legacy clocks and rejects overlap",()=>{
+ const weeklyHours={mon:[["08:00","12:00"],["14:00","18:00"]],tue:[],wed:[],thu:[],fri:[],sat:[["20:00","03:00"]],sun:[]};
+ const validate=()=>S.validateStoreSignupInput(withChange({weeklyHours}),CATEGORY_SLUGS,[]);
+ const original=validate().signup;
+ assert.deepEqual(original.weeklyHours,weeklyHours);
+ weeklyHours.sun.push(["02:59","04:00"]);
+ assert.deepEqual(original.weeklyHours.sun,[]);
+ assert.equal(validate().code,"ERROR_SIGNUP_HOURS_INVALID");
+});

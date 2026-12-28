@@ -17,7 +17,9 @@ function buildOwnDayRowHtml(dayKey, store) {
   var turn = (store.weeklyHours[dayKey] || [])[0];
   return '<div class="own-day-row"><label class="own-day-name"><input type="checkbox" data-own-day="' + dayKey + '"' + (turn ? " checked" : "") + "> " + OWN_DAY_LABELS[dayKey] + "</label>" +
     '<input class="field-input" ' + buildBrazilTimeInputAttributes() + ' data-own-opens="' + dayKey + '" value="' + (turn ? turn[0] : "08:00") + '" aria-label="' + OWN_DAY_LABELS[dayKey] + ': abre às">' +
-    '<input class="field-input" ' + buildBrazilTimeInputAttributes() + ' data-own-closes="' + dayKey + '" value="' + (turn ? turn[1] : "18:00") + '" aria-label="' + OWN_DAY_LABELS[dayKey] + ': fecha às"></div>';
+    '<input class="field-input" ' + buildBrazilTimeInputAttributes() + ' data-own-closes="' + dayKey + '" value="' + (turn ? turn[1] : "18:00") + '" aria-label="' + OWN_DAY_LABELS[dayKey] + ': fecha às"></div>' +
+    ((store.weeklyHours[dayKey] || []).length > 1 ? '<p>Turnos adicionais preservados enquanto o dia estiver ativo • ' +
+      escapeHtmlText(store.weeklyHours[dayKey].slice(1).map(function (p) {return p.join(" – ");}).join(", ")) + '</p>' : '');
 }
 
 function buildOwnDetailsFormHtml(store) {

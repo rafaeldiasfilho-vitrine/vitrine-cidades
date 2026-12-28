@@ -6,7 +6,7 @@ function buildProfileBadgeHtml(business) {
   var badge = buildProfileBadge(business, loadProfileClaims());
   if (badge.code !== "SUCCESS_BADGE_BUILT") { return ""; }
   var claimHtml = "";
-  if (badge.offersClaim) { claimHtml = '<button type="button" class="ghost-button profile-claim-button" data-profile-claim>É o dono? Peça para assumir este perfil</button>'; }
+  if (badge.offersClaim && !(typeof areDemoToolsAllowed === "function" && !areDemoToolsAllowed())) { claimHtml = '<button type="button" class="ghost-button profile-claim-button" data-profile-claim>É o dono? Peça para assumir este perfil</button>'; }
   if (badge.isClaimPending) { claimHtml = '<p class="profile-badge-meaning">Pedido enviado. O gestor da cidade vai conferir se você é mesmo do comércio.</p>'; }
   return '<div class="profile-badge profile-badge-' + badge.statusKey + '">' +
     '<details><summary><span class="manager-chip manager-chip-' + badge.statusKey + '">' + escapeHtmlText(badge.labelText) + "</span></summary>" +

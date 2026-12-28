@@ -75,12 +75,12 @@ function readStoreSignupForm() {
    bottom of a long form the error was out of sight on a phone). */
 function placeSignupErrorAtField(errorElement, fieldElement) {
   var groupElement = fieldElement && fieldElement.closest ? fieldElement.closest(".field-group") : null;
-  document.querySelectorAll("#store-signup-form [aria-invalid]").forEach(function (invalidElement) { invalidElement.removeAttribute("aria-invalid"); });
+  document.querySelectorAll("#store-signup-form [aria-invalid]").forEach(function (invalidElement) { invalidElement.removeAttribute("aria-invalid"); invalidElement.removeAttribute("aria-describedby"); });
   if (groupElement) { groupElement.insertAdjacentElement("afterend", errorElement); }
   errorElement.classList.add("error-visible");
   errorElement.scrollIntoView({ block: "center", behavior: readPrefersReducedMotion() ? "auto" : "smooth" });
   var focusTarget = fieldElement && fieldElement.querySelector ? fieldElement.querySelector("input") || fieldElement : fieldElement;
-  if (focusTarget && focusTarget.focus) { focusTarget.setAttribute("aria-invalid", "true"); focusTarget.focus({ preventScroll: true }); }
+  if (focusTarget && focusTarget.focus) { focusTarget.setAttribute("aria-invalid", "true"); focusTarget.setAttribute("aria-describedby", "signup-error"); focusTarget.focus({ preventScroll: true }); }
 }
 
 function showStoreSignupError(resultCode, result) {
@@ -105,11 +105,18 @@ function renderStoreSignupScreen(screenRootElement) {
     '<p class="muted-text" style="margin:0 16px 14px">Leva uns 2 minutos. O gestor da cidade confere o cadastro antes de a loja aparecer. Sem comissão, e o cliente paga direto a você.</p>' +
     (prefillSignup ? '<p class="signup-resend-note" role="status">Os dados do envio anterior estão preenchidos. Corrija o que o gestor apontou e confirme os termos de novo.</p>' : "") +
     (isAssisted ? '<p class="signup-resend-note" role="status"><strong>Cadastro assistido.</strong> Preencha com o comerciante ao lado e peça para ele ler e aceitar os termos. O cadastro entra na fila com o seu nome e é aprovado como qualquer outro.</p>' : "") +
+    (typeof canShowLocalProfile === "function" && canShowLocalProfile() ? '<p class="signup-resend-note"><a id="universal" href="cadastro.html">Cadastro e edição por atividade • simulação local</a><br>Use dados fictícios. Aprovação simulada, sem envio ao gestor.</p><h2 class="section-heading">Cadastro anterior</h2>' : '') +
     buildStoreSignupFormHtml(prefillSignup) +
     '<div class="demo-footer-note">Demonstração: o cadastro fica só neste aparelho. Na versão de verdade ele chega ao gestor da cidade.</div>';
+  if (prefillSignup && prefillSignup.weeklyHours) {
+    document.querySelectorAll('input[name="signup-day"],#signup-opens,#signup-closes').forEach(function (el) {el.disabled = true;});
+    document.getElementById("signup-days").insertAdjacentHTML("beforebegin","<p>Reenvio preserva todos os turnos anteriores. Os campos antigos mostram apenas a primeira faixa.</p>");
+  }
   document.getElementById("store-signup-form").addEventListener("submit", function (submitEvent) {
     submitEvent.preventDefault();
-    var result = submitStoreSignup(readStoreSignupForm(), isAssisted ? "gestor da cidade" : "");
+    var formData = readStoreSignupForm();
+    if (prefillSignup && prefillSignup.weeklyHours) { formData.weeklyHours = prefillSignup.weeklyHours; }
+    var result = submitStoreSignup(formData, isAssisted ? "gestor da cidade" : "");
     if (result.code !== "SUCCESS_SIGNUP_SAVED") { showStoreSignupError(result.code, result); return; }
     if (isAssisted) { MANAGER_SIGNUP_JUST_SENT = result.signup.businessName; }
     window.location.hash = isAssisted ? "#/gestor" : "#/meu-cadastro";

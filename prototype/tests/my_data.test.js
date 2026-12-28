@@ -83,7 +83,7 @@ test("erasing everything also takes keys no group knows, the test number, and ne
 
 test("a locked storage does not crash the erase", () => {
   const locked = { length: 1, key: () => "vitrine-demo-a", getItem: () => "x", removeItem: () => { throw new Error("locked"); } };
-  assert.equal(P.eraseDeviceData(locked, fakeStorage(), "all").code, "SUCCESS_DATA_ERASED");
+  assert.equal(P.eraseDeviceData(locked, fakeStorage(), "all").code, "ERROR_DATA_NOT_ERASED"); /* não quebra, e não diz que apagou */
 });
 
 test("the screens are wired: routes, scripts, save button, home links, signup terms link, patrol scenarios", () => {
@@ -97,6 +97,6 @@ test("the screens are wired: routes, scripts, save button, home links, signup te
   assert.match(read("src/screen_business_page.js"), /wireSaveStoreButton/);
   assert.match(read("src/screen_home.js"), /#\/minhas-lojas[\s\S]*#\/privacidade/);
   assert.match(read("src/screen_store_signup.js"), /href="#\/privacidade"/);
-  assert.match(read("src/screen_privacy.js"), /clearCurrentCartState\(\)/);
+  assert.match(read("src/screen_privacy.js"), /forgetCurrentCartState\(\)/);
   ["minhas-lojas-vazio", "minhas-lojas", "privacidade-vazio", "privacidade-com-dados"].forEach((id) => assert.ok(read("tools/screen_patrol_logic.js").includes('"' + id + '"'), id));
 });

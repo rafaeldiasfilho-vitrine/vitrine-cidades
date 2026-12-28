@@ -239,6 +239,8 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
   width: 100%; min-height: 48px; padding: 11px 12px; border: 1px solid var(--field-line); border-radius: var(--radius-control);
   background: var(--card); font-size: 16px; font-family: inherit; color: var(--ink); /* under 16px, iOS Safari zooms in on focus */
 }
+/* Match placeholder text to the readable secondary ink in both themes. */
+input::placeholder, textarea::placeholder { color: var(--ink-soft); opacity: 1; }
 .field-error-text { color: var(--duty-red); font-size: var(--text-meta); font-weight: 600; margin-top: 4px; display: none; }
 .field-error-text.error-visible { display: block; }
 
@@ -306,3 +308,10 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; }
     --belt: #2A2F33; --belt-side: #15181B; --belt-seam: #3D4348; --belt-rail: #7C848B; --belt-island: #4A3A28; --plate-face: #F1EEE8;
     --tile-pharmacy-bg: #1E2550; --tile-pharmacy-line: #2E3970;
 }
+
+/* Links e colunas que o perfil não abre (screen_profile_gate.js). */
+.profile-blocked { display: none !important; }
+.server-store-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 16px 12px; }
+.server-store-links a { min-height: 44px; display: inline-flex; align-items: center; }
+.server-store-links a[aria-current="page"] { font-weight: 700; }
+.server-store-name, .server-store-note { margin: 0 16px 12px; }

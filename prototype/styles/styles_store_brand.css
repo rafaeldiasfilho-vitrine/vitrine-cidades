@@ -366,3 +366,11 @@
 /* Shop card with its own logo picture (the picture has its own white background). */
 .storefront .business-row-logo { width: 74px; height: 58px; background: #FFFFFF; border-color: #18692F; padding: 3px; }
 .business-row-logo img { display: block; width: 100%; height: auto; max-height: 100%; object-fit: contain; }
+/* Telas de 320 px: o nome da RD quebrava no meio da palavra e o texto subia por baixo do selo. */
+@media (max-width: 359px) {
+  .brand-cover-engenharia .brand-cover-sign { gap: 10px; left: 14px; right: 14px; top: 92px; }
+  .brand-cover-engenharia .brand-logo-engenharia { width: 84px; }
+  .brand-cover-engenharia .brand-wordmark { font-size: 24px; }
+  .brand-cover-engenharia .brand-kicker { font-size: 11px; }
+  .brand-cover-engenharia .brand-tagline { font-size: 12px; }
+}

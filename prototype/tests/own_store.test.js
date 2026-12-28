@@ -156,3 +156,13 @@ test("regression: product form errors sit at the field, a pending removal can be
   assert.match(editor, /signupState === "rejected"/);
   assert.match(read("src/screen_store_signup_status.js"), /OWN_STORE_EDITABLE_CATEGORIES\.indexOf\(signup\.categorySlug\)/);
 });
+
+test("multi-turn signup survives the original editor and a reload", () => {
+  const weeklyHours = Object.fromEntries(O.OWN_STORE_DAY_KEYS.map((key,i)=>[key,i<5?[["08:00","12:00"],["14:00","18:00"]]:i===5?[["20:00","03:00"]]:[]]));
+  const store=O.createOwnStoreFromSignup({...APPROVED,weeklyHours}).store;
+  const input=DETAILS();
+  for(const [day,turns] of Object.entries(weeklyHours)) if(turns.length) [input.days[day].opensAt,input.days[day].closesAt]=turns[0];
+  assert.deepEqual(JSON.parse(JSON.stringify(O.updateOwnStoreDetails(store,input).store)).weeklyHours,weeklyHours);
+  input.days.mon.closesAt="14:01";
+  assert.equal(O.updateOwnStoreDetails(store,input).code,"ERROR_DETAILS_HOURS_INVALID");
+});

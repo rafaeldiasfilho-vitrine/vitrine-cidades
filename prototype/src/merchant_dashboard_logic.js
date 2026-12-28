@@ -301,13 +301,13 @@ function buildDailySalesSeries(history, dayCount, offsetDays) {
   });
 }
 
-/* Per product in the period: clicks, units sold, revenue, and clicks that became a sale. Most clicked first. */
+/* Per product in the period: clicks, units in delivered orders and revenue, counted separately. Most clicked first. */
 function rankProductsForPeriod(history, dayCount, offsetDays) {
   var rowsBySlug = {};
   Object.keys(history.productCatalog).forEach(function (productSlug) {
     var catalogEntry = history.productCatalog[productSlug];
     rowsBySlug[productSlug] = { productSlug: productSlug, productName: catalogEntry.productName, productEmoji: catalogEntry.productEmoji,
-      clickCount: 0, unitsSold: 0, revenueCents: 0, conversionPercent: null };
+      clickCount: 0, unitsSold: 0, revenueCents: 0 };
   });
   sliceHistoryDays(history, dayCount, offsetDays || 0).forEach(function (day) {
     Object.keys(day.productClicks).forEach(function (productSlug) {
@@ -322,11 +322,7 @@ function rankProductsForPeriod(history, dayCount, offsetDays) {
       });
     });
   });
-  return Object.keys(rowsBySlug).map(function (productSlug) {
-    var productRow = rowsBySlug[productSlug];
-    productRow.conversionPercent = productRow.clickCount > 0 ? Math.min(100, Math.round((productRow.unitsSold / productRow.clickCount) * 100)) : null;
-    return productRow;
-  }).sort(function (first, second) { return second.clickCount - first.clickCount || second.unitsSold - first.unitsSold; });
+  return Object.keys(rowsBySlug).map(function (productSlug) { return rowsBySlug[productSlug]; }).sort(function (first, second) { return second.clickCount - first.clickCount || second.unitsSold - first.unitsSold; });
 }
 
 /* Orders by weekday × hour, only over the hours that had any order. */
@@ -392,7 +388,7 @@ function buildOrdersCsvText(orders) {
   return [headerRow].concat(dataRows).map(function (row) { return row.map(quoteCsvCell).join(";"); }).join("\r\n");
 }
 
-/* ---------- funnel, payment split, month goal, tips ---------- */
+/* ---------- openings and orders, payment split, month goal, tips ---------- */
 
 /* Visits → opened a product → ordered, with the share kept at each step. */
 /* Every number on the owner's screen: name, definition, the event that creates it and its limit (spec v1.1, 17.4).
@@ -404,12 +400,12 @@ var OWNER_METRIC_DEFINITIONS = [
     originEvent: "Você marca o pedido como entregue.", limitation: "Carrinho montado, WhatsApp aberto e pedido recebido não contam; só o que você conclui." },
   { metricKey: "ticket", needs: "base", metricName: "Ticket médio", definition: "Faturamento dividido pela quantidade de pedidos entregues.",
     originEvent: "Calculado a partir dos dois números acima.", limitation: "Com poucos pedidos, um pedido grande muda muito a média." },
-  { metricKey: "visits", needs: "trends", metricName: "Visitas na loja", definition: "Quantas vezes alguém abriu a página da sua loja.",
-    originEvent: "A página da loja é aberta.", limitation: "A mesma pessoa pode contar mais de uma vez; não é número de pessoas." },
+  { metricKey: "visits", needs: "trends", metricName: "Visitas estimadas", definition: "Estimativa da demonstração: um número inventado, mais 1 a cada produto aberto neste aparelho.",
+    originEvent: "Alguém abre um produto.", limitation: "Conta cliques em produtos, não visitas reais: o app não registra a abertura da loja nem quantas pessoas vieram." },
   { metricKey: "productClicks", needs: "trends", metricName: "Produtos mais vistos", definition: "Quantas vezes cada produto foi aberto no cardápio.",
     originEvent: "Alguém toca no produto.", limitation: "Abrir o produto não quer dizer que a pessoa pediu. WhatsApp aberto não quer dizer mensagem enviada." },
-  { metricKey: "funnel", needs: "trends", metricName: "Da visita ao pedido", definition: "Quantos seguem da visita, para abrir um produto, para um pedido entregue.",
-    originEvent: "Visita, produto aberto e pedido entregue.", limitation: "Cada passo é uma contagem separada; pedidos entregues podem ter começado fora do app." },
+  { metricKey: "funnel", needs: "trends", metricName: "Aberturas e pedidos", definition: "Três números do período: visitas estimadas, aberturas de produtos e pedidos entregues.",
+    originEvent: "Produto aberto e pedido entregue.", limitation: "As visitas são estimadas pelos cliques em produtos, não são visitas reais. O app não sabe qual abertura virou pedido, e um pedido pode ter começado fora do app." },
   { metricKey: "chart", needs: "trends", metricName: "Pedidos entregues por dia ou semana", definition: "Os pedidos entregues do período, agrupados por dia (ou por semana em 90 dias).",
     originEvent: "Você marca o pedido como entregue.", limitation: "Conta o dia em que você marcou, não o dia em que o cliente pediu." },
   { metricKey: "peak", needs: "reports", metricName: "Horário de movimento", definition: "Dias e horas em que mais pedidos foram entregues.",
@@ -430,19 +426,13 @@ function listOwnerMetricDefinitions(access) {
   return OWNER_METRIC_DEFINITIONS.filter(function (metric) { return allowed[metric.needs] && !(metric.hiddenWith && allowed[metric.hiddenWith]); });
 }
 
+/* Independent counts: the app cannot tell which opening led to which order, so no count limits another. */
 function buildVisitFunnel(summary) {
-  var steps = [
-    { stepLabel: "Visitaram a loja", stepCount: summary.storeVisits },
-    { stepLabel: "Abriram um produto", stepCount: Math.min(summary.storeVisits, summary.productViewers) },
-    { stepLabel: "Fizeram pedido", stepCount: Math.min(summary.productViewers, summary.orderCount) }
+  return [
+    { stepLabel: "Visitas estimadas", stepCount: summary.storeVisits },
+    { stepLabel: "Aberturas de produtos", stepCount: summary.productClicks },
+    { stepLabel: "Pedidos entregues", stepCount: summary.orderCount }
   ];
-  return steps.map(function (step, stepIndex) {
-    var previousCount = stepIndex === 0 ? step.stepCount : steps[stepIndex - 1].stepCount;
-    return Object.assign({}, step, {
-      shareOfFirstPercent: steps[0].stepCount > 0 ? Math.round((step.stepCount / steps[0].stepCount) * 100) : 0,
-      keptFromPreviousPercent: stepIndex === 0 || previousCount === 0 ? null : Math.round((step.stepCount / previousCount) * 100)
-    });
-  });
 }
 
 /* How the period's orders were paid and received; largest first, shares add up to 100. */
@@ -590,11 +580,13 @@ function buildOwnerTips(history, dayCount, offsetDays) {
   var tips = [];
   var productRows = rankProductsForPeriod(history, dayCount, offsetDays).filter(function (productRow) { return productRow.clickCount >= 20; });
   if (productRows.length >= 2) {
-    var averageConversion = productRows.reduce(function (sum, productRow) { return sum + productRow.conversionPercent; }, 0) / productRows.length;
-    var weakest = productRows.slice().sort(function (first, second) { return first.conversionPercent - second.conversionPercent; })[0];
-    if (weakest.conversionPercent < averageConversion * 0.75) {
-      tips.push({ tipKind: "product", tipText: "Muita gente abre “" + weakest.productName + "” (" + weakest.clickCount + " cliques), mas " +
-        (weakest.unitsSold === 0 ? "ninguém pediu" : "só " + weakest.conversionPercent + "% pedem") + ". Vale conferir a foto, a descrição e o preço." });
+    /* Only used to pick which product to look at; the tip states the two counts, never a rate between them. */
+    var unitsPerClick = function (productRow) { return productRow.unitsSold / productRow.clickCount; };
+    var averageUnitsPerClick = productRows.reduce(function (sum, productRow) { return sum + unitsPerClick(productRow); }, 0) / productRows.length;
+    var weakest = productRows.slice().sort(function (first, second) { return unitsPerClick(first) - unitsPerClick(second); })[0];
+    if (unitsPerClick(weakest) < averageUnitsPerClick * 0.75) {
+      tips.push({ tipKind: "product", tipText: "“" + weakest.productName + "” teve " + weakest.clickCount + " cliques e " +
+        weakest.unitsSold + (weakest.unitsSold === 1 ? " unidade" : " unidades") + " em pedidos entregues. Vale conferir a foto, a descrição e o preço." });
     }
   }
   var revenueByWeekday = [0, 0, 0, 0, 0, 0, 0];

@@ -5,11 +5,11 @@
 var OWNER_DAILY_STORAGE_KEY = "vitrine-demo-daily-v1";
 
 function loadOwnerDailyState() {
-  var emptyState = { closedToday: {}, madeToday: {}, leftover: {}, confirmed: {}, todayHours: {}, vacation: {} };
+  var emptyState = { closedToday: {}, madeToday: {}, leftover: {}, confirmed: {}, todayHours: {}, vacation: {}, soldOut: {} };
   try {
     var storedState = JSON.parse(window.localStorage.getItem(OWNER_DAILY_STORAGE_KEY) || "null");
     if (!storedState || typeof storedState !== "object") { return emptyState; }
-    ["closedToday", "madeToday", "leftover", "confirmed", "todayHours", "vacation"].forEach(function (stateKey) {
+    ["closedToday", "madeToday", "leftover", "confirmed", "todayHours", "vacation", "soldOut"].forEach(function (stateKey) {
       if (storedState[stateKey] && typeof storedState[stateKey] === "object" && !Array.isArray(storedState[stateKey])) { emptyState[stateKey] = storedState[stateKey]; }
     });
     return emptyState;
@@ -124,6 +124,31 @@ function readMadeTodayIsoDate(businessSlug, productSlug) {
   return businessMarks && typeof businessMarks[productSlug] === "string" ? businessMarks[productSlug] : "";
 }
 
+/* "Acabou" per product (panel switch): stays on this device until the owner says it is back (no expiry at midnight; decided by Rafael 22/12). */
+function setProductSoldOutMark(businessSlug, productSlug, isSoldOut) {
+  var dailyState = loadOwnerDailyState();
+  var businessMarks = dailyState.soldOut[businessSlug] || {};
+  if (isSoldOut) { businessMarks[productSlug] = true; }
+  if (!isSoldOut) { delete businessMarks[productSlug]; }
+  dailyState.soldOut[businessSlug] = businessMarks;
+  saveOwnerDailyState(dailyState);
+}
+
+function applyStoredSoldOutToDemoData() {
+  var storedMarks = loadOwnerDailyState().soldOut;
+  DEMO_FOOD_BUSINESSES.slice().forEach(function (business) {
+    var businessMarks = storedMarks[business.businessSlug];
+    if (!businessMarks) { return; }
+    var updatedBusiness = business;
+    Object.keys(businessMarks).forEach(function (productSlug) {
+      if (!businessMarks[productSlug]) { return; }
+      var soldOutResult = setProductSoldOutInBusiness(updatedBusiness, productSlug, true);
+      if (soldOutResult.business) { updatedBusiness = soldOutResult.business; }
+    });
+    if (updatedBusiness !== business) { replaceDemoBusinessEverywhere(updatedBusiness); }
+  });
+}
+
 function setProductMadeToday(businessSlug, productSlug, isMadeToday) {
   var dailyState = loadOwnerDailyState();
   var businessMarks = dailyState.madeToday[businessSlug] || {};
@@ -148,3 +173,4 @@ function resolveLeftoverOfferNow(business) {
 }
 
 applyStoredClosedTodayToDemoData();
+applyStoredSoldOutToDemoData();

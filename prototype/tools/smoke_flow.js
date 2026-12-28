@@ -2,17 +2,19 @@
 /* Teste de fumaça no navegador (iPhone simulado no Chromium): o fluxo principal do cliente, sem erros de página.
    Uso, dentro de prototype/:  node tools/smoke_flow.js   (precisa do Playwright; no CI ele é instalado antes)
    Sai com código 1 e diz o passo que falhou. */
+const { launchOffline } = require("./offline_browser.js");
 const path = require("node:path");
 const { chromium, devices } = require("playwright");
 
-const indexUrl = "file://" + path.join(__dirname, "..", "index.html");
+/* A demonstração só abre na cópia local descartável (presentation_copy.js). */
+const indexUrl = "file://" + path.join(require("./presentation_copy.js").createPresentationCopy(), "index.html");
 const checks = [];
 /* O relógio é fixado em horário de Brasília; o navegador também precisa estar nesse fuso, senão no CI (UTC) a página vê 23h. */
 const BRAZIL_CONTEXT = { locale: "pt-BR", timezoneId: "America/Sao_Paulo" };
 function check(label, condition) { checks.push({ label, ok: Boolean(condition) }); }
 
 (async () => {
-  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  const browser = await launchOffline(chromium, process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   const context = await browser.newContext({ ...devices["iPhone 13"], ...BRAZIL_CONTEXT });
   const page = await context.newPage();
   const pageErrors = [];
@@ -25,6 +27,13 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
   check("início mostra as lojas", await page.locator(".storefront").count() > 2);
   check("no celular a página rola, não uma caixa", await page.evaluate(() => document.documentElement.scrollHeight > innerHeight &&
     getComputedStyle(document.querySelector(".phone-screen")).overflowY === "visible"));
+  /* #117: achado pelo texto, não pela classe; se a classe do plantão for renomeada no HTML ou no CSS, o estilo some. */
+  check("aviso do plantão no início aparece com o estilo dele", await page.evaluate(() => {
+    const dutyLink = [...document.querySelectorAll('a[href="#/farmacias"]')].find((link) => /Farmácia de plantão hoje|Plantão de demonstração \(fictício\)/.test(link.textContent));
+    if (!dutyLink) { return false; }
+    const bannerStyle = getComputedStyle(dutyLink.parentElement);
+    return bannerStyle.display === "flex" && bannerStyle.borderLeftWidth === "5px" && dutyLink.getBoundingClientRect().height > 0;
+  }));
 
   await page.goto(indexUrl + "#/loja/lanchonete-do-trevo-demo");
   await page.waitForSelector(".menu-product-row");
@@ -176,7 +185,7 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
   check("ligar o enfeite de Natal marca o cartão", await page.locator('label[for="look-natal"].is-on').count() === 1);
   await page.goto(indexUrl + "#/loja/lanchonete-do-trevo-demo");
   await page.waitForSelector(".menu-product-row");
-  check("a loja mostra o enfeite de Natal que o dono ligou", await page.locator(".season-garland").count() === 1);
+  check("o enfeite de Natal não aparece na loja nesta versão", await page.locator(".season-garland").count() === 0);
   await page.goto(indexUrl + "#/aparencia");
   await page.waitForSelector(".look-card");
   await page.locator('label[for="look-prateleira"]').click();
@@ -284,6 +293,8 @@ function check(label, condition) { checks.push({ label, ok: Boolean(condition) }
   await desktopPage.waitForFunction(() => /X-salada/.test(document.getElementById("desktop-cart-panel").textContent), null, { timeout: 3000 }).catch(() => {});
   check("computador: item adicionado aparece na comanda", /X-salada/.test(await desktopPage.locator("#desktop-cart-panel").innerText()));
   await desktopPage.locator('#desktop-cart-panel [data-side-cart-step="1"]').first().click();
+  /* a sacola muda depois de pegar a trava: espera o fato */
+  await desktopPage.waitForFunction(() => /2/.test((document.querySelector("#desktop-cart-panel .side-cart-stepper strong") || {}).textContent || ""), null, { timeout: 3000 }).catch(() => {});
   check("computador: + na comanda soma no carrinho", /2/.test(await desktopPage.locator("#desktop-cart-panel .side-cart-stepper strong").first().innerText()));
   await desktopPage.fill("#nav-search-input", "sushi");
   await desktopPage.press("#nav-search-input", "Enter");

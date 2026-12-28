@@ -40,11 +40,13 @@ function buildLinkPreviewHeadBlock(config, assetPrefix) {
     if (entry[0] === "title") { return "<title>" + escapeHtmlAttribute(entry[2]) + "</title>"; }
     return "<meta " + entry[1] + ' content="' + escapeHtmlAttribute(entry[2]) + '">';
   });
+  /* A versão no endereço faz o navegador buscar o ícone novo em vez de usar o guardado. */
+  var iconQuery = config.iconVersion ? "?v=" + config.iconVersion : "";
   var iconLines = [
     '<link rel="canonical" href="' + escapeHtmlAttribute(config.pageUrl) + '">',
-    '<link rel="icon" type="image/svg+xml" href="' + assetPrefix + 'assets/icon.svg">',
-    '<link rel="icon" type="image/png" sizes="32x32" href="' + assetPrefix + 'assets/icon-32.png">',
-    '<link rel="apple-touch-icon" href="' + assetPrefix + 'assets/apple-touch-icon.png">'
+    '<link rel="icon" type="image/svg+xml" href="' + assetPrefix + 'assets/icon.svg' + iconQuery + '">',
+    '<link rel="icon" type="image/png" sizes="32x32" href="' + assetPrefix + 'assets/icon-32.png' + iconQuery + '">',
+    '<link rel="apple-touch-icon" href="' + assetPrefix + 'assets/apple-touch-icon.png' + iconQuery + '">'
   ];
   return [LINK_PREVIEW_START_MARKER].concat(metaLines, iconLines, [LINK_PREVIEW_END_MARKER]).join("\n");
 }

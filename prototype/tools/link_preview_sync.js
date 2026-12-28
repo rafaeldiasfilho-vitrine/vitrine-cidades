@@ -26,11 +26,12 @@ targetPages.forEach((page) => {
 
 async function renderImages() {
   const { chromium } = require("playwright");
+  const { launchOffline } = require("./offline_browser.js");
   const templatePath = path.join(__dirname, "link_preview_image.html");
   const filledPath = path.join(__dirname, ".link_preview_image.filled.html");
   const filled = fs.readFileSync(templatePath, "utf8").replace(/\{\{(\w+)\}\}/g, (all, key) => escapeHtmlAttribute(config[key]));
   fs.writeFileSync(filledPath, filled);
-  const browser = await chromium.launch();
+  const browser = await launchOffline(chromium);
   try {
     const page = await browser.newPage({ viewport: { width: LINK_PREVIEW_IMAGE_WIDTH, height: LINK_PREVIEW_IMAGE_HEIGHT }, deviceScaleFactor: 1 });
     await page.goto("file://" + filledPath);
@@ -38,7 +39,7 @@ async function renderImages() {
     await page.screenshot({ path: path.join(prototypeFolder, "assets", "link-preview.png") });
     const iconUrl = "file://" + path.join(prototypeFolder, "assets", "icon.svg");
     /* The 180 px Apple icon is square and opaque: iOS rounds the corners itself and paints transparency black. */
-    for (const [size, fileName, background] of [[32, "icon-32.png", "transparent"], [180, "apple-touch-icon.png", config.themeColor]]) {
+    for (const [size, fileName, background] of [[32, "icon-32.png", "transparent"], [180, "apple-touch-icon.png", config.appleIconBackground]]) {
       await page.setViewportSize({ width: size, height: size });
       await page.setContent('<style>html,body{margin:0;background:' + background + '}</style><img src="' + iconUrl + '" width="' + size + '" height="' + size + '">');
       await page.waitForFunction(() => document.images[0].complete);

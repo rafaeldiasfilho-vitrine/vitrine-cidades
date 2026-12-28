@@ -44,3 +44,13 @@ test("bug order form without privacy notice: notice names the business, the purp
   assert.doesNotMatch(buildOrderPrivacyNoticeText(""), /undefined|null/);
   assert.match(buildOrderPrivacyNoticeText(undefined), /o comércio/);
 });
+
+test("bug cartão na entrega oferecido na retirada: cada forma só no modo em que cabe", () => {
+  const { isPaymentAllowedForMode } = require("../src/checkout_form_logic.js");
+  assert.equal(isPaymentAllowedForMode("Cartão na entrega", "pickup"), false);
+  assert.equal(isPaymentAllowedForMode("Cartão na loja", "delivery"), false);
+  assert.equal(isPaymentAllowedForMode("Cartão no balcão", "delivery"), false);
+  assert.equal(isPaymentAllowedForMode("Cartão na loja", "pickup"), true);
+  assert.equal(isPaymentAllowedForMode("Cartão na entrega", "delivery"), true);
+  assert.equal(isPaymentAllowedForMode("Pix", "pickup"), true);
+});

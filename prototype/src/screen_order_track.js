@@ -32,9 +32,10 @@ function renderMyOrdersScreen(screenRootElement) {
     screenRootElement.innerHTML = headerHtml + '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🧾</div>Nenhum pedido pelo app ainda.<br>Pedidos pelo WhatsApp seguem na conversa com a loja.</div>' +
       '<a class="primary-button empty-state-action" href="#/">Ver comércios</a>';
   } else {
-    screenRootElement.innerHTML = headerHtml + '<p class="muted-text my-orders-lead">Pedidos feitos pelo app nos últimos 2 dias, neste aparelho. ' + escapeHtmlText(APP_ORDER_HANDMADE_NOTE) + "</p>" +
+    screenRootElement.innerHTML = headerHtml + '<p class="muted-text my-orders-lead">' + (isUsingServerOrders() ? "Seus pedidos gravados no servidor de teste. " : "Pedidos feitos pelo app nos últimos 2 dias, neste aparelho. ") + escapeHtmlText(APP_ORDER_HANDMADE_NOTE) + "</p>" +
       '<ol class="send-steps">' + appOrders.map(buildCustomerOrderCardHtml).join("") + "</ol>" +
-      '<div class="demo-footer-note">Demonstração: quem marca os passos é o Painel do dono de cada loja, neste mesmo aparelho. Com duas abas abertas, o status muda aqui sozinho.</div>';
+      '<div class="demo-footer-note">' + (isUsingServerOrders() ? "Teste com servidor: quem marca os passos é o painel da loja. O status muda aqui em alguns segundos."
+        : "Demonstração: quem marca os passos é o Painel do dono de cada loja, neste mesmo aparelho. Com duas abas abertas, o status muda aqui sozinho.") + "</div>";
   }
   watchAppOrdersFromOtherTabs(function () { if (document.body.contains(screenRootElement)) { renderMyOrdersScreen(screenRootElement); } });
 }
@@ -77,6 +78,7 @@ function renderAppOrderTrackScreen(screenRootElement, orderCode) {
   var headerHtml = '<div class="screen-header"><a class="back-button" href="#/meus-pedidos" aria-label="Voltar para Meus pedidos">←</a>' +
     '<h1 class="screen-title">' + (appOrder ? "Pedido " + escapeHtmlText(appOrder.orderCode) : "Pedido") + "</h1></div>";
   if (!appOrder) {
+    if (isUsingServerOrders()) { watchServerOrders(function () { if (document.body.contains(screenRootElement)) { renderAppOrderTrackScreen(screenRootElement, orderCode); } }); }
     screenRootElement.innerHTML = headerHtml + '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🧾</div>Não achamos esse pedido neste aparelho.<br>' +
       "Pedidos pelo app somem daqui em 2 dias.</div>" + '<a class="primary-button empty-state-action" href="#/meus-pedidos">Ver meus pedidos</a>';
     return;
@@ -96,7 +98,8 @@ function renderAppOrderTrackScreen(screenRootElement, orderCode) {
     '<div class="send-actions">' + (canReorder ? '<button type="button" class="primary-button" id="track-reorder-button">Pedir de novo</button>' : "") +
     '<a class="ghost-button" href="#/meus-pedidos">Todos os meus pedidos</a></div>' +
     (canReorder ? '<p class="send-hint">“Pedir de novo” põe os itens na sacola com o preço de hoje. Você confere e envia; nada sai sozinho.</p>' : "") +
-    '<div class="demo-footer-note">Demonstração: <a href="#/dono/' + escapeHtmlText(appOrder.businessSlug) + '">veja como a loja recebe e marca os passos</a>, neste mesmo aparelho.</div>';
+    (typeof areDemoToolsAllowed === "function" && !areDemoToolsAllowed() ? '<div class="demo-footer-note">' + (isUsingServerOrders() ? "Teste com servidor: quem marca os passos é a loja." : "Demonstração: este pedido fica só neste aparelho.") + "</div>" :
+    '<div class="demo-footer-note">' + (isUsingServerOrders() ? "Teste com servidor: " : "Demonstração: ") + '<a href="#/dono/' + escapeHtmlText(appOrder.businessSlug) + '">veja como a loja recebe e marca os passos</a>' + (isUsingServerOrders() ? "." : ", neste mesmo aparelho.") + "</div>");
   var reorderButton = document.getElementById("track-reorder-button");
   if (reorderButton) { reorderButton.addEventListener("click", function () { handleReorderClick(appOrder); }); }
   watchAppOrdersFromOtherTabs(function () { if (document.body.contains(screenRootElement)) { renderAppOrderTrackScreen(screenRootElement, appOrder.orderCode); } });
@@ -106,9 +109,19 @@ function renderAppOrderTrackScreen(screenRootElement, orderCode) {
 function handleReorderClick(appOrder) {
   var reorderPlan = planReorderFromAppOrder(appOrder, findDemoBusinessBySlug(appOrder.businessSlug));
   if (reorderPlan.code !== "SUCCESS_REORDER_PLANNED") { showToastMessage("Os itens desse pedido não estão no cardápio hoje."); return; }
-  reorderPlan.reorderItems.forEach(function (reorderItem) {
-    addProductToCurrentCart(appOrder.businessSlug, reorderItem.product, reorderItem.quantity, reorderItem.selectedAddons, reorderItem.noteText);
-  });
+  var isNotSaved = false;
+  withCartLock(function () {
+    reorderPlan.reorderItems.forEach(function (reorderItem) {
+      var addResult = addProductToCurrentCart(appOrder.businessSlug, reorderItem.product, reorderItem.quantity, reorderItem.selectedAddons, reorderItem.noteText);
+      if (addResult && addResult.code === "ERROR_CART_NOT_SAVED") { isNotSaved = true; }
+    });
+  }).then(function () {
+    if (isNotSaved) { showToastMessage("Não deu para guardar todos os itens neste aparelho. Confira a sacola."); window.location.hash = "#/carrinho"; return; }
+    announceReorder(reorderPlan);
+  }, function () { /* a trava falhou e já avisou */ });
+}
+
+function announceReorder(reorderPlan) {
   var toastParts = ["Itens de volta na sacola" + (reorderPlan.priceChanged ? ", com o preço de hoje" : "") + ". Confira antes de enviar."];
   if (reorderPlan.skippedNames.length) { toastParts.push("Fora do cardápio hoje: " + reorderPlan.skippedNames.join(", ") + "."); }
   showToastMessage(toastParts.join(" "));

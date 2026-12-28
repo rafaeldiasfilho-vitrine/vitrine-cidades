@@ -154,13 +154,15 @@ test("regressão: loja de orçamento sem perfil (oficina) monta a página sem er
   const vm = require("node:vm");
   const sandbox = { escapeHtmlText: (text) => String(text), console };
   vm.createContext(sandbox);
-  ["src/store_profile_logic.js", "src/screen_store_profile.js"].forEach((file) => vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), sandbox, { filename: file }));
+  ["src/service_request_logic.js", "src/store_profile_logic.js", "src/screen_service_page.js", "src/screen_store_profile.js"].forEach((file) => vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), sandbox, { filename: file }));
   assert.doesNotThrow(() => sandbox.buildStoreProfileBottomHtml(GARAGE));
   assert.equal(sandbox.buildStoreProfileBottomHtml(GARAGE), "");
   assert.equal(sandbox.buildStoreProfileTopHtml(GARAGE), "");
   assert.equal(sandbox.buildServiceSampleThumbHtml(GARAGE, { serviceSlug: "pgr" }), "");
   assert.equal(sandbox.buildStoreProfileBottomHtml(null), "");
   assert.match(sandbox.buildStoreProfileBottomHtml(RD), /Aviso de vencimento/);
+  assert.match(sandbox.buildStoreProfileBottomHtml(RD), /Contato real/);
+  assert.doesNotMatch(sandbox.buildStoreProfileBottomHtml(GARAGE), /Contato real/);
   assert.match(sandbox.buildStoreProfileTopHtml(RD), /Como funciona/);
   assert.match(sandbox.buildServiceSampleThumbHtml(RD, { serviceSlug: "pgr" }), /data-sample-index="0"/);
   assert.equal(sandbox.buildServiceSampleThumbHtml(RD, { serviceSlug: "nao-existe" }), "");

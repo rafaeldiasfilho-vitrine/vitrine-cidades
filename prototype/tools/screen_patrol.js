@@ -4,6 +4,7 @@
    de cada tela e um relatório curto em pt-BR. Não corrige nada.
    Uso, dentro de prototype/:  node tools/screen_patrol.js [--saida revisor-saida] [--estrito] [--sem-toques] [--so celular-claro]
    Precisa do Playwright (no CI ele é instalado antes). Sai com 1 só no modo --estrito e se houver achado grave. */
+const { launchOffline } = require("./offline_browser.js");
 const fs = require("node:fs");
 const path = require("node:path");
 const { chromium, devices } = require("playwright");
@@ -18,9 +19,11 @@ const outputDirectory = path.resolve(readArgValue("--saida", path.join(__dirname
 const isStrict = commandArgs.includes("--estrito");
 const skipClicks = commandArgs.includes("--sem-toques");
 const onlyVariantId = readArgValue("--so", "");
-const indexUrl = "file://" + path.join(__dirname, "..", "index.html");
+/* A demonstração só abre na cópia local descartável (presentation_copy.js). */
+const indexUrl = "file://" + path.join(require("./presentation_copy.js").createPresentationCopy(), "index.html");
 const FIXED_TIME = new Date("2026-12-02T20:00:00-03:00"); /* quarta, 20h: a lanchonete está aberta (o mesmo do smoke_flow) */
 const SETTLE_MS = 350;
+const FONTS_LIMIT_MS = 10000;
 
 /* Receitas que rodam dentro da página antes de desenhar a tela. Usam as funções do próprio app. */
 const PATROL_SETUP_SCRIPTS = {
@@ -278,7 +281,14 @@ async function preparePage(context, pageEvents) {
     if (consoleMessage.type() === "error") { pageEvents.push({ kind: "console_error", detail: consoleMessage.text().split("\n")[0].slice(0, 200) }); } });
   page.on("requestfailed", (failedRequest) => {
     const requestUrl = failedRequest.url();
-    if (requestUrl.startsWith("file:")) { pageEvents.push({ kind: "failed_request", target: requestUrl.replace(/^.*\/prototype\//, "") }); }
+    if (requestUrl.startsWith("file:")) {
+      /* Diagnóstico: o motivo do navegador e onde o revisor estava. Só vai para o log; o achado continua o mesmo. */
+      const where = page.patrolContext || {};
+      console.log("FALHA-DE-ARQUIVO " + JSON.stringify({ file: requestUrl.replace(/^.*?\/(assets|data|src|styles)\//, "$1/"),
+        errorText: (failedRequest.failure() || {}).errorText || "(sem motivo)", variant: where.variant, scenario: where.scenario,
+        action: where.action || "", step: where.step, route: page.url().includes("#") ? page.url().slice(page.url().indexOf("#")) : "", ms: Date.now() - (where.since || Date.now()) }));
+      pageEvents.push({ kind: "failed_request", target: requestUrl.replace(/^.*\/prototype\//, "") });
+    }
   });
   page.on("dialog", async (browserDialog) => { pageEvents.push({ kind: "dialog_opened", detail: browserDialog.type() + ": " + browserDialog.message().slice(0, 80) }); await browserDialog.dismiss().catch(() => {}); });
   /* Só as fontes do Google passam (o app de verdade as usa); o resto da internet fica bloqueado. */
@@ -287,14 +297,33 @@ async function preparePage(context, pageEvents) {
   return page;
 }
 
+/* Espera a tela terminar de carregar as fontes antes de recarregar, senão a própria recarga cancela a carga e o revisor
+   acusa arquivo que não carregou. Fonte que falha de verdade continua aparecendo. Se não terminar no prazo, a revisão
+   reprova. O prazo é contado aqui fora porque o relógio de dentro da página é o falso. */
+async function waitForFonts(page, scenario) {
+  let timer;
+  const limit = new Promise((resolve, reject) => { timer = setTimeout(() => reject(new Error("As fontes não ficaram prontas em " +
+    FONTS_LIMIT_MS / 1000 + " s antes de recarregar (" + page.patrolVariantId + ", " + scenario.scenarioId + ").")), FONTS_LIMIT_MS); });
+  try { await Promise.race([page.evaluate(() => document.fonts.ready.then(() => null)), limit]); } finally { clearTimeout(timer); }
+}
+
 /* Abre a tela do zero: página limpa, armazenamento limpo, receita do cenário, e espera assentar. */
 async function openScenarioFresh(page, scenario) {
+  const step = (name) => { page.patrolContext = { variant: page.patrolVariantId, scenario: scenario.scenarioId, step: name, since: Date.now() }; };
+  step("sair da tela anterior");
   await page.goto("about:blank");
+  step("abrir o início");
   await page.goto(indexUrl + "#/");
   /* Limpa e recarrega: o app lê o carrinho do armazenamento ao abrir, então a limpeza tem de vir antes. */
-  await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (storageError) { /* ok */ } });
+  await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (storageError) { /* ok */ } return typeof resetSendGate === "function" ? resetSendGate(true) : null; });
+  step("esperar as fontes");
+  await waitForFonts(page, scenario);
+  step("recarregar limpo");
   await page.reload();
-  if (scenario.setup) { await page.evaluate("(" + PATROL_SETUP_SCRIPTS[scenario.setup].toString() + ")()"); }
+  step("abrir a tela");
+  /* A sacola só muda dentro da própria vez: a receita roda nela. */
+  if (scenario.setup) { await page.evaluate("withCartLock(" + PATROL_SETUP_SCRIPTS[scenario.setup].toString() + ")"); }
+  if (scenario.markFirstSent) { await page.evaluate("withCartLock(function () { completeSendStep(ORDER_SEND_BATCH.steps[0].businessSlug, \"whatsapp\"); })"); }
   await page.evaluate((targetHash) => {
     if (location.hash === targetHash) { window.dispatchEvent(new HashChangeEvent("hashchange")); } else { location.hash = targetHash; }
   }, scenario.hash);
@@ -314,6 +343,7 @@ async function patrolVariant(browser, variant, scenarios, allFindings, runStats)
   const context = await createVariantContext(browser, variant);
   const pageEvents = [];
   const page = await preparePage(context, pageEvents);
+  page.patrolVariantId = variant.variantId;
   const shotsDirectory = path.join(outputDirectory, "capturas", variant.variantId);
   fs.mkdirSync(shotsDirectory, { recursive: true });
   const clickedKeys = new Set();
@@ -355,6 +385,7 @@ async function patrolVariant(browser, variant, scenarios, allFindings, runStats)
       });
       const before = await readScreenSignature(page);
       runStats.clickCount += 1;
+      page.patrolContext = { variant: variant.variantId, scenario: scenario.scenarioId, step: "toque", action: actionText, since: Date.now() };
       try {
         if (sameTarget.tag === "select") {
           const optionCount = await targetHandle.evaluate((selectElement) => selectElement.options.length);
@@ -401,6 +432,7 @@ async function patrolVariant(browser, variant, scenarios, allFindings, runStats)
         const inputKey = "input|" + inputName + "|" + typedText;
         if (clickedKeys.has(inputKey)) { continue; }
         clickedKeys.add(inputKey);
+        page.patrolContext = { variant: variant.variantId, scenario: scenario.scenarioId, step: "digitar", action: inputName, since: Date.now() };
         await inputHandle.fill(typedText, { timeout: 2000 }).catch(() => {});
         await inputHandle.press("Enter").catch(() => {});
         await page.waitForTimeout(SETTLE_MS);
@@ -418,7 +450,7 @@ async function patrolVariant(browser, variant, scenarios, allFindings, runStats)
   fs.mkdirSync(outputDirectory, { recursive: true });
   const launchOptions = { args: ["--lang=pt-BR"] }; /* campos de hora em 24 h, como no celular de um cliente daqui */
   if (process.env.CHROMIUM_PATH) { launchOptions.executablePath = process.env.CHROMIUM_PATH; }
-  const browser = await chromium.launch(launchOptions);
+  const browser = await launchOffline(chromium, launchOptions);
   const probeContext = await browser.newContext({ locale: "pt-BR", timezoneId: "America/Sao_Paulo" });
   const probePage = await probeContext.newPage();
   await probePage.goto(indexUrl);

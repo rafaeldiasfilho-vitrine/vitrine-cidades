@@ -105,8 +105,8 @@ prototype/
 // Formato guardado para esse dia: { productName, priceCents|null, quoteOnly?, isOtc: true, requiresPrescription?, priceUpdatedOn }.
 // isOtc === true sozinho NÃO libera nada (a especificação diz isso de propósito).
 // Planos (merchant_plan_logic.js): cada plano herda o anterior; Grátis até 30 produtos, Plus até 150, Pro sem limite.
-// QR da loja (store_qr_code) é do Grátis desde 2026-12-09. Os limites da Especificação Mestra (Grátis 12 produtos e 3 com foto)
-// entram quando as telas dos planos voltarem (ver docs/CONTEXT.md, seção 10).
+// QR da loja (store_qr_code) é do Grátis desde 2026-12-09. As telas dos planos já voltaram. Os limites da Especificação Mestra
+// (Grátis 12 produtos e 3 com foto) NÃO estão implementados: o código usa 30/150/sem limite. Pendente do Rafael (ver docs/CONTEXT.md, seção 10).
 // Farmácia nunca recebe destaque, vitrine, vídeo nem imagem de story, qualquer que seja o plano (RDC 44/2009 art. 54).
 // Animações em styles/styles_motion.css, só transform/opacity e sempre dentro de prefers-reduced-motion: no-preference.
 

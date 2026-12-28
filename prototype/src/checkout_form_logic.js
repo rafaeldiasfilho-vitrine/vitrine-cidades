@@ -5,6 +5,14 @@ var checkoutClockApi = (typeof module !== "undefined" && module.exports) ? requi
 
 var PAYMENT_PLACEHOLDER_LABEL = "Escolha como vai pagar";
 
+/* "Cartão na entrega" não cabe na retirada, nem "cartão na loja/balcão" na entrega. A mesma regra está no banco. */
+function isPaymentAllowedForMode(methodName, deliveryMode) {
+  var text = String(methodName || "");
+  if (deliveryMode === "pickup") { return !/entrega/i.test(text); }
+  if (deliveryMode === "delivery") { return !/na loja|balc[aã]o/i.test(text); }
+  return true;
+}
+
 function buildPaymentOptionList(paymentMethods) {
   if (!Array.isArray(paymentMethods)) { return { code: "ERROR_NO_PAYMENT_METHODS", options: [] }; }
   var validMethods = paymentMethods.filter(function (paymentMethod) {
@@ -30,6 +38,10 @@ function resolveDeliveryModeForBusiness(selectedDeliveryMode, business) {
 /* Minimal LGPD notice for the order form (not legal advice). The app has no backend: name and address
    only go inside the WhatsApp message the customer chooses to send. */
 function buildOrderPrivacyNoticeText(businessName, includesAppOrders) {
+  /* No modo de teste com servidor os dados são gravados no banco: "somem sozinhos" seria falso. */
+  if (includesAppOrders === true && typeof isServerMode === "function" && isServerMode()) {
+    return "Teste com servidor: seu nome e endereço são gravados no banco para a loja ver. Use só dados inventados.";
+  }
   var trimmedName = typeof businessName === "string" ? businessName.trim() : "";
   var receiverName = trimmedName || "o comércio";
   /* With app orders (prototype: kept in this browser only, gone in 2 days), "o app não guarda" would be false. */
@@ -85,6 +97,6 @@ function checkCartItemsAvailable(business, cartItems, findProductBySlug) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { checkCartItemsAvailable: checkCartItemsAvailable, buildPaymentOptionList: buildPaymentOptionList, resolveDeliveryModeForBusiness: resolveDeliveryModeForBusiness,
+  module.exports = { checkCartItemsAvailable: checkCartItemsAvailable, buildPaymentOptionList: buildPaymentOptionList, isPaymentAllowedForMode: isPaymentAllowedForMode, resolveDeliveryModeForBusiness: resolveDeliveryModeForBusiness,
     buildOrderPrivacyNoticeText: buildOrderPrivacyNoticeText, buildEarliestOrderDateText: buildEarliestOrderDateText };
 }

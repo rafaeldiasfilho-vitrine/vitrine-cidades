@@ -59,7 +59,7 @@ sharedPages.forEach((page) => {
   test("link preview (" + page.label + "): every icon the page links to exists", () => {
     const iconHrefs = [...htmlSource.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*href="([^"]+)"/g)].map((match) => match[1]);
     assert.equal(iconHrefs.length, 3);
-    iconHrefs.forEach((href) => assert.ok(fs.existsSync(path.join(path.dirname(page.filePath), href)), href + " is missing"));
+    iconHrefs.forEach((href) => assert.ok(fs.existsSync(path.join(path.dirname(page.filePath), href.split("?")[0])), href + " is missing"));
   });
 });
 
@@ -105,4 +105,26 @@ test("link preview: applying the block to a page without markers replaces its <t
   assert.ok(!firstRun.includes("Velho"));
   assert.equal(applyLinkPreviewHeadBlock(firstRun, block), firstRun);
   assert.throws(() => applyLinkPreviewHeadBlock("<html><head></head></html>", block), /ERROR_NO_TITLE_OR_MARKERS/);
+});
+
+test("ícones: endereço com a versão dos arquivos, para não ficar o ícone antigo guardado", () => {
+  const hash = require("node:crypto").createHash("sha256");
+  ["icon.svg", "icon-32.png", "apple-touch-icon.png"].forEach((file) => hash.update(fs.readFileSync(path.join(prototypeFolder, "assets", file))));
+  const version = hash.digest("hex").slice(0, 10);
+  assert.equal(config.iconVersion, version, "rode node tools/link_preview_sync.js depois de atualizar iconVersion");
+  assert.equal(fs.readFileSync(path.join(prototypeFolder, "manifest.webmanifest"), "utf8").split("?v=" + version).length, 3);
+});
+
+test("ícone da Apple: quadrado, opaco e com fundo preto do logo (o gerador não volta ao azul)", () => {
+  assert.equal(config.appleIconBackground, "#171717");
+  const png = fs.readFileSync(path.join(prototypeFolder, "assets", "apple-touch-icon.png"));
+  const chunks = [];
+  for (let at = 8; at < png.length; at += 12 + png.readUInt32BE(at)) {
+    if (png.toString("ascii", at + 4, at + 8) === "IDAT") { chunks.push(png.subarray(at + 8, at + 8 + png.readUInt32BE(at))); }
+  }
+  const firstRow = require("node:zlib").inflateSync(Buffer.concat(chunks));
+  const channels = png[25] === 6 ? 4 : 3;
+  /* Primeiro pixel da primeira linha: com qualquer filtro PNG, ele é gravado sem referência a vizinho. */
+  assert.deepEqual(Array.from(firstRow.subarray(1, 1 + channels)).slice(0, 3), [23, 23, 23]);
+  if (channels === 4) { assert.equal(firstRow[4], 255); }
 });

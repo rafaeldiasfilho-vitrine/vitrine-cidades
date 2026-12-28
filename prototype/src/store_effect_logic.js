@@ -9,6 +9,8 @@
    in the vault. Pure: anything that depends on the day takes the date as a parameter. */
 
 var STORE_EFFECT_DEFAULT = "suave";
+/* The month of a date effect is the month in the city (Ibirá, America/Sao_Paulo), never the visitor's device month. */
+var seasonClockApi = (typeof module !== "undefined" && module.exports) ? require("./city_clock_logic.js") : { getCityClockParts: getCityClockParts };
 
 var STORE_EFFECT_CATALOG = {
   suave: { effectKind: "cover", effectLabel: "Troca suave", effectHint: "As fotos da capa trocam com um esmaecido.", isPromotional: false, suitsCategories: [] },
@@ -27,7 +29,8 @@ function isStoreEffectInSeason(effectName, referenceDate) {
   if (!effect) { return false; }
   if (!Array.isArray(effect.seasonMonths)) { return true; }
   if (!(referenceDate instanceof Date) || isNaN(referenceDate.getTime())) { return false; }
-  return effect.seasonMonths.indexOf(referenceDate.getMonth() + 1) !== -1;
+  var cityParts = seasonClockApi.getCityClockParts(referenceDate);
+  return cityParts !== null && effect.seasonMonths.indexOf(cityParts.month) !== -1;
 }
 
 /* Pharmacies stay a plain directory until the legal opinion: no promotional effect (RDC 44) and no date decoration either. */

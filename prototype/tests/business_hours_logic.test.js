@@ -102,3 +102,18 @@ test("bug business page crashed on a malformed turn: buildTodayHoursLabel uses o
   assert.equal(buildTodayHoursLabel(brokenHours, cityDate(2026, 10, 11, 12, 0)), "hoje: fechado"); // Wednesday, not a list
   assert.equal(buildTodayHoursLabel(null, cityDate(2026, 10, 11, 12, 0)), "hoje: fechado");
 });
+
+test("Sunday spill label follows the existing gate and dated closure",()=>{
+ const hours=require("../src/business_hours_logic.js"),operating=require("../src/operating_status_logic.js");
+ Object.assign(global,hours);
+ const weeklyHours={sat:[["20:00","03:00"]],sun:[]};
+ for(const clock of ["00:01","02:59","03:00"]){
+  const date=new Date("2026-12-20T"+clock+":00-03:00");
+  for(const closedTodayOn of [null,"2026-12-20"]){
+   const effective=operating.resolveEffectiveWeeklyHours({weeklyHours,closedTodayOn},date);
+   const open=!closedTodayOn&&clock!=="03:00";
+   assert.equal(hours.checkBusinessAcceptsOrderNow(effective,date).code==="SUCCESS_BUSINESS_ACCEPTS_ORDER",open);
+   assert.equal(hours.buildTodayHoursLabel(effective,date),open?"hoje: aberto até 03:00 (turno de ontem)":"hoje: fechado");
+  }
+ }
+});

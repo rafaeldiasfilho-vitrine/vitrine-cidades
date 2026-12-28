@@ -75,11 +75,10 @@ test("regressão: dados no aparelho só são guardados com o consentimento marca
   assert.doesNotMatch(readProjectFile("src/checkout_saved_data_state.js"), /fetch\(|XMLHttpRequest|sendBeacon/);
 });
 
-test("regressão: o Pix da loja só aparece para a loja que cadastrou e confirmou a chave (dados de exemplo)", () => {
-  const { DEMO_FOOD_BUSINESSES } = require("../data/demo_food_businesses_data.js");
-  const withKey = DEMO_FOOD_BUSINESSES.filter((business) => business.pixKey);
-  assert.deepEqual(withKey.map((business) => business.businessSlug), ["doces-da-dona-cida-demo"]);
-  withKey.forEach((business) => assert.equal(business.pixKeyConfirmedByStore, true));
+test("pagamento é só informado: nenhuma chave Pix, botão de copiar ou instrução de pagar", () => {
+  for (const file of ["data/demo_food_businesses_data.js", "src/screen_cart_checkout.js", "src/checkout_extras_logic.js"]) {
+    assert.doesNotMatch(readProjectFile(file), /pixKey|copy-pix|Chave Pix|Pague no|no Pix dela/, file);
+  }
 });
 
 test("os scripts novos carregam antes de quem os usa", () => {

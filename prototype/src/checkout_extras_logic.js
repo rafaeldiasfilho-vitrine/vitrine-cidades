@@ -32,15 +32,6 @@ function resolveChangeRequest(paymentMethodName, changeText, totalCents) {
   return { code: "SUCCESS_CHANGE_REQUESTED", changeForCents: changeForCents, changeBackCents: changeForCents - totalCents };
 }
 
-/* The Pix key only shows when the store itself registered it and confirmed it (pixKeyConfirmedByStore), and only after
-   the customer chose Pix. The payment and its confirmation happen outside the Vitrine. */
-function buildPixCopyOffer(business, paymentMethodName) {
-  if (!business || typeof paymentMethodName !== "string" || !/pix/i.test(paymentMethodName)) { return { code: "NO_PIX_OFFER" }; }
-  var pixKey = typeof business.pixKey === "string" ? business.pixKey.trim() : "";
-  if (pixKey === "" || business.pixKeyConfirmedByStore !== true) { return { code: "NO_PIX_OFFER" }; }
-  return { code: "SUCCESS_PIX_OFFER", pixKey: pixKey, noteText: "O Pix é pago por fora e a loja confirma com você. O Vitrine não recebe o dinheiro." };
-}
-
 function cleanSavedText(anyValue, maxChars) {
   return typeof anyValue === "string" ? anyValue.replace(/[\r\n]+/g, " ").trim().slice(0, maxChars) : "";
 }
@@ -71,6 +62,6 @@ function readSavedCheckoutRecord(storedValue, nowMs) {
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { SAVED_CHECKOUT_RETENTION_DAYS: SAVED_CHECKOUT_RETENTION_DAYS, isCashPaymentMethod: isCashPaymentMethod,
-    parseChangeForCents: parseChangeForCents, resolveChangeRequest: resolveChangeRequest, buildPixCopyOffer: buildPixCopyOffer,
+    parseChangeForCents: parseChangeForCents, resolveChangeRequest: resolveChangeRequest,
     buildSavedCheckoutRecord: buildSavedCheckoutRecord, readSavedCheckoutRecord: readSavedCheckoutRecord };
 }

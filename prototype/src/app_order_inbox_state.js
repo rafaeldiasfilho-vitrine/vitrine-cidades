@@ -8,6 +8,7 @@ var APP_ORDER_STORAGE_KEY = "vitrine-demo-app-orders-v2";
 var APP_ORDER_OLD_STORAGE_KEYS = ["vitrine-demo-app-orders-v1"];
 
 function loadAppOrders() {
+  if (isUsingServerOrders()) { return SERVER_CUSTOMER_ORDERS.slice(); }
   try {
     APP_ORDER_OLD_STORAGE_KEYS.forEach(function (oldKey) { window.localStorage.removeItem(oldKey); });
     var storedText = window.localStorage.getItem(APP_ORDER_STORAGE_KEY);
@@ -16,6 +17,16 @@ function loadAppOrders() {
     if (validationResult.code !== "SUCCESS_ORDERS_VALID") { saveAppOrders(validationResult.appOrders); }
     return validationResult.appOrders;
   } catch (storageError) { return []; }
+}
+
+/* Modo de teste com servidor (server_orders_state.js): o cliente lê os seus pedidos do banco. */
+function isUsingServerOrders() {
+  return typeof isServerMode === "function" && isServerMode();
+}
+
+/* A caixa da loja: no servidor, só o que a conta do lojista pode ver. */
+function loadStoreInboxOrders() {
+  return isUsingServerOrders() ? SERVER_STORE_ORDERS.slice() : loadAppOrders();
 }
 
 function saveAppOrders(appOrders) {
@@ -47,6 +58,7 @@ function clearAppOrdersForBusiness(businessSlug) {
 
 /* Redraw a screen when the other tab changes the inbox; stopped when the screen changes. */
 function watchAppOrdersFromOtherTabs(onChange) {
+  if (isUsingServerOrders()) { watchServerOrders(onChange); return; }
   var storageHandler = function (storageEvent) { if (storageEvent.key === APP_ORDER_STORAGE_KEY) { onChange(); } };
   window.addEventListener("storage", storageHandler);
   registerRouteCleanup(function () { window.removeEventListener("storage", storageHandler); });

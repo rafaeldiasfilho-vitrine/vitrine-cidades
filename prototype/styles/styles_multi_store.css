@@ -124,8 +124,25 @@
 .receipt-row span:last-child { white-space: nowrap; text-align: right; }
 .receipt-total { margin-top: 4px; padding-top: 6px; border-top: 2px dashed color-mix(in srgb, var(--tag-paper-ink) 30%, transparent); font-family: var(--font-display); font-size: 18px; font-weight: 800; }
 .receipt-footer { margin-top: var(--space-3); }
-.receipt-footer .send-step-head { margin-bottom: 4px; }
+.receipt-footer .send-step-head { margin-bottom: 4px; flex-wrap: wrap; }
+.receipt-footer .send-chip { flex: 0 1 auto; min-width: 0; }
 .receipt-code { font-size: var(--text-small); font-weight: 700; }
 .send-step.receipt .send-step-alt a { color: var(--accent-text); }
 .send-step-button[aria-busy="true"], .send-step-button[aria-busy="true"]:disabled { cursor: progress; opacity: 1; background: var(--awning); border-color: var(--awning); color: var(--on-awning); }
 .send-step-button.is-sent { background: var(--wa-green); border-color: var(--wa-green); color: #FFFFFF; }
+
+/* Modo de teste com servidor (server_orders_state.js). */
+.server-mode-banner { margin: 0; padding: 8px 12px; text-align: center; font-size: 0.85rem; font-weight: 700; background: #ffe08a; color: #231c00; }
+.inbox-signin { display: grid; gap: 10px; max-width: 320px; }
+.inbox-signin label { display: grid; gap: 4px; font-weight: 700; }
+.inbox-signin input { min-height: 44px; padding: 8px 10px; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 8px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .send-step-button.is-sent { color: #111111; }
+}
+:root[data-theme="dark"] .send-step-button.is-sent { color: #111111; }
+
+/* Loja travada na tela de envio (item esgotado depois da revisão, ou loja fechada): só ela, a outra segue. */
+.send-step.is-blocked { border-color: var(--line); opacity: 0.92; }
+.send-step-blocked { margin: 0 0 var(--space-2); padding: var(--space-2) 10px; border-radius: var(--radius-card); background: var(--sun-soft); color: var(--tag-ink); font-size: var(--text-meta); }
+.send-confirm-button { display: flex; margin: 0 auto 10px; justify-content: center; }
+.send-step-customer-mark { color: var(--ink-soft); }

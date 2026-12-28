@@ -12,7 +12,7 @@ function buildDutyBannerHtml() {
   if (callAction.code === "SUCCESS_DEMO_CALL") { callButtonHtml = '<button type="button" class="call-button call-button-compact" data-demo-call>Ligar</button>'; }
   /* One line on the home (12/12): label, name and "Ligar". Address, week and when the roster was updated stay on #/farmacias. */
   return '<div class="duty-banner duty-banner-compact"><a class="duty-banner-link" href="#/farmacias">' +
-    '<span class="duty-banner-label">Farmácia de plantão hoje</span>' +
+    '<span class="duty-banner-label">' + (callAction.code === "SUCCESS_DEMO_CALL" ? "Plantão de demonstração (fictício)" : "Farmácia de plantão hoje") + "</span>" +
     '<span class="duty-banner-name">' + escapeHtmlText(dutyPharmacy.businessName) + "</span></a>" +
     callButtonHtml + "</div>";
 }
@@ -38,10 +38,15 @@ function buildOpenNowListHtml() {
 /* Simpler home (Rafael 12/12, "simples e direto"): search, plantão in one line, categories, the shops open now,
    what was left over today, and one way in for shop owners. */
 /* Shop tools stay out of the resident's home: they show up only after signing in (Rafael 14/12, "esconder atalhos"). */
+var HOME_MERCHANT_BUTTON_HTML = '<a class="ghost-button home-merchant-button" href="#/seu-comercio">Tem um comércio? Coloque sua loja aqui</a>';
+
 function buildHomeMerchantEntryHtml() {
+  if (typeof areDemoToolsAllowed === "function" && !areDemoToolsAllowed()) {
+    return '<div class="home-merchant-entry">' + HOME_MERCHANT_BUTTON_HTML + '</div>';
+  }
   var session = loadActiveLoginSession();
   if (!session) {
-    return '<div class="home-merchant-entry"><a class="ghost-button home-merchant-button" href="#/seu-comercio">Tem um comércio? Coloque sua loja aqui</a>' +
+    return '<div class="home-merchant-entry">' + HOME_MERCHANT_BUTTON_HTML +
       '<p class="home-session-links">Já tem loja? <a href="#/entrar">Entrar</a></p></div>';
   }
   var toolLinks = session.roleKey === "manager"
@@ -63,10 +68,22 @@ function renderHomeScreen(screenRootElement) {
     '<h2 class="section-heading">O que você procura?</h2>' + buildCategoryGridHtml() +
     buildOpenNowListHtml() + buildCityLeftoversHtml() +
     buildSuggestStoreLinkHtml("Não encontrou? Sugira um estabelecimento") +
-    '<p class="home-session-links home-resident-links"><a href="#/minhas-lojas">Minhas lojas</a> · <a href="#/meus-pedidos">Meus pedidos</a> · <a href="#/cartoes">Cartões na wallet</a> · <a href="#/privacidade">Privacidade e meus dados</a> · <a href="#/ajuda">Como funciona</a></p>' +
+    '<p class="home-session-links home-resident-links"><a href="#/minhas-lojas">Minhas lojas</a><a href="#/meus-pedidos">Meus pedidos</a>' + (typeof areDemoToolsAllowed === "function" && !areDemoToolsAllowed() ? "" : '<a href="#/cartoes">Cartões na wallet</a>') + '<a href="#/privacidade">Privacidade e meus dados</a><a href="#/ajuda">Como funciona</a></p>' +
     buildHomeMerchantEntryHtml() +
-    '<div class="demo-footer-note">Demonstração com comércios, preços e telefones fictícios.</div></div>';
+    localProfileLinks() +
+    '<div class="demo-footer-note">Demonstração com comércios, preços e telefones fictícios, menos os da RD Engenharia, que é real.</div></div>';
   var signOutButton = document.getElementById("home-sign-out");
   if (signOutButton) { signOutButton.addEventListener("click", function () { signOutOfDemo(); renderHomeScreen(screenRootElement); }); }
   wireCitySelector(screenRootElement);
+}
+
+function localProfileLinks() {
+  if (typeof canShowLocalProfile !== "function" || !canShowLocalProfile()) return "";
+  try {
+    var profile = JSON.parse(localStorage.getItem("vitrine-profile-demo-1"));
+    if (profile && profile.live) {
+      return '<p class="home-session-links"><a id="local-public" href="cadastro.html?visitante">Ver perfil aprovado • simulação local</a></p>';
+    }
+  } catch (ignored) { return ""; }
+  return "";
 }

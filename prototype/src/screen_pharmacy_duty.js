@@ -22,7 +22,7 @@ function buildGoogleMapsSearchLink(addressLine) {
 }
 
 /* Shares today's duty pharmacy; the app link is added only when served over http(s), never a local file path. */
-function buildDutyShareButtonHtml(dutyPharmacy, periodEndDate) {
+function buildDutyShareUrl(dutyPharmacy, periodEndDate) {
   var isWebPage = /^https?:$/.test(window.location.protocol);
   var shareText = buildDutyShareMessage({
     pharmacyName: dutyPharmacy.businessName, addressLine: dutyPharmacy.addressLine,
@@ -31,8 +31,13 @@ function buildDutyShareButtonHtml(dutyPharmacy, periodEndDate) {
     appUrl: isWebPage ? window.location.origin + window.location.pathname + "#/farmacias" : ""
   });
   var shareLink = buildWhatsappShareLinkWithoutNumber(shareText);
-  if (shareLink.code !== "SUCCESS_LINK_BUILT") { return ""; }
-  return '<a class="ghost-button share-button" href="' + escapeHtmlText(shareLink.linkUrl) + '" target="_blank" rel="noopener">Compartilhar no grupo da família</a>';
+  return shareLink.code === "SUCCESS_LINK_BUILT" ? shareLink.linkUrl : "";
+}
+
+function buildDutyShareButtonHtml(dutyPharmacy, periodEndDate) {
+  var shareUrl = buildDutyShareUrl(dutyPharmacy, periodEndDate);
+  if (shareUrl === "") { return ""; }
+  return '<a class="ghost-button share-button" href="' + escapeHtmlText(shareUrl) + '" target="_blank" rel="noopener">Compartilhar no grupo da família</a>';
 }
 
 function buildDutyTodayCardHtml() {
@@ -49,14 +54,15 @@ function buildDutyTodayCardHtml() {
   var callButtonHtml = "";
   if (callAction.code === "SUCCESS_LINK_BUILT") { callButtonHtml = '<a class="call-button" href="' + callAction.linkUrl + '">Ligar agora</a>'; }
   if (callAction.code === "SUCCESS_DEMO_CALL") { callButtonHtml = '<button type="button" class="call-button" data-demo-call>Ligar agora</button>'; }
-  return '<div class="duty-today-card"><span class="duty-banner-label">' + escapeHtmlText(buildDutyEndDayLabel(todayDutyResult.periodEndDate)) + "</span>" +
+  var demoLabelHtml = callAction.code === "SUCCESS_DEMO_CALL" ? '<span class="duty-banner-label block-text">Plantão de demonstração (fictício)</span>' : "";
+  return '<div class="duty-today-card">' + demoLabelHtml + '<span class="duty-banner-label">' + escapeHtmlText(buildDutyEndDayLabel(todayDutyResult.periodEndDate)) + "</span>" +
     '<h2 class="duty-banner-name" style="font-size:22px">' + escapeHtmlText(dutyPharmacy.businessName) + "</h2>" +
     '<div class="business-head-meta">' + escapeHtmlText(dutyPharmacy.addressLine) + "<br>" + escapeHtmlText(dutyPharmacy.phoneLine) +
     "<br>Semana de " + formatDateRangeAsPt(todayDutyResult.periodStartDate, todayDutyResult.periodEndDate) + "</div>" +
     callButtonHtml + buildDutyShareButtonHtml(dutyPharmacy, todayDutyResult.periodEndDate) +
     '<button type="button" class="ghost-button" data-duty-card-open>Criar imagem para o status do WhatsApp</button>' +
     '<p class="duty-source-note">' + escapeHtmlText(describeDutyRosterSource(getActiveDutyRoster())) + "</p>" +
-    '<div class="report-error-line"><button type="button" class="report-error-button" data-report-error-slug="' + escapeHtmlText(dutyPharmacy.businessSlug) + '">A escala está errada? Informar erro</button></div>' + '<div style="display:flex; gap:8px; margin-top:12px">' +
+    (typeof areDemoToolsAllowed === "function" && !areDemoToolsAllowed() ? "" : '<div class="report-error-line"><button type="button" class="report-error-button" data-report-error-slug="' + escapeHtmlText(dutyPharmacy.businessSlug) + '">A escala está errada? Informar erro</button></div>') + '<div style="display:flex; gap:8px; margin-top:12px">' +
     '<a class="ghost-button" href="' + buildGoogleMapsSearchLink(dutyPharmacy.addressLine) + '" target="_blank" rel="noopener">Como chegar</a>' +
     '<a class="ghost-button" href="#/loja/' + dutyPharmacy.businessSlug + '">Ver a farmácia</a></div></div>';
 }
@@ -73,7 +79,25 @@ function buildUpcomingWeeksHtml() {
   return '<h2 class="section-heading">Próximas semanas</h2><div class="business-list">' + weekRows + "</div>";
 }
 
+/* O link de compartilhar foi escrito quando a tela abriu: no toque, compara o href que está na tela com a escala de agora. */
+function wireDutyShareButton(screenRootElement) {
+  var shareButton = screenRootElement.querySelector(".duty-today-card .share-button");
+  if (!shareButton) { return; }
+  shareButton.addEventListener("click", function (clickEvent) {
+    var current = findPharmacyOnDutyForDate(getActiveDutyRoster(), new Date());
+    var currentPharmacy = current.code === "SUCCESS_DUTY_FOUND" ? findDemoBusinessBySlug(current.pharmacySlug) : null;
+    if (currentPharmacy && buildDutyShareUrl(currentPharmacy, current.periodEndDate) === shareButton.getAttribute("href")) { return; }
+    clickEvent.preventDefault();
+    renderPharmacyDutyScreen(screenRootElement);
+    /* A tela foi redesenhada e o foco se perdeu: vai para o nome de quem está de plantão agora, não para o link. */
+    var focusTarget = screenRootElement.querySelector(".duty-banner-name") || screenRootElement.querySelector(".screen-title");
+    if (focusTarget) { focusTarget.setAttribute("tabindex", "-1"); focusTarget.focus(); }
+    showToastMessage("A escala mudou. Confira quem está de plantão antes de compartilhar.");
+  });
+}
+
 function wireDutyTodayCard(screenRootElement) {
+  wireDutyShareButton(screenRootElement);
   var cardOpenButton = screenRootElement.querySelector("[data-duty-card-open]");
   var todayDutyResult = findPharmacyOnDutyForDate(getActiveDutyRoster(), new Date());
   if (!cardOpenButton || todayDutyResult.code !== "SUCCESS_DUTY_FOUND") { return; }
