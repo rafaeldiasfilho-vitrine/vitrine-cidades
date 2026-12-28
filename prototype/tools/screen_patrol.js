@@ -23,6 +23,7 @@ const onlyVariantId = readArgValue("--so", "");
 const indexUrl = "file://" + path.join(require("./presentation_copy.js").createPresentationCopy(), "index.html");
 const FIXED_TIME = new Date("2026-12-02T20:00:00-03:00"); /* quarta, 20h: a lanchonete está aberta (o mesmo do smoke_flow) */
 const SETTLE_MS = 350;
+const FONTS_LIMIT_MS = 10000;
 
 /* Receitas que rodam dentro da página antes de desenhar a tela. Usam as funções do próprio app. */
 const PATROL_SETUP_SCRIPTS = {
@@ -296,6 +297,16 @@ async function preparePage(context, pageEvents) {
   return page;
 }
 
+/* Espera a tela terminar de carregar as fontes antes de recarregar, senão a própria recarga cancela a carga e o revisor
+   acusa arquivo que não carregou. Fonte que falha de verdade continua aparecendo. Se não terminar no prazo, a revisão
+   reprova. O prazo é contado aqui fora porque o relógio de dentro da página é o falso. */
+async function waitForFonts(page, scenario) {
+  let timer;
+  const limit = new Promise((resolve, reject) => { timer = setTimeout(() => reject(new Error("As fontes não ficaram prontas em " +
+    FONTS_LIMIT_MS / 1000 + " s antes de recarregar (" + page.patrolVariantId + ", " + scenario.scenarioId + ").")), FONTS_LIMIT_MS); });
+  try { await Promise.race([page.evaluate(() => document.fonts.ready.then(() => null)), limit]); } finally { clearTimeout(timer); }
+}
+
 /* Abre a tela do zero: página limpa, armazenamento limpo, receita do cenário, e espera assentar. */
 async function openScenarioFresh(page, scenario) {
   const step = (name) => { page.patrolContext = { variant: page.patrolVariantId, scenario: scenario.scenarioId, step: name, since: Date.now() }; };
@@ -305,6 +316,8 @@ async function openScenarioFresh(page, scenario) {
   await page.goto(indexUrl + "#/");
   /* Limpa e recarrega: o app lê o carrinho do armazenamento ao abrir, então a limpeza tem de vir antes. */
   await page.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (storageError) { /* ok */ } return typeof resetSendGate === "function" ? resetSendGate(true) : null; });
+  step("esperar as fontes");
+  await waitForFonts(page, scenario);
   step("recarregar limpo");
   await page.reload();
   step("abrir a tela");
