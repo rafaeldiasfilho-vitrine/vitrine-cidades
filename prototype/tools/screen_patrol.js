@@ -323,6 +323,7 @@ async function openScenarioFresh(page, scenario) {
   step("abrir a tela");
   /* A sacola só muda dentro da própria vez: a receita roda nela. */
   if (scenario.setup) { await page.evaluate("withCartLock(" + PATROL_SETUP_SCRIPTS[scenario.setup].toString() + ")"); }
+  if (scenario.markFirstSent) { await page.evaluate("withCartLock(function () { completeSendStep(ORDER_SEND_BATCH.steps[0].businessSlug, \"whatsapp\"); })"); }
   await page.evaluate((targetHash) => {
     if (location.hash === targetHash) { window.dispatchEvent(new HashChangeEvent("hashchange")); } else { location.hash = targetHash; }
   }, scenario.hash);

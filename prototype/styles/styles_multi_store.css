@@ -124,7 +124,8 @@
 .receipt-row span:last-child { white-space: nowrap; text-align: right; }
 .receipt-total { margin-top: 4px; padding-top: 6px; border-top: 2px dashed color-mix(in srgb, var(--tag-paper-ink) 30%, transparent); font-family: var(--font-display); font-size: 18px; font-weight: 800; }
 .receipt-footer { margin-top: var(--space-3); }
-.receipt-footer .send-step-head { margin-bottom: 4px; }
+.receipt-footer .send-step-head { margin-bottom: 4px; flex-wrap: wrap; }
+.receipt-footer .send-chip { flex: 0 1 auto; min-width: 0; }
 .receipt-code { font-size: var(--text-small); font-weight: 700; }
 .send-step.receipt .send-step-alt a { color: var(--accent-text); }
 .send-step-button[aria-busy="true"], .send-step-button[aria-busy="true"]:disabled { cursor: progress; opacity: 1; background: var(--awning); border-color: var(--awning); color: var(--on-awning); }

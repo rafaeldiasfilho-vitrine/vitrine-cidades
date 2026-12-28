@@ -58,6 +58,42 @@ async function openWhatsappMessage(page, storeSlug) {
   }
 }
 
+/* A comanda já marcada, em cada largura e tema: nada rola para o lado, o selo e a hora ficam dentro do papel,
+   o texto aparece inteiro e a hora continua legível (contraste AA). */
+async function checkSentReceipt(page, tag, storeSlug) {
+  const original = page.viewportSize();
+  for (const width of [320, 360, 390, 412, 1280]) {
+    for (const scheme of ["light", "dark"]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.waitForTimeout(250);
+      const measured = await page.evaluate((slug) => {
+        const paper = document.querySelector('.send-step[data-step-slug="' + slug + '"]');
+        const chip = paper.querySelector(".send-chip-done"), time = paper.querySelector(".receipt-code");
+        const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+        const rgba = (color) => { canvas.clearRect(0, 0, 1, 1); canvas.fillStyle = color; canvas.fillRect(0, 0, 1, 1); return canvas.getImageData(0, 0, 1, 1).data; };
+        const luminance = (color) => [0, 1, 2].reduce((sum, i) => { const v = color[i] / 255; return sum + [0.2126, 0.7152, 0.0722][i] * (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); }, 0);
+        const contrast = (element) => {
+          let node = element;
+          while (node && rgba(getComputedStyle(node).backgroundColor)[3] < 255) { node = node.parentElement; }
+          const a = luminance(rgba(getComputedStyle(element).color)), b = luminance(rgba(getComputedStyle(node || document.body).backgroundColor));
+          return Math.round((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) * 100) / 100;
+        };
+        const paperBox = paper.getBoundingClientRect();
+        const fits = (element) => { const box = element.getBoundingClientRect(); return box.left >= paperBox.left - 0.5 && box.right <= paperBox.right + 0.5 && element.scrollWidth <= element.clientWidth + 1; };
+        return { pageWidth: document.documentElement.scrollWidth, chipFits: fits(chip), timeFits: fits(time), chipText: chip.innerText.replace(/\s+/g, " "), timeText: time.innerText,
+          chipContrast: contrast(chip), timeContrast: contrast(time) };
+      }, storeSlug);
+      console.log("     medida " + width + " " + scheme + ": " + JSON.stringify(measured));
+      check(tag + "comanda marcada em " + width + " px (" + scheme + "): sem rolagem lateral, selo e hora dentro, texto inteiro e legível",
+        measured.pageWidth <= width && measured.chipFits && measured.timeFits && measured.chipText === "✓ Você marcou como enviado no WhatsApp" &&
+        /^às \d\d:\d\d$/.test(measured.timeText) && measured.chipContrast >= 4.5 && measured.timeContrast >= 4.5);
+    }
+  }
+  await page.setViewportSize(original);
+  await page.emulateMedia({ colorScheme: null });
+}
+
 async function runScenarios(label, contextOptions) {
   const browser = await launchOffline(chromium, process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   const context = await browser.newContext({ ...contextOptions, ...BRAZIL_CONTEXT, permissions: ["clipboard-read", "clipboard-write"] });
@@ -117,6 +153,10 @@ async function runScenarios(label, contextOptions) {
   const sentText = await page.locator('.send-step[data-step-slug="' + GELADINHO + '"]').innerText();
   check(tag + "a comanda diz que foi o cliente que marcou e que isso não é 'Recebido pela loja'", /Você marcou como enviado no WhatsApp/.test(sentText) && /não significa que a loja recebeu/i.test(sentText) && !/Recebido pela loja/.test(sentText));
   check(tag + "'Já enviei' não cria pedido no app da loja", await appOrderCount(page) === 0);
+  if (!contextOptions.isMobile) {
+    await checkSentReceipt(page, tag, GELADINHO);
+    check(tag + "medir a comanda não muda a marcação nem a sacola", await sentCount(page) === 1 && await bagSlugs(page) === TREVO);
+  }
   await page.reload();
   await page.waitForTimeout(600);
   check(tag + "depois de recarregar, a sorveteria continua fora da sacola e o Trevo continua dentro", await bagSlugs(page) === TREVO);

@@ -42,6 +42,7 @@ function buildPatrolScenarios(demoData) {
     { scenarioId: "pedido-gerado-sem-pedido", hash: "#/pedido-gerado", title: "Pedido gerado sem pedido (link direto)" },
     { scenarioId: "sacola-tres-lojas", hash: "#/carrinho", title: "Sacola com três lojas (uma fechada)", setup: "cartWithTwoStores" },
     { scenarioId: "enviar-pedidos", hash: "#/enviar", title: "Enviar pedidos (lanchonete e farmácia)", setup: "sendBatch" },
+    { scenarioId: "enviar-marcada", hash: "#/enviar", title: "Enviar pedidos com uma comanda já marcada no WhatsApp", setup: "sendBatch", markFirstSent: true },
     { scenarioId: "enviar-whatsapp-loja", hash: "#/pedido-gerado/farmacia-central-demo", title: "Mensagem de WhatsApp de uma loja do envio", setup: "sendBatch" },
     { scenarioId: "enviar-sem-pedido", hash: "#/enviar", title: "Enviar pedidos sem nada (link direto)" },
     { scenarioId: "meus-pedidos", hash: "#/meus-pedidos", title: "Meus pedidos", setup: "appOrders" },
