@@ -340,6 +340,9 @@
    Bug 2026-12-04: on iPhone the orbit arrows drew over the nav once the page itself scrolled. */
 .bottom-navigation { position: sticky; z-index: 40; }
 @media (max-width: 959px) { .bottom-navigation { z-index: 30; } }
+/* Only the sliding decoration is clipped, never the links or their focus ring: coming down from the computer layout the
+   pill keeps its header position until the resize handler runs and its slide ends. */
+.nav-pill-clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .nav-pill { position: absolute; top: 10px; left: 0; width: 56px; height: 30px; border-radius: var(--radius-pill); background: var(--nav-active-bg); opacity: 0; pointer-events: none; }
 .nav-has-active .nav-pill { opacity: 1; }
 .bottom-navigation.nav-pill-ready .nav-tab[aria-current="page"] svg { background: transparent; }

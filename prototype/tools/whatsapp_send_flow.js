@@ -62,6 +62,17 @@ async function openWhatsappMessage(page, storeSlug) {
    o texto aparece inteiro e a hora continua legível (contraste AA). */
 async function checkSentReceipt(page, tag, storeSlug) {
   const original = page.viewportSize();
+  /* A pílula das abas parada onde estava no computador (o aviso de resize ainda não rodou) não pode alargar a página. */
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.waitForTimeout(400);
+  const staleWidth = await page.evaluate(() => {
+    const pill = document.querySelector(".nav-pill"), previous = pill.style.transform, transition = pill.style.transition;
+    pill.style.transition = "none"; pill.style.transform = "translateX(900px)";
+    const width = document.documentElement.scrollWidth;
+    pill.style.transform = previous; pill.style.transition = transition;
+    return width;
+  });
+  check(tag + "indicador das abas fora do lugar não cria rolagem lateral em 320 px", staleWidth <= 320);
   for (const width of [320, 360, 390, 412, 1280]) {
     for (const scheme of ["light", "dark"]) {
       await page.setViewportSize({ width, height: 844 });
