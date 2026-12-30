@@ -156,7 +156,10 @@ function wireOwnerInbox(business) {
     INBOX_CANCEL_OPEN_CODE = "";
     if (appOrder && appOrder.serverId) {
       actionButton.disabled = true;
-      changeServerOrderStatus(appOrder.serverId, actionName, cancelReason).then(function (serverResult) { showInboxActionResult(business, orderCode, serverResult); },
+      changeServerOrderStatus(appOrder.serverId, actionName, cancelReason).then(function (serverResult) {
+        /* Conta que mudou no meio: a tela já é outra, e o retorno não é dela. */
+        if (serverResult.code !== "ERROR_SESSION_CHANGED") { showInboxActionResult(business, orderCode, serverResult); }
+      },
         function () { actionButton.disabled = false; showToastMessage("Sem conexão. Tente de novo."); });
       return;
     }

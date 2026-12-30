@@ -25,15 +25,31 @@ function buildCustomerOrderCardHtml(appOrder) {
     '<a class="ghost-button my-order-open" href="#/pedido/' + escapeHtmlText(appOrder.orderCode) + '">Ver o pedido e os passos</a></li>';
 }
 
+/* Não transformar uma consulta ainda não concluída em confirmação de que não há pedido. */
+function customerOrdersStatusText(isMissingOrder) {
+  var state = getCustomerOrdersState();
+  if (state === "loading") { return "Conferindo seus pedidos no servidor de teste…"; }
+  if (state === "offline") { return "Não deu para conferir os pedidos no servidor agora. Se já enviou um pedido, confirme com a loja antes de repetir."; }
+  if (state === "no-access" || state === "no-session") { return "Não foi possível acessar seus pedidos neste aparelho. Se já enviou um pedido, confirme com a loja antes de repetir."; }
+  return isMissingOrder
+    ? "Não encontramos esse pedido na lista consultada do servidor. Ela inclui os pedidos em andamento e os finalizados mais recentes."
+    : "Nenhum pedido na lista consultada do servidor. Pedidos pelo WhatsApp seguem na conversa com a loja.";
+}
+
+function customerOrdersFreshnessHtml() {
+  return isUsingServerOrders() && getCustomerOrdersState() !== "ok"
+    ? '<p class="demo-footer-note" role="status">Mostrando a última informação disponível. Ainda não confirmamos se os dados estão atualizados no servidor.</p>' : "";
+}
+
 function renderMyOrdersScreen(screenRootElement) {
   var appOrders = loadAppOrders().slice().sort(function (firstOrder, secondOrder) { return secondOrder.placedAtMs - firstOrder.placedAtMs; });
   var headerHtml = '<div class="screen-header"><a class="back-button" href="#/" aria-label="Voltar">←</a><h1 class="screen-title">Meus pedidos</h1></div>';
   if (appOrders.length === 0) {
-    screenRootElement.innerHTML = headerHtml + '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🧾</div>Nenhum pedido pelo app ainda.<br>Pedidos pelo WhatsApp seguem na conversa com a loja.</div>' +
+    screenRootElement.innerHTML = headerHtml + '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🧾</div><span role="status">' + (isUsingServerOrders() ? customerOrdersStatusText(false) : "Nenhum pedido pelo app ainda.<br>Pedidos pelo WhatsApp seguem na conversa com a loja.") + '</span></div>' +
       '<a class="primary-button empty-state-action" href="#/">Ver comércios</a>';
   } else {
     screenRootElement.innerHTML = headerHtml + '<p class="muted-text my-orders-lead">' + (isUsingServerOrders() ? "Seus pedidos gravados no servidor de teste. " : "Pedidos feitos pelo app nos últimos 2 dias, neste aparelho. ") + escapeHtmlText(APP_ORDER_HANDMADE_NOTE) + "</p>" +
-      '<ol class="send-steps">' + appOrders.map(buildCustomerOrderCardHtml).join("") + "</ol>" +
+      customerOrdersFreshnessHtml() + '<ol class="send-steps">' + appOrders.map(buildCustomerOrderCardHtml).join("") + "</ol>" +
       '<div class="demo-footer-note">' + (isUsingServerOrders() ? "Teste com servidor: quem marca os passos é o painel da loja. O status muda aqui em alguns segundos."
         : "Demonstração: quem marca os passos é o Painel do dono de cada loja, neste mesmo aparelho. Com duas abas abertas, o status muda aqui sozinho.") + "</div>";
   }
@@ -79,14 +95,13 @@ function renderAppOrderTrackScreen(screenRootElement, orderCode) {
     '<h1 class="screen-title">' + (appOrder ? "Pedido " + escapeHtmlText(appOrder.orderCode) : "Pedido") + "</h1></div>";
   if (!appOrder) {
     if (isUsingServerOrders()) { watchServerOrders(function () { if (document.body.contains(screenRootElement)) { renderAppOrderTrackScreen(screenRootElement, orderCode); } }); }
-    screenRootElement.innerHTML = headerHtml + '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🧾</div>Não achamos esse pedido neste aparelho.<br>' +
-      "Pedidos pelo app somem daqui em 2 dias.</div>" + '<a class="primary-button empty-state-action" href="#/meus-pedidos">Ver meus pedidos</a>';
+    screenRootElement.innerHTML = headerHtml + '<div class="empty-state"><div class="empty-state-emoji" aria-hidden="true">🧾</div><span role="status">' + (isUsingServerOrders() ? customerOrdersStatusText(true) : "Não achamos esse pedido neste aparelho.<br>Pedidos pelo app somem daqui em 2 dias.") + "</span></div>" + '<a class="primary-button empty-state-action" href="#/meus-pedidos">Ver meus pedidos</a>';
     return;
   }
   var customerStatus = describeAppOrderForCustomer(appOrder);
   var business = findDemoBusinessBySlug(appOrder.businessSlug);
   var canReorder = isAppOrderClosed(appOrder) && business && planReorderFromAppOrder(appOrder, business).code === "SUCCESS_REORDER_PLANNED";
-  screenRootElement.innerHTML = headerHtml +
+  screenRootElement.innerHTML = headerHtml + customerOrdersFreshnessHtml() +
     '<section class="track-head" data-status-kind="' + customerStatus.statusKind + '" aria-live="polite">' +
     '<p class="track-store">' + (business ? '<a href="#/loja/' + escapeHtmlText(appOrder.businessSlug) + '">' + escapeHtmlText(appOrder.businessName) + "</a>" : escapeHtmlText(appOrder.businessName)) +
     " · enviado às " + formatAppOrderClock(appOrder.placedAtMs) + "</p>" +
