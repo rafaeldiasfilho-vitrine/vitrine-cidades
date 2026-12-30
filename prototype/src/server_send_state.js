@@ -107,6 +107,7 @@ function withSendLock(businessSlug, work) {
 function rememberServerOrder(row) {
   var appOrder = mapServerOrder(row);
   SERVER_CUSTOMER_ORDERS = [appOrder].concat(SERVER_CUSTOMER_ORDERS.filter(function (order) { return order.serverId !== appOrder.serverId; }));
+  markCustomerCacheWritten();
   return appOrder;
 }
 

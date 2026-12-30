@@ -20,10 +20,21 @@ var SERVER_OPEN_FILTER = "&estado=not.in.(completed,cancelled)";
 var SERVER_CLOSED_FILTER = "&estado=in.(completed,cancelled)";
 
 var SERVER_CUSTOMER_ORDERS = [];
+/* A lista vazia só confirma ausência depois de uma consulta bem-sucedida. */
+var SERVER_CUSTOMER_LINK = "loading";
+function getCustomerOrdersState() { return SERVER_CUSTOMER_LINK; }
 var SERVER_STORE_ORDERS = [];
 var SERVER_WATCH_TIMER = null;
 /* Sobe a cada entrada ou saída da conta da loja: resposta de uma conta anterior é jogada fora. */
 var SERVER_STORE_GENERATION = 0;
+/* Cada consulta leva um número. Uma resposta só vale se a consulta começou depois do que já está no cache (outra
+   resposta ou uma gravação desta aba). A revisão sobe quando o cache muda sem a tela ter sido redesenhada. */
+var SERVER_QUERY_NUMBER = 0;
+var SERVER_CUSTOMER_APPLIED = 0;
+var SERVER_STORE_APPLIED = 0;
+var SERVER_DATA_REVISION = 0;
+/* Gravação feita por esta aba: consultas começadas antes dela não valem mais. */
+function markCustomerCacheWritten() { SERVER_CUSTOMER_APPLIED = SERVER_QUERY_NUMBER; SERVER_DATA_REVISION += 1; }
 /* Como anda a caixa da loja: "loading", "ok", "offline" (lista velha) ou "no-access" (conta sem vínculo). */
 var SERVER_STORE_LINK = { state: "loading", slugs: [] };
 function getStoreInboxState(businessSlug) {
@@ -165,8 +176,13 @@ function fetchServerOrders(token) {
 }
 
 function fetchCustomerOrders() {
-  return readServerToken(window.localStorage, SERVER_CUSTOMER_SESSION_KEY).then(function (token) { return token ? fetchServerOrders(token) : []; })
-    .catch(function () { return SERVER_CUSTOMER_ORDERS; });
+  return readServerToken(window.localStorage, SERVER_CUSTOMER_SESSION_KEY).then(function (token) {
+    if (!token) { return { orders: [], state: "no-session" }; }
+    return fetchServerOrders(token).then(function (orders) { return { orders: orders, state: "ok" }; });
+  }).catch(function (failure) {
+    if (failure.status === 401 || failure.status === 403) { return { orders: [], state: "no-access" }; }
+    return { orders: SERVER_CUSTOMER_ORDERS, state: "offline" };
+  });
 }
 
 /* Uma falha mantém a última lista, marcada como velha; conta sem vínculo não é "nenhum pedido". */
@@ -187,12 +203,22 @@ function fetchStoreBox() {
 
 function refreshServerOrders() {
   var generation = SERVER_STORE_GENERATION;
+  var number = (SERVER_QUERY_NUMBER += 1);
   return Promise.all([fetchCustomerOrders(), fetchStoreBox()]).then(function (results) {
-    var box = generation === SERVER_STORE_GENERATION ? results[1] : { orders: SERVER_STORE_ORDERS, link: SERVER_STORE_LINK };
-    var hasChanged = JSON.stringify([results[0], box.orders, box.link]) !== JSON.stringify([SERVER_CUSTOMER_ORDERS, SERVER_STORE_ORDERS, SERVER_STORE_LINK]);
-    SERVER_CUSTOMER_ORDERS = results[0];
-    SERVER_STORE_ORDERS = box.orders;
-    SERVER_STORE_LINK = box.link;
+    var customer = results[0], box = results[1], hasChanged = false;
+    if (number > SERVER_CUSTOMER_APPLIED) {
+      hasChanged = JSON.stringify([customer.orders, customer.state]) !== JSON.stringify([SERVER_CUSTOMER_ORDERS, SERVER_CUSTOMER_LINK]);
+      SERVER_CUSTOMER_APPLIED = number;
+      SERVER_CUSTOMER_ORDERS = customer.orders;
+      SERVER_CUSTOMER_LINK = customer.state;
+    }
+    if (generation === SERVER_STORE_GENERATION && number > SERVER_STORE_APPLIED) {
+      hasChanged = JSON.stringify([box.orders, box.link]) !== JSON.stringify([SERVER_STORE_ORDERS, SERVER_STORE_LINK]) || hasChanged;
+      SERVER_STORE_APPLIED = number;
+      SERVER_STORE_ORDERS = box.orders;
+      SERVER_STORE_LINK = box.link;
+    }
+    if (hasChanged) { SERVER_DATA_REVISION += 1; }
     return hasChanged;
   });
 }
@@ -202,11 +228,13 @@ function watchServerOrders(onChange) {
   stopWatchingServerOrders();
   var watch = { timerId: null };
   SERVER_WATCH_TIMER = watch;
+  /* O que a tela acabou de desenhar. A consulta de uma vigia anterior pode mudar o cache sem redesenhar. */
+  var seenRevision = SERVER_DATA_REVISION;
   var poll = function () {
-    refreshServerOrders().then(function (hasChanged) {
+    refreshServerOrders().then(function () {
       if (SERVER_WATCH_TIMER !== watch) { return; }
       watch.timerId = window.setTimeout(poll, SERVER_POLL_MS);
-      if (hasChanged) { onChange(); }
+      if (SERVER_DATA_REVISION !== seenRevision) { seenRevision = SERVER_DATA_REVISION; onChange(); }
     }, function () {
       if (SERVER_WATCH_TIMER === watch) { watch.timerId = window.setTimeout(poll, SERVER_POLL_MS * 2); }
     });
@@ -226,6 +254,7 @@ function signInStore(email, password) {
   return requestServer("/auth/v1/token?grant_type=password", { email: email, password: password }).then(function (data) {
     SERVER_STORE_GENERATION += 1;
     SERVER_STORE_LINK = { state: "loading", slugs: [] };
+    SERVER_STORE_ORDERS = [];
     saveStoreSession(data, access);
     return refreshServerOrders();
   });
@@ -252,14 +281,29 @@ function watchStoreAccess() {
 if (typeof window !== "undefined" && window.addEventListener) { watchStoreAccess(); }
 
 function changeServerOrderStatus(serverId, actionName, cancelReasonText) {
+  var generation = SERVER_STORE_GENERATION, access = readStoreAccess();
+  /* Mesma conta do toque: ninguém entrou, saiu ou apagou os dados no meio. Senão, o retorno não vale para a tela. */
+  var isSameAccount = function () { return generation === SERVER_STORE_GENERATION && access === readStoreAccess(); };
+  var changed = { code: "ERROR_SESSION_CHANGED" };
   return readServerToken(window.sessionStorage, SERVER_STORE_SESSION_KEY).then(function (token) {
-    return requestServer("/rest/v1/rpc/mudar_estado_pedido", { p_pedido: serverId, p_acao: actionName, p_motivo: cancelReasonText || "" }, token);
-  }).then(function (result) {
-    if (result && result.pedido) {
-      var updated = mapServerOrder(result.pedido);
-      SERVER_STORE_ORDERS = SERVER_STORE_ORDERS.map(function (order) { return order.serverId === updated.serverId ? updated : order; });
-    }
-    return result && result.pedido && !result.erro ? { code: "SUCCESS_ACTION_APPLIED", appOrder: mapServerOrder(result.pedido) } : { code: "ERROR_ACTION_NOT_ALLOWED" };
+    /* O token pode ter esperado na fila ou na renovação: só sai se ainda é o da entrada guardada. */
+    if (!isSameAccount()) { return changed; }
+    var session = readServerStorage(window.sessionStorage, SERVER_STORE_SESSION_KEY);
+    if (!token || !session || session.accessToken !== token) { var ended = new Error("SEM_SESSAO"); ended.status = 401; throw ended; }
+    return requestServer("/rest/v1/rpc/mudar_estado_pedido", { p_pedido: serverId, p_acao: actionName, p_motivo: cancelReasonText || "" }, token).then(function (result) {
+      /* A ação já enviada pode ter valido no servidor; aqui só não se mostra para quem não a pediu. */
+      if (!isSameAccount()) { return changed; }
+      if (result && result.pedido) {
+        /* Quem chamou redesenha o painel; consulta começada antes desta resposta não desfaz a ação. */
+        SERVER_STORE_APPLIED = SERVER_QUERY_NUMBER;
+        var updated = mapServerOrder(result.pedido);
+        SERVER_STORE_ORDERS = SERVER_STORE_ORDERS.map(function (order) { return order.serverId === updated.serverId ? updated : order; });
+      }
+      return result && result.pedido && !result.erro ? { code: "SUCCESS_ACTION_APPLIED", appOrder: mapServerOrder(result.pedido) } : { code: "ERROR_ACTION_NOT_ALLOWED" };
+    });
+  }).catch(function (failure) {
+    if (!isSameAccount()) { return changed; }
+    throw failure;
   });
 }
 
